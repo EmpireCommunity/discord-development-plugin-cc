@@ -1,6 +1,6 @@
 # `discord-development` plugin architecture (`discord-dev`)
 
-Status: **approved design, phase 0 done** (2026-12-04). Decisions are recorded in §12.
+Status: **approved design, phases 0 and 1 done** (2026-12-04). Decisions are recorded in §12.
 
 ## 1. Problems the plugin solves
 
@@ -106,9 +106,9 @@ The rules live in `skills/discord-app-architecture/references/rules.md` and are 
 
 The plugin ships one stdio MCP server, `discord`, with two toolsets. The docs toolset needs **no credentials**.
 
-**Stack:** Node 20+, TypeScript, `@modelcontextprotocol/sdk`, bundled with esbuild into a single committed `dist/server.mjs`, so users never run `npm install`.
+**Stack:** Node 18+, **dependency-free, readable ES modules** (`mcp/discord/*.mjs`). The server implements the small subset of MCP JSON-RPC over stdio that it needs. It ships no `node_modules`, no minified or bundled output, and no `package.json` plus lockfile in the plugin root. The directory's security scan holds or rejects minified code and lockfile installs (see §10).
 
-**Data source (decision D5):** on first use, and then on a TTL or on demand, the server downloads the `discord/discord-api-docs` tarball from GitHub (public, no auth). It then extracts `developers/**/*.mdx`, builds a local search index (for example MiniSearch) and caches everything in `${CLAUDE_PLUGIN_DATA}`. This keeps the docs current, and the plugin **never redistributes** CC BY-SA text. The tradeoff is that the first use needs network access.
+**Data source (decision D5):** on first use, and then on a TTL or on demand, the server downloads the `discord/discord-api-docs` tarball from GitHub (public, no auth). It then extracts `developers/**/*.mdx`, builds a small local inverted index and caches everything in `${CLAUDE_PLUGIN_DATA}`. A lighter alternative is to fetch single pages from `https://docs.discord.com/developers/<path>.md` (the docs site serves markdown) and its index at `https://docs.discord.com/llms.txt`. Both destinations must be disclosed in the plugin README. This keeps the docs current, and the plugin **never redistributes** CC BY-SA text. The tradeoff is that the first use needs network access.
 
 | Tool | Input | Output |
 |---|---|---|
@@ -140,7 +140,7 @@ The public API does **not** cover the whole Developer Portal. It only lets the a
 | Interactions endpoint URL | Yes, if the URL is live and answers Discord's validation PING | `PATCH /applications/@me` |
 | Webhook Events: URL, enable/disable, event types | Yes | `PATCH /applications/@me` |
 | Linked Roles: verification URL + role connection metadata | Yes | `PATCH /applications/@me`, `PUT .../role-connections/metadata` |
-| Privileged intents | **Only the `*_LIMITED` flags** (apps in under 100 servers) | `PATCH /applications/@me` `flags`. Verified apps must use the portal and intent review. |
+| Privileged intents | **Only the `*_LIMITED` flags** (apps below the review threshold, which since 2026-06-10 is about 10,000 users; the flag table in `resources/application.mdx` still says "100 servers") | `PATCH /applications/@me` `flags`. Apps above the threshold go through intent review in the portal. |
 | Bot username, avatar, banner | Yes | `PATCH /users/@me` |
 | Application commands, global and per guild (create, edit, delete, bulk overwrite) | Yes | `.../commands`, `.../guilds/{id}/commands` |
 | Per-guild command permissions (write) | Not with a bot token | Requires a user OAuth2 Bearer token, so it is out of scope. |
@@ -156,17 +156,13 @@ Automating the portal's internal API with a user token, or scripting the portal 
 
 - **Declarative app config.** Each project keeps a `discord.app.json` (schema shipped with the plugin) describing what the API can set: profile, install config, endpoint URLs, webhook events, limited intents, commands, emojis and role-connection metadata. The plugin generates it from the code (for example, commands defined in the bot). It works like "infrastructure as code" for the Discord app.
 - **Tools.** `app_get`, `app_diff` (local `discord.app.json` vs. live app), `app_apply` (applies the diff; requires `confirm: true`), `bot_profile_update`, `commands_list`, `commands_sync` (global or guild, with dry-run), `emojis_sync`, `role_metadata_sync`, `skus_list`, `test_entitlement_create` and `test_entitlement_delete`, `install_url`, and `portal_checklist` (exact manual steps and values for what the API cannot set).
-- **Credentials.** The token belongs to a project, not to the user. Resolution order:
-  1. `DISCORD_TOKEN` or `DISCORD_BOT_TOKEN` in the project's `.env`.
-  2. The plugin `userConfig` option `bot_token` (`sensitive: true`, stored in the OS credential store), as a fallback.
-
-  The token is never echoed back. Before relying on order 1, verify that the stdio server's working directory is the project.
+- **Credentials.** The bot token comes **only** from the plugin `userConfig` option `bot_token` (`sensitive: true`, kept in the OS credential store). It reaches the server as `${user_config.bot_token}` in `.mcp.json` `env`. The server never reads `.env` files or ambient environment variables for credentials: the directory checklist holds plugins that read a credential already present in the user's environment and send it to a server. The token is never echoed back. Working on several Discord apps means reconfiguring the option with `claude plugin configure`; scoping this per project is an open question for phase 3.
 - **Safety.** Every write tool supports a dry-run, returns a diff, and runs only with an explicit `confirm`. The server sets MCP `destructiveHint` on writes. Global command sync warns when commands would be deleted.
 
 ### 5.3 Setup flow (`/discord-dev:setup`)
 
 1. Ask what is being built (or read `discord.app.json`).
-2. The user creates the app in the portal and pastes the token into `.env`. The plugin shows exactly where to click, then validates with `app_get`.
+2. The user creates the app in the portal and enters the token in the plugin's `bot_token` option, plus the project's own `.env` for the bot runtime. The plugin shows exactly where to click, then validates with `app_get`.
 3. Generate or refresh `discord.app.json` from the code. Show `app_diff`, and apply after confirmation.
 4. Sync commands to the dev guild.
 5. Print the `portal_checklist` for what remains manual (redirect URIs, Activities URL mapping, privileged intents, SKUs), with exact values.
@@ -211,8 +207,10 @@ Minimal working projects, each with tests, verified in CI by `tools/verify-templ
 
 | Event | Script | Behavior |
 |---|---|---|
-| `SessionStart` | `detect-stack.mjs` | Reads `package.json`, `pyproject.toml`, `requirements*.txt` and `discord.app.json`, and detects discord.js (with version), `@discordjs/*`, `@discord/embedded-app-sdk`, `discord-interactions`, discord.py and its forks, or hikari. On a match it injects a short `additionalContext` (e.g. "discord.js 14.x project, use skill `discord-js`"). It warns when a fork and discord.py are both installed. Without a match it stays silent and costs no tokens. |
-| `PreToolUse` (Write\|Edit) | `guard-secrets.mjs` | Scans new content for bot-token and webhook-URL-with-token patterns. Outside git-ignored `.env*` files it asks for confirmation (`ask`) instead of denying, to tolerate false positives. |
+| `SessionStart` | `detect-stack.mjs` | **Implemented.** Reads `package.json`, `pyproject.toml`, `requirements*.txt`, `Pipfile`, `setup.cfg` and `discord.app.json` in the project and up to two levels below. It detects discord.js (with the installed version when `node_modules` is present), `@discordjs/*`, `@discord/embedded-app-sdk`, `discord-interactions`, discord.py and its forks, or hikari. On a match it injects a short `additionalContext` naming the relevant skills. It warns about discord.js below v14, and about discord.py and py-cord both being declared (both install the `discord` package). Without a match it prints nothing. |
+| `PreToolUse` (Write\|Edit\|MultiEdit) | `guard-secrets.mjs` | **Implemented.** Detects bot tokens (the first segment must base64-decode to a snowflake, which rules out JWTs) and webhook URLs that carry their token. Outside git-ignored `.env*` files it asks for confirmation (`ask`) instead of denying. `.env.example`-style templates are never exempt. |
+
+Both scripts are Node, use no dependencies, and make no network calls.
 
 An automatic `Stop`/`PostToolUse` review is deliberately left out: it would be costly and intrusive. The reviewer agent's proactive description covers that role.
 
@@ -224,12 +222,26 @@ An automatic `Stop`/`PostToolUse` review is deliberately left out: it would be c
 - **Versioning.** Semver in `plugin.json`, plus a plugin `CHANGELOG.md`.
 - **Local testing.** Use `claude --plugin-dir plugins/discord-dev`, which needs no install and leaves user settings untouched. The local marketplace (`.claude-plugin/marketplace.json`) is for install-flow tests and distribution.
 
+### 10.1 Anthropic directory submission
+
+The plugin is meant for Anthropic's plugin directory. Submissions go through claude.ai/directory/manage with **Plugin path** `plugins/discord-dev`. The pre-submission checklist (https://claude.com/docs/plugins/pre-submission-checklist.md) shapes these choices:
+
+- **Plugin folder files.** `plugins/discord-dev/` holds its own `README.md` (at least 40 words; it is the listing text) and `LICENSE`. A missing README or LICENSE **blocks** submission.
+- **Disclosure.** The plugin README describes everything the plugin runs, reads, fetches or sends. Every network destination is named, for example GitHub and docs.discord.com for docs, and discord.com/api with the configured bot token for the application toolset. The security scan rejects behavior the README does not disclose.
+- **Readable source.** No minified or bundled code, no `node_modules`, no lockfile installs. Every file stays under 256 KiB and the plugin stays under 512 files, so nothing is held for size.
+- **Credentials** only through `userConfig` with `sensitive: true` (§5.2). No credential-shaped strings anywhere, examples included.
+- **Expected reviewer holds**, which are not blockers:
+  - The name contains a known brand ("discord"). The README and description say the plugin is unofficial and not affiliated with Discord.
+  - The hooks and the MCP server run `.mjs` files, which the validator does not follow (it follows only plain shell scripts).
+- **Portability.** No `export-ignore`, `export-subst` or `filter` in `.gitattributes`. No `.DS_Store`/`Thumbs.db`, no symlinks or submodules, and portable file names only. The repo stays under 50 MiB archived, which is why `example/` and `reference/` are git-ignored.
+- **Versioning.** Raise `version` in `plugin.json` with every release; the directory tracks `main`.
+
 ## 11. Roadmap
 
 | Phase | Deliverable |
 |---|---|
 | **0. Environment** | Done: dev plugins (project scope), `example/` and `reference/` (with `discord.js-v14`), `tools/fetch-sources.mjs`, git repo, local marketplace, plugin manifest. |
-| **1. Core** | Skills 1, 2, 3, 5, 8, 9 and 18 with `rules.md`; hooks; core evals. |
+| **1. Core** | Done: skills 1, 2, 3, 5, 8, 9 and 18 with `rules.md` (each reviewed with `plugin-dev:skill-reviewer`, examples type-checked with `tsc` against discord.js 14.28.1 and compiled with `py_compile`); hooks; 8 core evals (first run: the right skill triggered in 14/14 Discord cases and 0 times in the negative case; no score gain over baseline yet, so phase 2 adds harder evals on recent platform changes). |
 | **2. Breadth** | Skills 4, 6, 7, 11, 13, 17 and 19; agents `discord-docs-researcher` and `discord-code-reviewer`; commands `review` and `docs`. |
 | **3. MCP** | `discord` server: docs toolset (§4) and application toolset (§5); `discord.app.json` schema; commands `setup`, `sync`, `changelog`, `invite`. |
 | **4. Generation and extended platform** | Templates, `new`, `discord-architect`, `discord-migrator`; skills 10, 12, 14, 15 and 16. |
@@ -241,7 +253,8 @@ An automatic `Stop`/`PostToolUse` review is deliberately left out: it would be c
 | D1 | Names | Repository `discord-development-plugin-cc`; plugin `discord-dev` (command namespace and install id) with display name `discord-development` (§2). |
 | D7 | License and hosting | Apache-2.0, the same as the official Claude Code plugins. Public repository at https://github.com/Or4cu1o/discord-development-plugin-cc. |
 | D2 | First-class libraries | discord.js (v14, with v15 notes) and discord.py 2.x. Other libraries get generic guidance. |
-| D3 | Token-based tooling | Folded into the application toolset (§5) in phase 3, with a project-scoped token, dry-run and confirmation. |
+| D3 | Token-based tooling | Folded into the application toolset (§5) in phase 3. The token comes from a sensitive `userConfig` option, and every write has a dry-run and requires confirmation. |
+| D8 | Distribution | Submit to Anthropic's plugin directory and follow its checklist (§10.1). |
 | D4 | Language | Everything in English. The repository README also has a Portuguese version (`README.pt-BR.md`). |
 | D5 | Docs source for the MCP | Runtime download of the official repo, cached in `${CLAUDE_PLUGIN_DATA}`. No bundled snapshot (licensing and freshness). |
 | D6 | Developer Portal automation | Official API only (§5.1). App creation and token retrieval stay manual. No user-token or UI automation. |
