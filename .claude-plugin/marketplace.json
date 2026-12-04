@@ -1,0 +1,15 @@
+{
+  "name": "discord-development-plugin-cc",
+  "owner": {
+    "name": "Leonne Martins",
+    "url": "https://github.com/Or4cu1o"
+  },
+  "description": "Claude Code plugin for building anything on the Discord platform.",
+  "plugins": [
+    {
+      "name": "discord-dev",
+      "source": "./plugins/discord-dev",
+      "description": "Everything Claude needs to build on Discord: bots, HTTP interaction apps, Activities, Social SDK, OAuth2, webhooks and monetization."
+    }
+  ]
+}

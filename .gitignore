@@ -1,0 +1,21 @@
+# Third-party study material — recreate with `node tools/fetch-sources.mjs`
+/example/
+/reference/
+
+# Dependencies and build output
+node_modules/
+plugins/*/mcp/*/node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
