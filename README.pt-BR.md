@@ -24,7 +24,7 @@
 
   Algumas etapas não podem ser feitas pela API: criar o app, obter o token, os URL mappings de Activities, as redirect URIs e os SKUs. Para elas, o plugin gera um checklist exato.
 - **Agentes:** arquiteto, revisor de código, pesquisador de docs, migrador.
-- **Comandos:** `/discord-dev:new`, `setup`, `sync`, `review`, `docs`, `changelog`, `invite`, `migrate`.
+- **Comandos:** `/discord-dev:new`, `setup`, `sync`, `review`, `docs`, `changelog`, `invite`, `doctor` (verifica se esta máquina tem as ferramentas de desenvolvimento e deploy que a sua stack precisa), `migrate` (migra um bot entre discord.js e discord.py, ou atualiza a versão da biblioteca, com um plano que você aprova e uma checagem de paridade dos comandos).
 - **Templates:**
   - bot em discord.js (TypeScript)
   - bot em discord.py

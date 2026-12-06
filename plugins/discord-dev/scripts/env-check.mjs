@@ -18,10 +18,11 @@ const IS_WIN = process.platform === 'win32';
 
 // ---------- arguments ----------
 function parseArgs(argv) {
-  const args = { cwd: process.cwd(), mode: 'dev', target: null };
+  const args = { cwd: process.cwd(), mode: 'dev', target: null, expect: [] };
   for (let i = 0; i < argv.length; i++) {
     const [k, v] = [argv[i], argv[i + 1]];
     if (k === '--cwd' && v) { args.cwd = v; i++; }
+    else if (k === '--expect' && (v === 'node' || v === 'python')) { args.expect.push(v); i++; }
     else if (k === '--mode' && (v === 'dev' || v === 'deploy')) { args.mode = v; i++; }
     else if (k === '--target' && v) { args.target = v.toLowerCase(); i++; }
   }
@@ -324,6 +325,13 @@ function buildChecks({ mode, target }, facts, tools, py, pyPkgs, nodeReqs, gitIg
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const facts = projectFacts(args.cwd);
+  // --expect adds a stack the folder does not declare yet (a new migration target).
+  for (const lang of args.expect) {
+    if (facts.languages.includes(lang)) continue;
+    facts.languages.push(lang);
+    facts.expected = [...(facts.expected ?? []), lang];
+    if (lang === 'python' && !facts.python) facts.python = { manifests: [], requiresPython: null, pythonVersionFile: null, venv: null, uvLock: false, poetryLock: false };
+  }
 
   // Only the tools that matter for this project and mode are probed. pm2,
   // docker and wrangler are deploy tools, so dev mode leaves them alone.
