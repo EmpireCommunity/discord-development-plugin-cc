@@ -1,0 +1,53 @@
+# systemd unit for a Discord Gateway bot on a Linux VPS.
+# Install: sudo cp discord-bot.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now discord-bot
+# Logs:    journalctl -u discord-bot -f
+# Check every directive against `man systemd.service` / `man systemd.exec` on the host.
+
+[Unit]
+Description=Discord bot
+Wants=network-online.target
+After=network-online.target
+# Stop trying after 5 starts in 10 minutes (crash loops spend the daily Identify budget).
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=discordbot
+Group=discordbot
+WorkingDirectory=/opt/discord-bot
+
+# Secrets live in a root-owned file with mode 600 (systemd reads it before dropping privileges),
+# one VAR=value per line with these names:
+#   DISCORD_TOKEN=
+#   DISCORD_APPLICATION_ID=
+EnvironmentFile=/etc/discord-bot/env
+Environment=NODE_ENV=production
+
+# Absolute paths. discord.js (built output):
+ExecStart=/usr/bin/node dist/index.js
+# discord.py (project venv) instead:
+# ExecStart=/opt/discord-bot/.venv/bin/python bot.py
+
+# Restart crashes after a delay, but never on exit 78: the bot exits with it for fatal
+# Gateway close codes (4004, 4010-4014), which a restart cannot fix.
+Restart=on-failure
+RestartSec=10
+RestartPreventExitStatus=78
+
+# Time to close the Gateway cleanly after SIGTERM before SIGKILL.
+TimeoutStopSec=30
+# discord.py bots without a SIGTERM handler: client.run() stops cleanly on SIGINT.
+# KillSignal=SIGINT
+
+# Writable state at /var/lib/discord-bot (SQLite and similar); everything else, including
+# WorkingDirectory, is read-only. The bot finds the path in $STATE_DIRECTORY.
+StateDirectory=discord-bot
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

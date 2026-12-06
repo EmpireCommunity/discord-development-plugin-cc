@@ -30,7 +30,8 @@ discord-development-plugin-cc/                repository (= marketplace)
 │   ├── commands/                             §7
 │   ├── hooks/hooks.json + hooks/scripts/*.mjs §9
 │   ├── .mcp.json                             §4, §5
-│   ├── mcp/discord/                          TS source → bundled dist/server.mjs (committed)
+│   ├── mcp/discord/                          dependency-free readable .mjs server (§4)
+│   ├── scripts/                              Node scripts run by commands (§7.1, §7.2); lib/ is shared with hooks
 │   ├── templates/                            §8
 │   └── evals/                                cases for `claude plugin eval`
 ├── tools/                                    maintenance scripts (not distributed)
@@ -78,8 +79,9 @@ discord-development-plugin-cc/                repository (= marketplace)
 | 14 | `discord-social-sdk` | Social SDK for C++, Unity and Unreal: account linking (web, mobile, consoles), provisional accounts, relationships, lobbies, DMs, voice, linked channels, rate limits, design guidelines. `discord-social-sdk/*` | 4 |
 | 15 | `discord-game-integration` | Rich Presence (RPC and legacy Game SDK vs. Social SDK), Game Stats Widgets and Application Identity Profile, Social Commerce and Game Shops, Game Profiles, Discovery, Community Invites. `rich-presence/*`, `social-layer/*`, `social-commerce/*`, `discovery/*`, `game-development/*` | 4 |
 | 16 | `discord-link-previews` | Website unfurling (Open Graph, oEmbed) and Component Embeds. `link-previews/*` | 4 |
-| 17 | `discord-deploy-and-scale` | Hosting (VPS, containers, serverless, Cloudflare Workers for HTTP apps), process management, production sharding, caching, databases, observability, command deployment in CI. `tutorials/hosting-on-cloudflare-workers` | 2 |
+| 17 | `discord-deploy-and-scale` | Development environment per stack and OS (runtimes, package managers, FFmpeg for voice, tunnels), hosting (VPS, containers, serverless, Cloudflare Workers for HTTP apps), process management, production sharding, caching, databases, observability, command deployment in CI. Backs `/discord-dev:doctor` (§7.1). `tutorials/hosting-on-cloudflare-workers` | 2 |
 | 18 | `discord-security-compliance` | Tokens and secrets (rotation, leaks), signature verification, least privilege (intents, permissions, scopes), Developer Policy and Terms, privacy and data handling, age assurance, moderation (AutoMod, content scanning), prohibited behavior (self-bots, spam). `policies/*`, `resources/auto-moderation` | 1 |
+| 20 | `discord-stack-migration` | Moving a bot between stacks (discord.js ↔ discord.py first): concept equivalence tables, parity rules (same command payloads, same `custom_id` formats, same intents and sharding), cutover with the same application and token. Backs `discord-migrator` (§7.2). | 2 |
 | 19 | `discord-testing` | Test strategy: unit tests with mocked library objects, a test guild, guild-scoped commands, contract tests for signed HTTP interactions, E2E. Patterns from `example/cc-discord-framework/tests`. | 2 |
 
 Skills 1, 2, 5 and 18 are the core that every Discord task touches.
@@ -175,7 +177,7 @@ Automating the portal's internal API with a user token, or scripting the portal 
 | `discord-architect` | opus | Read, Grep, Glob, `discord` docs tools | Turns an idea into a spec: app type, library, hosting, minimal intents, permissions and scopes, commands and components, data, policy risks, and a draft `discord.app.json`. Does not write code. |
 | `discord-code-reviewer` | sonnet | Read, Grep, Glob, `discord` docs tools | Reviews Discord code against `rules.md` and skill pitfalls. Each finding has file, line, rule and source. Triggered proactively after large changes. |
 | `discord-docs-researcher` | haiku or sonnet | `discord` docs tools, Read, Grep | Answers a factual API question and cites the page. Used by other agents and commands. |
-| `discord-migrator` | sonnet | Read, Edit, Grep, `discord` docs tools | Library upgrades (discord.js v13→v14→v15, discord.py 1.x→2.x, fork→discord.py) and API breaking changes from the changelog. |
+| `discord-migrator` | sonnet | Read, Write, Edit, Grep, Glob, Bash, `discord` docs tools when available | Library upgrades (discord.js v13→v14→v15, discord.py 1.x→2.x, fork→discord.py), API breaking changes from the changelog, and **cross-stack migration** (discord.js ↔ discord.py) following §7.2. |
 
 ## 7. Commands
 
@@ -190,9 +192,27 @@ Invoked as `/discord-dev:<name>`.
 | `docs <question>` | Runs `discord-docs-researcher`. |
 | `changelog [since]` | Summarizes recent API changes and checks which ones affect the current project. |
 | `invite` | Builds the OAuth2 install URL with scopes, minimal permissions (derived from the code) and integration types. |
-| `migrate [target]` | Runs `discord-migrator`. |
+| `migrate [target]` | Runs `discord-migrator`: a library upgrade (`v14`, `v15`, `discord.py-2`) or a stack change (`python`, `typescript`). See §7.2. |
+| `doctor [dev|deploy] [target]` | Checks the machine for the project's stack and OS and proposes the missing tools, installing nothing without confirmation. See §7.1. (`setup` is taken by the Discord application flow.) |
 
-## 8. Templates
+### 7.1 Environment doctor (`/discord-dev:doctor`)
+
+1. `${CLAUDE_PLUGIN_ROOT}/scripts/env-check.mjs` detects the OS, the project stack (shared detection in `scripts/lib/stack.mjs`, also used by the `SessionStart` hook) and the installed tool versions. It prints a JSON report and changes nothing.
+2. Claude compares the report with the requirements in `discord-deploy-and-scale` (for example the Node LTS line for discord.js 14, Python 3.10+ for discord.py 2.x, FFmpeg for voice, `wrangler` for Workers) and lists what is missing or outdated.
+3. For each gap it shows the install command for the user's OS (winget on Windows, Homebrew on macOS, the distro package manager on Linux, or the official installer) and runs it **only after the user confirms**.
+4. `deploy` mode asks for the target (VPS with a process manager, Docker, Cloudflare Workers, a PaaS) and checks only what that target needs. It never deploys by itself.
+
+No hook does this: probing `python`, `docker` and others on every session start would slow every session.
+
+### 7.2 Stack migration (`/discord-dev:migrate <target>`)
+
+1. **Inventory.** `${CLAUDE_PLUGIN_ROOT}/scripts/inventory.mjs` scans the project and writes a JSON inventory: commands and their options, event listeners, intents, partials, components and `custom_id` patterns, dependencies, environment variable names (never values), entry points and data stores. The agent fills gaps that static scanning misses.
+2. **Plan.** The agent writes `MIGRATION_PLAN.md`: a parity checklist with one row per inventory item, the target library equivalent, risks, and the order of work. **It stops for the user's approval.**
+3. **Execute.** The new project is built in a sibling folder, module by module, so the old bot keeps running. `/discord-dev:doctor` prepares the target stack first.
+4. **Verify.** Command payloads must match the old ones (same names, options, contexts and integration types, so no re-registration churn), `custom_id` formats must stay compatible (old messages keep working), and intents and sharding must match. Then type-check or compile, and run the tests.
+5. **Cut over.** Same application and token; stop the old process and start the new one. Rollback means restarting the old one.
+
+
 
 Minimal working projects, each with tests, verified in CI by `tools/verify-templates.mjs`:
 
@@ -242,9 +262,9 @@ The plugin is meant for Anthropic's plugin directory. Submissions go through cla
 |---|---|
 | **0. Environment** | Done: dev plugins (project scope), `example/` and `reference/` (with `discord.js-v14`), `tools/fetch-sources.mjs`, git repo, local marketplace, plugin manifest. |
 | **1. Core** | Done: skills 1, 2, 3, 5, 8, 9 and 18 with `rules.md` (each reviewed with `plugin-dev:skill-reviewer`, examples type-checked with `tsc` against discord.js 14.28.1 and compiled with `py_compile`); hooks; 8 core evals (first run: the right skill triggered in 14/14 Discord cases and 0 times in the negative case; no score gain over baseline yet, so phase 2 adds harder evals on recent platform changes). |
-| **2. Breadth** | Skills 4, 6, 7, 11, 13, 17 and 19; agents `discord-docs-researcher` and `discord-code-reviewer`; commands `review` and `docs`. |
+| **2. Breadth** | **2a:** done: `doctor` with `scripts/env-check.mjs` (shared detection in `scripts/lib/stack.mjs`) and skill 17, plus evals (`doctor-voice-bot-dpy` is tagged `needs-shell`: the eval runner refuses shell grants on Windows without a sandbox). Next: `migrate` with `scripts/inventory.mjs`, skill 20 and agent `discord-migrator`. **2b:** skills 4, 6, 7, 11, 13 and 19; agents `discord-docs-researcher` and `discord-code-reviewer`; commands `review` and `docs`; harder evals on recent platform changes. |
 | **3. MCP** | `discord` server: docs toolset (§4) and application toolset (§5); `discord.app.json` schema; commands `setup`, `sync`, `changelog`, `invite`. |
-| **4. Generation and extended platform** | Templates, `new`, `discord-architect`, `discord-migrator`; skills 10, 12, 14, 15 and 16. |
+| **4. Generation and extended platform** | Templates, `new`, `discord-architect`; skills 10, 12, 14, 15 and 16. |
 
 ## 12. Decisions
 
@@ -257,4 +277,5 @@ The plugin is meant for Anthropic's plugin directory. Submissions go through cla
 | D8 | Distribution | Submit to Anthropic's plugin directory and follow its checklist (§10.1). |
 | D4 | Language | Everything in English. The repository README also has a Portuguese version (`README.pt-BR.md`). |
 | D5 | Docs source for the MCP | Runtime download of the official repo, cached in `${CLAUDE_PLUGIN_DATA}`. No bundled snapshot (licensing and freshness). |
+| D9 | Environment and migration | `doctor` and `migrate` are commands backed by readable Node scripts and skills, with no MCP and no new hook. Installs and the migration plan always need the user's confirmation. Migration targets a sibling folder and keeps command and `custom_id` parity. Moved from phase 4 to phase 2a. |
 | D6 | Developer Portal automation | Official API only (§5.1). App creation and token retrieval stay manual. No user-token or UI automation. |

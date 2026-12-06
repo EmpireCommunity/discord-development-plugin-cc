@@ -1,0 +1,30 @@
+# Copy to the project root as ".dockerignore". Keeps secrets and local junk out of the build context.
+
+# Secrets (R1): never send them to the Docker daemon
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# VCS and editor files
+.git
+.gitignore
+.vscode
+.idea
+
+# Node
+node_modules
+dist
+npm-debug.log*
+
+# Python
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+
+# Local data and logs
+*.log
+*.sqlite
+*.db

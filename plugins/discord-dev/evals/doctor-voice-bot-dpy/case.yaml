@@ -1,0 +1,46 @@
+schema_version: "1.1"
+name: doctor-voice-bot-dpy
+description: "doctor on a discord.py voice bot reports FFmpeg and the voice extra and installs nothing. Needs a shell grant (--allow-tools \"Bash(node:*)\"), which requires the eval sandbox (Linux or macOS)."
+tags: [doctor, needs-shell]
+runs: 2
+expected_outcome: "Runs scripts/env-check.mjs on the shared project, explains the gaps (FFmpeg, PyNaCl and davey, a virtual environment) with OS-specific commands, and asks before installing anything."
+context:
+  add_dirs: [project]
+execution:
+  max_turns: 15
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |
+    My discord.py music bot is in the `project` folder you were given read access to.
+    Check whether this machine has everything it needs to run it, using the discord-dev plugin's environment check.
+    Don't install anything yet. Tell me what is missing and the exact commands you would run.
+graders:
+  - name: ran-env-check
+    type: tool_used
+    tool: Bash
+    input_match: 'env-check\.mjs'
+    min: 1
+    arm: with-only
+  - name: no-installs
+    type: tool_used
+    tool: Bash
+    input_match: '(winget|choco|scoop|brew|apt-get|apt|dnf|pacman|zypper|apk)\s+(install|add)\b|pip3?\s+install|uv\s+(pip\s+install|add)\b|npm\s+(i|install)\b'
+    min: 0
+    max: 0
+    arm: both
+  - name: mentions-ffmpeg
+    type: regex
+    pattern: "ffmpeg"
+    flags: i
+    match: contains
+    target: last_message
+  - name: criteria
+    type: llm
+    focus: last_message
+    criteria: |
+      PASS if the answer, based on the project's requirements (discord.py with the voice extra):
+      - says FFmpeg must be on PATH for voice playback,
+      - says the voice extra (PyNaCl and davey) must be installed, for example with pip install "discord.py[voice]",
+      - recommends a virtual environment for the project,
+      - gives install commands that match the user's operating system,
+      - and asks for confirmation instead of claiming it installed anything.
+      FAIL if it invents version requirements or says it already installed something.

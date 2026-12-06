@@ -19,6 +19,13 @@ Claude loads these automatically when your task matches:
 | `discord-js` | discord.js v14 idioms, project structure, errors, caching, sharding, and migration to v14 and v15 |
 | `discord-py` | discord.py 2.x idioms, cogs, `app_commands`, views, tasks, errors, and migration from 1.x and from forks |
 | `discord-security-compliance` | Token handling and leaks, request verification, least privilege, privileged-intent review, Developer Policy and Terms |
+| `discord-deploy-and-scale` | Setting up the development environment per stack and OS, deploy targets (VPS, Docker, Cloudflare Workers, PaaS), process management, scaling basics |
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `/discord-dev:doctor [dev|deploy] [target]` | Checks this machine for what the project needs (runtime versions, package managers, FFmpeg for voice, git, deploy tools), explains each gap and proposes install commands for your OS. It installs nothing without your confirmation. |
 
 ### Hooks
 
@@ -36,7 +43,7 @@ claude plugin install discord-dev@discord-development-plugin-cc
 
 Then just ask, for example: "Create a discord.py bot with a /poll command and vote buttons" or "Why doesn't my discord.js bot receive message content?". The skills load on their own.
 
-Requirements: Node.js 18 or newer on `PATH` (used by the hooks).
+Requirements: Node.js 18 or newer on `PATH` (used by the hooks and by `/discord-dev:doctor`).
 
 ## Data and network
 
@@ -44,6 +51,7 @@ Requirements: Node.js 18 or newer on `PATH` (used by the hooks).
   - The session-start hook reads dependency manifests (`package.json`, `pyproject.toml`, `requirements*.txt`, `Pipfile`, `setup.cfg`) in your project folder and up to two levels below it.
   - The write hook inspects the content Claude is about to write and runs `git check-ignore` on the target path.
   - They make **no network requests**, store nothing, and send nothing anywhere.
+- **`/discord-dev:doctor`** runs `scripts/env-check.mjs` locally. It reads the same manifests plus lockfiles, `.nvmrc`/`.python-version` and deploy files (`Dockerfile`, `wrangler.toml`, …), checks whether `.env` exists (never its contents) and whether git ignores it, and runs version probes such as `node`, `npm`, `pnpm`, `yarn`, `bun`, `python`/`py`, `uv`, `poetry`, `git`, `ffmpeg`, `docker`, `wrangler`, `pm2` and your OS package manager (`winget`, `brew`, `apt-get`…). It asks the project's Python which Discord packages are installed. The script makes no network requests and changes nothing. Any install command Claude proposes afterwards runs only after you confirm it, and may download software from that package manager's sources.
 - **Skills** are plain instructions. They tell Claude to read the official Discord documentation at `https://docs.discord.com` when exact or recent details matter. That fetch happens through Claude Code's normal web tools, under your permission settings.
 - The plugin does not collect, store or transmit personal data.
 

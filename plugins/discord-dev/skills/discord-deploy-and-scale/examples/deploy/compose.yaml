@@ -1,0 +1,21 @@
+# Docker Compose service for a Gateway bot built from node.dockerfile or python.dockerfile
+# (copied to the project root as "Dockerfile"). Start with: docker compose up -d --build
+services:
+  bot:
+    build: .
+    # Values come from .env at run time; the file stays out of the image (.dockerignore) and out of git.
+    env_file: .env
+    # Docker cannot skip exit code 78, so cap retries: a fatal config error (bad token,
+    # disallowed intents) stops after 5 attempts instead of spending Identifies forever.
+    restart: on-failure:5
+    # Forwards signals and reaps child processes (useful for Node as PID 1 and for FFmpeg children).
+    init: true
+    # Longer than the bot's own shutdown, so it can close the Gateway cleanly.
+    stop_grace_period: 30s
+    # Exactly one replica for an unsharded Gateway bot; scale with shards, not replicas.
+    # Persistent state (SQLite and similar) lives in a volume, not in the container layer:
+    # volumes:
+    #   - bot-data:/app/data
+
+# volumes:
+#   bot-data:
