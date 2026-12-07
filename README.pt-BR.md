@@ -1,7 +1,7 @@
 # discord-development-plugin-cc
 
 [![Licença: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Versão](https://img.shields.io/badge/version-0.3.0-informational.svg)](plugins/discord-dev/.claude-plugin/plugin.json)
+[![Versão](https://img.shields.io/badge/version-0.3.1-informational.svg)](plugins/discord-dev/.claude-plugin/plugin.json)
 [![Status](https://img.shields.io/badge/status-in%20development-orange.svg)](docs/ARCHITECTURE.md#11-roadmap)
 [![Plugin do Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757.svg)](https://code.claude.com/docs/en/plugins/overview)
 [![Discord API v10](https://img.shields.io/badge/Discord%20API-v10-5865F2.svg?logo=discord&logoColor=white)](https://docs.discord.com/developers/reference)
