@@ -31,7 +31,7 @@ Configuration: `.env.example` lists `DISCORD_TOKEN=`, `DISCORD_APPLICATION_ID=`,
 
 ## 4. Activities
 
-The Embedded App SDK ships `DiscordSDKMock(clientId, guildId, channelId, locationId)` for running the client outside Discord: override command results with `_updateCommandMocks({...})` and fire events with `emitEvent(...)` / `emitReady()`. Use it for UI tests in a normal browser and for unit tests of SDK-calling code. As of 2026-12 the SDK command `getInstanceConnectedParticipants` is renamed `getActivityInstanceConnectedParticipants` (changelog 2026-10-06), but published SDK releases may still expose only the old name: check the installed typings and mock the name your SDK version has (the `discord-activities` skill covers feature detection). Test the OAuth2 token exchange server route like any HTTP handler, with the token endpoint stubbed. See the `discord-activities` skill.
+The Embedded App SDK ships `DiscordSDKMock(clientId, guildId, channelId, locationId)` for running the client outside Discord: override command results with `_updateCommandMocks({...})` and fire events with `emitEvent(...)` / `emitReady()`. Use it for UI tests in a normal browser and for unit tests of SDK-calling code. As of 2026-12 the SDK command `getInstanceConnectedParticipants` is renamed `getActivityInstanceConnectedParticipants` (changelog 2026-10-06), and published SDKs have the new name since 2.4.0 (2.4.0-2.5.0 keep the old one as an alias, SDK `main` drops it): require 2.4.0+, check the installed typings and mock the name your SDK version has (the `discord-activities` skill covers feature detection). Test the OAuth2 token exchange server route like any HTTP handler, with the token endpoint stubbed. See the `discord-activities` skill.
 
 ## 5. CI
 

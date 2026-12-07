@@ -1,6 +1,6 @@
 ---
 name: discord-webhooks-and-events
-description: Use when the user is posting to a Discord channel through a webhook URL (CI or GitHub Actions alerts, scripts, sending without a bot, relay bots with custom names and avatars, forum posts, editing webhook messages, Slack or GitHub endpoints, webhook.incoming, a leaked webhook URL) or receiving Discord Webhook Events over HTTP (event webhooks, PING, Ed25519, APPLICATION_AUTHORIZED when someone installs the app, APPLICATION_DEAUTHORIZED, ENTITLEMENT_*, LOBBY_MESSAGE_*, GAME_DIRECT_MESSAGE_*). Covers discord.js WebhookClient and discord.py Webhook/SyncWebhook with aiohttp sessions. Symptoms include 10015 Unknown Webhook, 220001 forum webhook needs thread_name, send() returning None, "The provided webhook URL is not valid", a Webhook Events URL that will not save, events that stopped arriving. Not for interaction follow-ups (discord-interactions) or message formatting (discord-messages).
+description: Use for posting to Discord through a webhook URL (CI or GitHub Actions alerts, scripts without a bot, custom names and avatars, forum posts, editing webhook messages) or receiving Discord Webhook Events over HTTP (APPLICATION_AUTHORIZED, DEAUTHORIZED, ENTITLEMENT_*), with WebhookClient or discord.py Webhook, and errors 10015, 220001 or a Webhook Events URL that will not save. Not for interaction follow-ups.
 ---
 
 # Discord webhooks and Webhook Events

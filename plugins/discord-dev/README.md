@@ -2,7 +2,7 @@
 
 An **unofficial** Claude Code plugin for building on the Discord platform. It gives Claude verified knowledge, development rules and workflows for Discord bots, HTTP interaction apps, user-installable apps, commands, components, messages, voice, permissions and OAuth2, webhooks, Activities, monetization, the Social SDK, game integrations and link previews. It adds tested project templates and an MCP server that reads the official docs and configures your Discord application through Discord's API. It is not affiliated with or endorsed by Discord.
 
-> **Status: early development (v0.3).** All planned skills, commands, agents, hooks, templates and the `discord` MCP server are in place. Next: broader evals, a freshness checker and real-application testing of the setup tools. See the [roadmap](https://github.com/Or4cu1o/discord-development-plugin-cc/blob/main/docs/ARCHITECTURE.md#11-roadmap).
+> **Status: early development (v0.3).** All planned skills, commands, agents, hooks, templates and the `discord` MCP server are in place. The setup and test-server tools were tested against a real application. Next: broader evals and a docs freshness checker. See the [roadmap](https://github.com/Or4cu1o/discord-development-plugin-cc/blob/main/docs/ARCHITECTURE.md#11-roadmap).
 
 ## What's included
 
@@ -31,6 +31,7 @@ Claude loads these automatically when your task matches:
 | `discord-monetization` | Premium apps: SKUs, entitlements, subscriptions, consumables, premium buttons, entitlement events, test entitlements, in-app purchases in Activities |
 | `discord-social-sdk` | The Discord Social SDK for games (C++, Unity, Unreal): account linking, provisional accounts, friends, presence, lobbies, chat, voice, linked channels and the backend token flows |
 | `discord-game-integration` | Showing a game on Discord: Rich Presence (Social SDK, RPC, `setActivity`), Game Stats Widgets and the Application Identity Profile API, claiming a game, Game Profiles, Social Commerce, Discovery, Community Invites |
+| `discord-app-blueprints` | Designing and organizing a whole app: organization rules O1-O12 (feature modules, services, config, logs, errors, data, jobs) and blueprints for moderation, tickets, roles, leveling, music, dashboards, serverless and user-installable apps, Activity games and shared experiences, and scaling a bot past one process |
 | `discord-link-previews` | How your website looks when its links are posted in Discord: Open Graph and oEmbed, video and audio previews, caching, and Component Embeds |
 
 ### Commands
@@ -43,7 +44,7 @@ Claude loads these automatically when your task matches:
 | `/discord-dev:invite [guild|user]` | Builds the install link with the minimal permissions your code needs, and explains each one. |
 | `/discord-dev:changelog [since] [breaking]` | Summarizes recent Discord API changes and points to the places in your code they affect. |
 | `/discord-dev:doctor [dev|deploy] [target]` | Checks this machine for what the project needs (runtime versions, package managers, FFmpeg for voice, git, deploy tools), explains each gap and proposes install commands for your OS. It installs nothing without your confirmation. |
-| `/discord-dev:review [path] [focus]` | Reviews Discord code (the changed files, a path or the project) against the plugin's development rules R1–R19. Each finding has a file, line, rule, fix and official source. It changes code only for the findings you pick. |
+| `/discord-dev:review [path] [focus]` | Reviews Discord code (the changed files, a path or the project) against the plugin's development rules R1–R19 and organization rules O1–O12. Each finding has a file, line, rule, fix and official source. It changes code only for the findings you pick. |
 | `/discord-dev:docs <question>` | Answers a Discord API, discord.js or discord.py question from the current official documentation, with a source link for each claim. |
 | `/discord-dev:migrate <target> [folder]` | Migrates the bot to another stack (`python`, `typescript`) or library version (`discord.js-v14`, `discord.py-2`, fork → `discord.py`). Inventories the project, writes `MIGRATION_PLAN.md` and waits for your approval, builds the new project in a separate folder (stack ports) or in place (upgrades), then checks that commands and `custom_id`s still match. It never deploys, stops or starts a bot. |
 
@@ -51,7 +52,7 @@ Claude loads these automatically when your task matches:
 
 | Agent | What it does |
 |---|---|
-| `discord-architect` | Turns an idea into a verified design (app type, stack, intents, permissions, commands, data and policy risks, a draft `discord.app.json`) before any code is written. Used by `/discord-dev:new`. |
+| `discord-architect` | Turns an idea into a verified design, starting from the matching blueprint (app type, stack, intents, permissions, commands, data and policy risks, a draft `discord.app.json`) before any code is written. Used by `/discord-dev:new`. |
 | `discord-migrator` | Runs the plan, execute and verify phases of `/discord-dev:migrate`. |
 | `discord-code-reviewer` | Read-only reviewer behind `/discord-dev:review`. Claude may also use it after writing a large amount of Discord code. |
 | `discord-docs-researcher` | Answers factual questions from the official docs with citations, for `/discord-dev:docs` and for other agents. |
@@ -80,7 +81,7 @@ Started by Claude Code when the plugin is enabled (Node.js, no dependencies). It
 
 Application tools act only on **your own application**, through Discord's official API, with that application's bot token. Every write tool returns a dry run unless it is called with `confirm: true`, and deleting commands or emojis that are missing from your list needs an extra `allow_delete`. To remove a single emoji, `emojis_sync` takes `delete_names` and leaves every other emoji alone. What the API cannot do (creating the app, the token, OAuth2 redirects, Activities URL mappings, privileged intents above the limit, SKUs) stays manual: `portal_checklist` lists those steps with exact values. The plugin never automates the Developer Portal or a user account.
 
-**Bot token (optional).** Only the application tools need it. Set the plugin option `bot_token` with `/plugin` → discord-dev → configure (or `claude plugin configure discord-dev --values-stdin`), then restart Claude Code. Claude Code keeps it in your system keychain. Never paste the token into the chat. The project file `discord.app.json` (schema in `mcp/discord/schema/`) describes the settings to apply and holds no secrets. To work on another application, set the option again.
+**Bot token (optional).** Only the application and test-server tools need it; the docs tools work without it. Set the plugin option `bot_token` with `/plugin` → discord-dev → configure (or `claude plugin configure discord-dev --values-stdin`), then restart Claude Code. Claude Code keeps it in your system keychain. Never paste the token into the chat. The project file `discord.app.json` (schema in `mcp/discord/schema/`) describes the settings to apply and holds no secrets. To work on another application, set the option again.
 
 **Test server (recommended).** Create a private Discord server used only for testing (no real members), install your app there, and set the plugin option `test_guild_id` to its ID (Developer Mode → right-click the server → Copy Server ID), then restart Claude Code. While you develop, Claude uses that server to check its work against the real Discord API:
 
@@ -106,7 +107,7 @@ claude plugin install discord-dev@discord-development-plugin-cc
 
 Then just ask, for example: "Create a discord.py bot with a /poll command and vote buttons" or "Why doesn't my discord.js bot receive message content?". The skills load on their own.
 
-Requirements: Node.js 18 or newer on `PATH` (used by the hooks, the MCP server, `/discord-dev:new` and `/discord-dev:doctor`). The templates themselves need Node.js 22.18 or newer, or Python 3.10 or newer for `bot-discordpy`; `/discord-dev:doctor` checks this.
+Requirements: Node.js 18 or newer on `PATH` (used by the hooks, the MCP server, `/discord-dev:new` and `/discord-dev:doctor`); Node 24 or 26 LTS is recommended, since 18 and 20 are past end of life. The templates themselves need Node.js 22.18 or newer, or Python 3.10 or newer for `bot-discordpy`; `/discord-dev:doctor` checks this.
 
 ## Data and network
 

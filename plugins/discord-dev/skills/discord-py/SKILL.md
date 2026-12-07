@@ -1,6 +1,6 @@
 ---
 name: discord-py
-description: Use when the user writes, structures or debugs a Python Discord bot with discord.py 2.x - Client vs commands.Bot, setup_hook, cogs and await load_extension, app_commands and tree.sync, hybrid commands, autocomplete, discord.ui View, Modal and Label, persistent views, LayoutView (Components V2), tasks.loop, AutoShardedBot, logging, voice setup, or porting from discord.py 1.x, py-cord, nextcord or disnake. Typical symptoms - "slash commands not showing up" or showing twice, "This interaction failed", "Unknown interaction", InteractionResponded, CommandInvokeError, PrivilegedIntentsRequired, "Privileged message content intent is missing", empty message.content, "coroutine was never awaited", "heartbeat blocked for more than", buttons dead after a restart, "module 'discord' has no attribute". For protocol rules (limits, response types, close codes) use discord-interactions, discord-components or discord-gateway; for tokens and policy use discord-security-compliance.
+description: Use when writing or debugging a Python bot with discord.py 2.x, such as commands.Bot and setup_hook, cogs, app_commands and tree.sync ("slash commands not showing up" or twice), views, modals, persistent views, LayoutView, tasks.loop, AutoShardedBot, PrivilegedIntentsRequired, InteractionResponded, "coroutine was never awaited", "heartbeat blocked", or porting from 1.x, py-cord, nextcord or disnake.
 ---
 
 # discord.py 2.x

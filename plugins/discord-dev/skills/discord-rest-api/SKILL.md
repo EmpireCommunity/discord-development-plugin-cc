@@ -1,6 +1,6 @@
 ---
 name: discord-rest-api
-description: Use when the user calls the Discord HTTP API directly (fetch, requests, curl) or through @discordjs/rest, Routes, client.rest or discord.py's HTTPClient and needs the v10 base URL, Authorization headers (Bot vs Bearer), User-Agent, rate limits (X-RateLimit-* headers, buckets, global limit, 429 and retry_after, shared scope, invalid request limit, Cloudflare bans), JSON error codes and the errors tree (50035, 50013, 10008, 40333), DiscordAPIError, RateLimitError, HTTPException, X-Audit-Log-Reason, pagination (before/after/around, limit), snowflakes (creation time, Discord epoch, BigInt, IDs as strings), CDN image URLs (size, WebP, animated a_ hashes), multipart with payload_json, or safe retries. Symptoms include "You are being rate limited", "Invalid Form Body" and IDs losing precision in JavaScript. Not for Gateway and intents (discord-gateway), interaction responses (discord-interactions), message and embed payloads (discord-messages) or OAuth2 and permission math (discord-oauth2-permissions).
+description: Use for calling the Discord HTTP API directly or through @discordjs/rest or discord.py's HTTP client, such as the v10 base URL, Bot vs Bearer auth, rate limits, 429 and retry_after, invalid-request Cloudflare bans, JSON error codes and the errors tree, audit-log reasons, pagination, snowflakes and IDs losing precision in JavaScript, CDN image URLs, multipart with payload_json. Not for Gateway or interaction responses.
 ---
 
 # Discord HTTP (REST) API

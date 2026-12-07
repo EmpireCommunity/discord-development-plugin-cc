@@ -1,5 +1,5 @@
 ---
-description: Review Discord bot or app code against the plugin's development rules (R1–R19)
+description: Review Discord bot or app code against the plugin's development rules (R1–R19) and organization rules (O1–O12)
 argument-hint: "[path] [focus: security|interactions|gateway|performance]"
 ---
 

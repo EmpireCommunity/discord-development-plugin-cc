@@ -1,6 +1,6 @@
 ---
 name: discord-messages
-description: Use when the user is sending, editing, replying to, forwarding or deleting Discord messages or DMs in discord.js, discord.py or REST, covering bulk delete, content limits, embeds (EmbedBuilder, discord.Embed, fields, colors, timestamps, 6000-character total), file uploads (AttachmentBuilder, discord.File, attachment://), allowed_mentions and accidental @everyone pings, silent messages and suppressed embeds, polls and vote events, threads (private, forum and media posts, archiving, members), markdown, mentions, <t:...> timestamps, custom and application emojis, reactions, stickers. Symptoms include 50035 "Invalid Form Body" on an embed, "Cannot send an empty message", embed image not showing, bot pings everyone, 50007 on a DM, 160014 when forwarding, 50083 archived thread. Not for components (discord-components), interaction replies or ephemeral messages (discord-interactions), webhooks (discord-webhooks-and-events), rate limits (discord-rest-api) or empty message.content (discord-gateway).
+description: Use for sending, editing, replying to, forwarding or deleting Discord messages and DMs in discord.js, discord.py or REST, such as embeds and their limits, file uploads and upload size limits, allowed_mentions and accidental @everyone pings, polls, threads and forum posts, markdown and <t:> timestamps, emojis, reactions, stickers, and errors 50035, 50007, 160014, 50083. Not for components (discord-components) or interaction replies (discord-interactions).
 ---
 
 # Discord messages

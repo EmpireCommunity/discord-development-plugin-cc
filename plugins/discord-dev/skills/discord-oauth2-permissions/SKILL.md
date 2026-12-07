@@ -1,6 +1,6 @@
 ---
 name: discord-oauth2-permissions
-description: Use when the user works with Discord permissions or OAuth2 in discord.js, discord.py or HTTP, covering permission bitfields and overwrites, effective permissions in a channel or thread ("can this member send messages here", permissionsFor, permissions_for, app_permissions, the Get Channel Member Permissions endpoint for HTTP-only apps), timeouts and role hierarchy (50013 Missing Permissions, 50001 Missing Access, "bot can't kick or assign a role"), who can use a command (default_member_permissions, per-guild command permissions), invite and install links ("add my bot to a server", integration_type, Default Install Settings, generateInvite, oauth_url), "Sign in with Discord" and OAuth2 grants (code grant with state and PKCE, refresh, revoke, redirect_uri mismatch, invalid_grant), scopes (identify, guilds, role_connections.write), Linked Roles and Teams. Not for command registration or contexts (discord-interactions), token leaks (discord-security-compliance) or Activity auth (discord-activities).
+description: Use for Discord permissions and OAuth2, such as bitfields and overwrites, "can this member send messages here", permissions_for, the Get Channel Member Permissions endpoint, 50013 Missing Permissions, role hierarchy, default_member_permissions, install and invite links, "Sign in with Discord" with state and PKCE, the iss parameter, redirect_uri mismatch, invalid_grant, scopes, Linked Roles and Teams. Not for token leaks (discord-security-compliance).
 ---
 
 # Discord permissions and OAuth2

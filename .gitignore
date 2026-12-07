@@ -4,6 +4,8 @@
 
 # Dependencies and build output
 node_modules/
+__pycache__/
+*.py[cod]
 plugins/*/mcp/*/node_modules/
 
 # Secrets

@@ -1,6 +1,6 @@
 ---
 name: discord-js
-description: Use when writing, reviewing or debugging a discord.js bot in JavaScript or TypeScript (Node.js, Bun, Deno), e.g. "make a slash command in discord.js", "command and event handler", "deploy-commands script", "upgrade v13 to v14", "prepare for v15". Covers Client setup, intents and partials in code, project layout, reply/deferReply/editReply/followUp, MessageFlags.Ephemeral, withResponse, SlashCommandBuilder/EmbedBuilder/ContainerBuilder, collectors, caching and sweepers, ShardingManager, @discordjs/rest, @discordjs/core, create-discord-bot. Also for discord.js errors such as DiscordAPIError[10062] Unknown interaction, DiscordAPIError[40060] Interaction has already been acknowledged, InteractionAlreadyReplied, TokenInvalid, "Used disallowed intents", messageCreate not firing for DMs, and the ready/ephemeral/fetchReply deprecation warnings. Not for library-agnostic protocol rules (see discord-interactions, discord-components, discord-gateway, discord-app-architecture) or discord.py.
+description: Use when writing or debugging a discord.js bot in JavaScript or TypeScript, such as "slash command in discord.js", command and event handlers, deploy-commands script, "upgrade v13 to v14", "prepare for v15", Client, intents and partials in code, builders, MessageFlags.Ephemeral, collectors, caching, ShardingManager, @discordjs/rest and core, DiscordAPIError 10062 or 40060, TokenInvalid and deprecation warnings. Not for discord.py.
 ---
 
 # discord.js (v14 stable, v15 notes)

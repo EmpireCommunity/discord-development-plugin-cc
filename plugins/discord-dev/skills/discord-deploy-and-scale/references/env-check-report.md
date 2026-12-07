@@ -2,11 +2,7 @@
 
 > Verified: 2026-12-07 against `plugins/discord-dev/scripts/env-check.mjs` (report `schema: 1`), discord.js@14.28.1, discord.py@2.8.0a (only the sources actually used).
 
-`/discord-dev:doctor` runs:
-
-```
-node ${CLAUDE_PLUGIN_ROOT}/scripts/env-check.mjs --cwd <project> --mode dev|deploy [--target vps|docker|workers|paas]
-```
+`/discord-dev:doctor` runs the plugin's `scripts/env-check.mjs` with `--cwd <project> --mode dev|deploy [--target vps|docker|workers|paas]` (the exact command, with the plugin path, is in this skill's SKILL.md).
 
 The script installs nothing, writes nothing, makes no network calls and never reads `.env` values. It prints one JSON object. If the script itself fails, the object is `{ "schema": 1, "error": "..." }`: report the error and stop. If `schema` is not `1`, the script changed: read `env-check.mjs` again before interpreting fields.
 

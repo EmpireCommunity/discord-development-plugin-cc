@@ -46,6 +46,7 @@ If nothing fits (for example an HTTP-only app in Python, or a Social SDK game in
 If the user described features (or `discord-architect` produced a design):
 
 - Update `discord.app.json` (install contexts, permissions, limited intents, commands, `portal` items) and the client intents in code to the design. Keep least privilege (rule R2, R3).
+- Load `discord-app-blueprints` and follow the matching blueprint (data model, `custom_id` scheme, pitfalls) and the organization rules O1–O12: new features go in feature modules, handlers call services, and state that must survive a restart goes in a database (ask before adding one).
 - Add the requested commands and components following the template's own pattern and the matching skills (`discord-interactions`, `discord-components`, `discord-js` or `discord-py`, `discord-activities`). Add or update tests next to the existing ones.
 - Keep the changes small and explain them. Ask before building anything large.
 

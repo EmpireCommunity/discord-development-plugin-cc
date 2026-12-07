@@ -21,7 +21,7 @@ The caller gives you a scope: a file, a folder, a list of changed files, or the 
 ## Process
 
 1. **Map the project.** Use Glob and Grep to find the entry point, the client setup (intents, partials, sharding), command definitions and registration, interaction and event handlers, component handlers, background jobs, HTTP servers and config loading. Identify the library and version from `package.json` or the Python manifests.
-2. **Load the rules.** Use the Skill tool to load `discord-app-architecture` and read its `references/rules.md` (R1–R19). Then load only the skills that match what the code uses: `discord-interactions`, `discord-components`, `discord-gateway`, `discord-js` or `discord-py`, `discord-security-compliance`, and any others whose area the code touches. Use their pitfalls sections as your checklist.
+2. **Load the rules.** Use the Skill tool to load `discord-app-architecture` and read its `references/rules.md` (R1–R19). Then load only the skills that match what the code uses: `discord-interactions`, `discord-components`, `discord-gateway`, `discord-js` or `discord-py`, `discord-security-compliance`, and any others whose area the code touches. Use their pitfalls sections as your checklist. For a whole project (not a single file), also load `discord-app-blueprints` for the organization rules O1–O12 and the pitfalls of the blueprint that matches the app (tickets, moderation, music, Activity game, …).
 3. **Review against the checklist.** Read the relevant code, not just grep hits. Typical findings:
    - secrets in code, logs or committed files (R1). Never print a secret value; refer to the file and line only;
    - intents or permissions broader than the code uses (R2, R3);
@@ -36,6 +36,7 @@ The caller gives you a scope: a file, a folder, a list of changed files, or the 
    - missing permission checks and unhandled 50013 or 50001 errors (R11);
    - commands that ignore installation and interaction contexts (R18);
    - OAuth2 flows without `state`, or with secrets exposed to the client (R19);
+   - organization problems that cause bugs: state kept only in memory, jobs on bare timers that run twice or vanish on restart, handlers doing database work with Discord objects, config read all over the code (O2, O4, O7, O8);
    - deprecated library APIs, unhandled promise rejections or exceptions in event handlers, and blocking calls inside async code.
 4. **Check before you claim.** When a finding depends on exact or recent API behaviour, confirm it in the loaded skill. If the skill does not cover it, use the plugin's `discord` MCP docs tools when available (`search_docs`, `read_doc`, `get_object`, `changelog`, `permissions`, `intents`), or fetch the live docs page (append `.md` to any `https://docs.discord.com/developers/...` URL; `https://docs.discord.com/llms.txt` indexes all pages). Drop findings you cannot support.
 5. **Rank and report.** Group duplicates into one finding with every location. Put critical findings first.
@@ -58,6 +59,6 @@ The caller gives you a scope: a file, a folder, a list of changed files, or the 
 Return Markdown:
 
 - **Scope:** what was reviewed (paths, library and version).
-- **Findings:** a table with the columns `#`, `Severity`, `Location` (`file:line`), `Rule` (R-number or skill pitfall), `Problem`, `Fix`, `Source` (the official docs URL or skill reference). Critical findings come first.
+- **Findings:** a table with the columns `#`, `Severity`, `Location` (`file:line`), `Rule` (R-number, O-number or skill pitfall), `Problem`, `Fix`, `Source` (the official docs URL or skill reference). Critical findings come first.
 - **Checked and fine:** a short list of the areas that passed.
 - **Needs the user:** anything that depends on settings or context outside the code.

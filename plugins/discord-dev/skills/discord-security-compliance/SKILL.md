@@ -1,6 +1,6 @@
 ---
 name: discord-security-compliance
-description: Use when a discord.js or discord.py developer handles bot tokens, client secrets or webhook URLs ("bot token leaked", "token pushed to GitHub", "webhook URL leaked", "Invalid token", 401 Unauthorized, close code 4004, "bot got hacked", "where do I store my token"), asks "is my bot secure" or "audit my bot", needs privileged intent access reviewed ("Message Content intent denied", "privileged intent review", "10,000 users", app verification past 100 servers), or asks whether something is allowed under the Discord Developer Policy or Terms, including privacy policy, GDPR, data deletion, training AI or LLMs on messages, age assurance, AutoMod, content scanning flags, self-bots, user tokens, mass DMs and scraping. Covers secrets lifecycle and leak response, Ed25519 and OAuth2 state checks, least privilege, paraphrased policy duties (not legal advice) and a review checklist. Not for endpoint or command code (discord-interactions) or intent wiring and 4014 disconnects (discord-gateway).
+description: Use for Discord secrets, security and policy, such as "bot token leaked" or pushed to GitHub, a leaked webhook URL, 401 or close code 4004, "where do I store my token", "audit my bot", privileged intent review ("Message Content intent denied"), and whether something is allowed under the Developer Policy or Terms (privacy, data deletion, AI training on messages, age assurance, self-bots, mass DMs, scraping).
 ---
 
 # Discord security and compliance

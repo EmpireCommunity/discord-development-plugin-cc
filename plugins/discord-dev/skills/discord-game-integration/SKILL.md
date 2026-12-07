@@ -1,6 +1,6 @@
 ---
 name: discord-game-integration
-description: Use when the user wants a game or app to show up on Discord, covering Rich Presence ("show what I am playing on my profile", Discord RPC for a desktop tool, choosing between the Social SDK, RPC over IPC, the archived Game SDK and Embedded App SDK setActivity), activity fields and art assets, Game Stats Widgets and the Application Identity Profile API (rank, wins, playtime on profiles), claiming a Steam game for a verified server checkmark, Game Profiles, Social Commerce and Game Shops, App Directory listing, and Community Invites that grant a role or only work for listed users. Also for presence not showing, wrong timers, static art, Join or Ask to Join missing, invisible buttons, Games > Widget missing, or "Application identity for this external account already exists for another user". Social SDK code, linking, lobbies, chat and voice belong to discord-social-sdk. Not for building an Activity (discord-activities) or a bot status (discord-gateway).
+description: Use to show a game or app on Discord profiles, such as Rich Presence ("show what I am playing", RPC, Social SDK or setActivity), activity art and buttons, Game Stats Widgets and the Application Identity Profile API (rank, wins, playtime on profiles), claiming a game, Game Profiles, Social Commerce, App Directory and Community Invites. Social SDK code belongs to discord-social-sdk, Activities to discord-activities.
 ---
 
 # Discord game integration

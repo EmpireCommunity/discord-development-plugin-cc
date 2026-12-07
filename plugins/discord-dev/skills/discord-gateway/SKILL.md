@@ -1,6 +1,6 @@
 ---
 name: discord-gateway
-description: Use when a Discord bot uses the Gateway (WebSocket) with discord.js v14 or discord.py 2.x and the user is choosing intents, debugging events that never arrive, fixing disconnects or scaling with shards. Triggers include "which intents do I need", privileged intents (Message Content, Guild Members, Presences), "message.content is empty", "bot doesn't receive messages", "Used disallowed intents", PrivilegedIntentsRequired, close codes 4004 / 4010 / 4011 / 4013 / 4014, guildMemberAdd or on_member_join never fires, presenceUpdate missing, partials, "heartbeat blocked", "Zombie connection", bot keeps reconnecting or its token was reset, ShardingManager / AutoShardedBot and the 2,500-guild limit, setting bot status, GatewayRateLimitError and member chunking, "___hidden___" channels. Not for slash commands and interaction responses (use discord-interactions) or privileged-intent review policy (use discord-security-compliance).
+description: Use for the Discord Gateway in discord.js or discord.py, such as "which intents do I need", privileged intents, "message.content is empty", events that never arrive, "Used disallowed intents", close codes 4004, 4010, 4011, 4014, guildMemberAdd or on_member_join not firing, partials, reconnect loops, ShardingManager, AutoShardedBot and the 2,500-guild limit, bot status, "___hidden___" channels. Not for slash command responses (discord-interactions).
 ---
 
 # Discord Gateway

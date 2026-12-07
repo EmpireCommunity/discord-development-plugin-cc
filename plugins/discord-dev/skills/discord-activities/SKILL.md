@@ -1,6 +1,6 @@
 ---
 name: discord-activities
-description: Use when the user is building or debugging a Discord Activity (a web app or game running in an iframe inside Discord) with the Embedded App SDK (@discord/embedded-app-sdk), covering DiscordSDK, ready(), authorize/authenticate and the backend token exchange, the discordsays.com proxy, URL Mappings and patchUrlMappings, local dev with a cloudflared tunnel, instanceId and multiplayer state, participants, layout and PIP, mobile, Entry Point commands and LAUNCH_ACTIVITY, invites and share links, setActivity Rich Presence, DiscordSDKMock. Triggers include "make a game inside Discord", "embedded app", "Activity shows a blank screen", "blocked:csp", "fetch works locally but fails in Discord", "frame_id query param is not defined", "Activity not in the App Launcher", "Attempting to send message before initialization". Not for Gateway bots (discord-gateway), website OAuth2 login (discord-oauth2-permissions), native-game Social SDK (discord-social-sdk) or SKU purchases (discord-monetization).
+description: Use for Discord Activities built with the Embedded App SDK (@discord/embedded-app-sdk), web apps or games running in an iframe inside Discord. Covers ready, authorize/authenticate and the token exchange, the proxy and URL Mappings, blocked:csp, tunnels, instanceId and multiplayer, layout, mobile, Entry Point and LAUNCH_ACTIVITY, DiscordSDKMock. Not for bots (discord-gateway) or the native-game Social SDK.
 ---
 
 # Discord Activities (Embedded App SDK)

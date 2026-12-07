@@ -1,6 +1,6 @@
 # Sources of `example/` and `reference/`
 
-This is third-party material, fetched 2026-12-04 as shallow clones with `.git` removed. Both folders are **git-ignored and read-only**. Recreate or refresh them with:
+This is third-party material, fetched 2026-12-04 (`reference/discord-examples/` on 2026-12-07) as shallow clones with `.git` removed. Both folders are **git-ignored and read-only**. Recreate or refresh them with:
 
 ```
 node tools/fetch-sources.mjs          # fetch missing folders
@@ -27,6 +27,13 @@ node tools/fetch-sources.mjs --force  # refetch everything at the latest commit
 | `reference/discord-documentation-repository/embedded-app-sdk` | https://github.com/discord/embedded-app-sdk | `b5f4774` (2026-10-27) | MIT |
 | `reference/discord-documentation-repository/embedded-app-sdk-examples` | https://github.com/discord/embedded-app-sdk-examples | `14d6399` (2025-10-22) | MIT |
 | `reference/discord-documentation-repository/getting-started-activity` | https://github.com/discord/getting-started-activity | `74f026b` (2025-10-21) | — |
+| `reference/discord-examples/discord-example-app` | https://github.com/discord/discord-example-app (official getting-started app: HTTP interactions, commands, components) | `0cb592a` (2025-05-19) | MIT |
+| `reference/discord-examples/cloudflare-sample-app` | https://github.com/discord/cloudflare-sample-app (HTTP-only bot on Cloudflare Workers) | `a43d1e4` (2025-10-28) | MIT |
+| `reference/discord-examples/linked-roles-sample` | https://github.com/discord/linked-roles-sample (Linked Roles with OAuth2 and role connection metadata) | `c077b2e` (2025-09-08) | — (no LICENSE file, although package.json says MIT: study only, copy nothing) |
+| `reference/discord-examples/airhornbot` | https://github.com/discord/airhornbot (official soundboard bot: voice, interactions, larger codebase) | `2424119` (2026-06-01) | — (no LICENSE file, although package.json says MIT: study only, copy nothing) |
+| `reference/discord-examples/pronoun-bot` | https://github.com/discord/pronoun-bot (official Pronoun Picker bot: roles, components, onboarding) | `37cfe95` (2026-06-30) | MIT |
+| `reference/discord-examples/avatar-remix-bot` | https://github.com/discord/avatar-remix-bot (user-installable app editing avatars) | `711d0ee` (2025-10-28) | MIT |
+| `reference/discord-examples/discord-interactions-js` | https://github.com/discord/discord-interactions-js (interaction helpers and signature verification) | `8544f93` (2025-10-28) | MIT |
 
 `EmpireCommunity/EmpireHub/docs/discord-documentation-repository` contains only git submodules that point to the four official Discord repositories above. They were cloned directly at their latest commit, not at the commit EmpireHub pins.
 

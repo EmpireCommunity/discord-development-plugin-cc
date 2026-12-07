@@ -1,6 +1,6 @@
 ---
 name: discord-link-previews
-description: Use when the user wants to control or fix how links to their own website look when posted in Discord (link previews, unfurls, "Discord embed for my site"), covering Open Graph and Twitter Card meta tags (og:title, og:image, og:image:width, og:video, og:type, twitter:card summary_large_image), theme-color, og:pubdate, oEmbed JSON and author lines, galleries, video and audio link previews, preview limits, the roughly 30-minute cache and refreshing it, the Discordbot crawler, the Embed Debugger, SSR for SPAs (React, Next.js), and Component Embeds (a discord:component-embed JSON payload rendered as a Components V2 Container, no bot needed). Symptoms like "no Discord preview for my site", "wrong image in the embed", "preview not updating", "og tags ignored", "SPA has no embed". Also bots that read or suppress link previews (embed type components, SUPPRESS_EMBEDS). Not for embeds a bot sends itself (discord-messages) or Components V2 in bot messages (discord-components).
+description: Use when the user wants to control how links to their own website look when posted in Discord, such as "no Discord preview for my site", "wrong image in the embed", "preview not updating", Open Graph and Twitter Card tags, oEmbed, video previews, the preview cache, SPAs without SSR, and Component Embeds (discord:component-embed). Not for embeds a bot sends itself (discord-messages) or Components V2 in bot messages.
 ---
 
 # Discord link previews (unfurling and Component Embeds)

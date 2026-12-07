@@ -1,6 +1,6 @@
 ---
 name: discord-monetization
-description: Use when the user wants to monetize a Discord bot or Activity (paid tier, premium plan, selling items, paywalled commands) or is debugging premium features, covering Premium Apps eligibility and payouts, SKUs (durable, consumable, user or guild subscription, portal-only creation, store and SKU links), entitlements (interaction.entitlements, List Entitlements, consuming consumables, ends_at), subscriptions (statuses, upgrades, downgrades), premium buttons (style 6 sku_id, ButtonStyle.Premium, setSKUId, discord.ui.Button sku_id; replaces PREMIUM_REQUIRED), ENTITLEMENT_* and SUBSCRIPTION_* events, test entitlements, Application Test Mode and Activity in-app purchases (getSkus, getEntitlements, startPurchase). Symptoms such as "user paid but is not premium", "test entitlement not showing", "cannot buy the consumable again", "no entitlement events". Not for Nitro checks (premium_type), Social SDK Game Shops (discord-game-integration) or general Activity setup (discord-activities).
+description: Use to monetize a Discord bot or Activity or debug premium features, such as SKUs, entitlements, subscriptions and their statuses (including discord.py's swapped SubscriptionStatus), consumables, premium buttons (style 6), ENTITLEMENT_* and SUBSCRIPTION_* events, test entitlements and Activity in-app purchases, or "user paid but is not premium". Not for Nitro checks or Social SDK Game Shops (discord-game-integration).
 ---
 
 # Discord monetization (Premium Apps)

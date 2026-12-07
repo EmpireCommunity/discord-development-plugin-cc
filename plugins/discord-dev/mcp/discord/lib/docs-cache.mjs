@@ -334,11 +334,19 @@ async function doRefresh(ctx, download) {
 
 		// Swap atomically enough: move the old cache aside, move the new one in, delete the old.
 		const old = join(ctx.dataDir, `docs.old-${process.pid}-${Date.now()}`);
-		if (existsSync(dir)) renameSync(dir, old);
 		try {
-			renameSync(tmp, dir);
+			if (existsSync(dir)) renameSync(dir, old);
+			try {
+				renameSync(tmp, dir);
+			} catch (error) {
+				if (existsSync(old) && !existsSync(dir)) renameSync(old, dir);
+				throw error;
+			}
 		} catch (error) {
-			if (existsSync(old) && !existsSync(dir)) renameSync(old, dir);
+			// Another Claude Code session sharing this data folder may have swapped in a cache at the
+			// same moment (Windows then fails with EPERM, EBUSY or ENOTEMPTY). Use its cache if valid.
+			const other = readJson(join(dir, 'meta.json'));
+			if (other?.commit && existsSync(join(dir, 'index.json'))) return { unchanged: false, meta: other, ms: Date.now() - started };
 			throw error;
 		}
 		rmSync(old, { recursive: true, force: true });

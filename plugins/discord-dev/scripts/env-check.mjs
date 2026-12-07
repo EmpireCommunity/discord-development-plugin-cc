@@ -5,7 +5,7 @@
 // needs, then prints a JSON report. It installs nothing, changes no files,
 // makes no network calls and never reads .env values.
 //
-// Usage: node env-check.mjs [--cwd <dir>] [--mode dev|deploy] [--target vps|docker|workers|paas]
+// Usage: node env-check.mjs [--cwd <dir>] [--mode dev|deploy] [--target vps|docker|workers|paas] [--expect node|python]
 
 import { exec, execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -25,6 +25,9 @@ function parseArgs(argv) {
     else if (k === '--expect' && (v === 'node' || v === 'python')) { args.expect.push(v); i++; }
     else if (k === '--mode' && (v === 'dev' || v === 'deploy')) { args.mode = v; i++; }
     else if (k === '--target' && v) { args.target = v.toLowerCase(); i++; }
+    else if (k === '--help' || k === '-h') { args.help = true; }
+    else if (['--cwd', '--expect', '--mode', '--target'].includes(k)) { args.bad = v === undefined ? `${k} (missing value)` : `${k} ${v}`; i++; }
+    else { args.bad = k; }
   }
   return args;
 }
@@ -327,6 +330,14 @@ function buildChecks({ mode, target }, facts, tools, py, pyPkgs, nodeReqs, gitIg
 // ---------- main ----------
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  const usage = 'Usage: node env-check.mjs [--cwd <dir>] [--mode dev|deploy] [--target vps|docker|workers|paas] [--expect node|python]';
+  if (args.help) { process.stdout.write(`${usage}\n`); return; }
+  if (args.bad) {
+    // Same shape as other failures, so /discord-dev:doctor can read it.
+    process.stdout.write(`${JSON.stringify({ schema: 1, error: `Unknown or invalid argument: ${args.bad}. ${usage}` })}\n`);
+    process.exitCode = 2;
+    return;
+  }
   const facts = projectFacts(args.cwd);
   // --expect adds a stack the folder does not declare yet (a new migration target).
   for (const lang of args.expect) {

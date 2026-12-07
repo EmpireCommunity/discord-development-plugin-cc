@@ -1,6 +1,6 @@
 ---
 name: discord-app-architecture
-description: Use when the user starts any Discord project or asks a general Discord development question, such as "make a discord bot", "build a Discord app", "bot or HTTP interactions?", "bot vs Activity vs webhook", "user-installable app", "Developer Portal setup", "where do I get my bot token / application id", "how do I add my bot to a server", "install link", "Sign in with Discord", "discord.js or discord.py?", "how should I host my bot", "serverless Discord bot", "Discord bot best practices". Picks the app type (Gateway bot, HTTP-only interactions app, user-installed app, Activity, Social SDK, incoming webhook, Webhook Events, OAuth2 / Linked Roles app), library and hosting; walks through portal and project setup; owns the development rules R1-R19 other skills cite. Not for in-depth work on commands, components, Gateway events, a specific library or a leaked token, which belong to discord-interactions, discord-components, discord-gateway, discord-js, discord-py and discord-security-compliance.
+description: Use first for any new Discord project or general question, such as "make a discord bot", "bot, HTTP interactions, Activity or webhook?", "user-installable app", "Developer Portal setup", "discord.js or discord.py?", "how should I host it". Picks app type, library and hosting, walks through portal setup, and owns the development rules R1-R19. Project structure and whole-app designs belong to discord-app-blueprints.
 ---
 
 # Discord app architecture (router)
@@ -130,6 +130,7 @@ Cite rules by ID. Each full entry in `references/rules.md` adds the why, how to 
 | Social SDK inside your own game (C++, Unity, Unreal) | `discord-social-sdk` |
 | Rich Presence, game integrations | `discord-game-integration` |
 | How links to your own website preview in Discord | `discord-link-previews` |
+| Project organization (O1-O12) and whole-app blueprints: moderation, tickets, roles, leveling, music, dashboards, serverless, user-installable, Activity games, scaling past one process | `discord-app-blueprints` |
 
 ## 7. Pitfalls
 

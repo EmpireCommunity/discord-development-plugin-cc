@@ -6,6 +6,7 @@
 // Makes no network calls.
 
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join } from 'node:path';
 
 // Bot tokens: base64url(user id) . timestamp . HMAC. The first segment must
@@ -29,7 +30,10 @@ function isIgnoredEnvFile(filePath, cwd) {
   if (!name.startsWith('.env') || ENV_TEMPLATE_RE.test(name)) return false;
   const abs = isAbsolute(filePath) ? filePath : join(cwd, filePath);
   try {
-    execFileSync('git', ['check-ignore', '-q', abs], { cwd: dirname(abs), stdio: 'ignore' });
+    // The target folder may not exist yet: run git from the nearest existing parent.
+    let dir = dirname(abs);
+    while (!existsSync(dir) && dirname(dir) !== dir) dir = dirname(dir);
+    execFileSync('git', ['check-ignore', '-q', abs], { cwd: dir, stdio: 'ignore' });
     return true; // exit 0 = ignored
   } catch {
     return false; // not ignored, or not a git repo

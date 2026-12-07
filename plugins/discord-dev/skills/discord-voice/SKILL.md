@@ -1,6 +1,6 @@
 ---
 name: discord-voice
-description: Use when the user builds or debugs anything that joins Discord voice or Stage channels with discord.js (@discordjs/voice) or discord.py - "make my bot join a voice channel", "play music in voice", music bots, playing files, TTS, recording or receiving audio, joinVoiceChannel, AudioPlayer, createAudioResource, VoiceClient, FFmpegPCMAudio, FFmpegOpusAudio, davey, DAVE end-to-end encryption (required since March 2026), encryption modes, voice close codes 4014, 4017, 4021, 4022, the GUILD_VOICE_STATES intent, Connect and Speak permissions, Stage instances, the soundboard API and voice channel status. Symptoms - "bot can't connect to voice", "bot joins but no sound", "ffmpeg was not found", "Could not find an Opus module", "davey library needed in order to use voice", stuck in signalling or connecting, bot leaves voice by itself, audio stutters. Not for the main Gateway connection (discord-gateway), installing FFmpeg or hosting (discord-deploy-and-scale), or Social SDK in-game voice (discord-social-sdk).
+description: Use for Discord voice and Stage channels with @discordjs/voice or discord.py, such as "make my bot join voice", music bots, playing files, recording audio, AudioPlayer, VoiceClient, FFmpeg and Opus, DAVE end-to-end encryption (required since March 2026, davey), close codes 4014, 4017, 4021, 4022, "joins but no sound", stuck connecting, the soundboard and voice channel status. Not for FFmpeg installs or hosting (discord-deploy-and-scale).
 ---
 
 # Discord voice

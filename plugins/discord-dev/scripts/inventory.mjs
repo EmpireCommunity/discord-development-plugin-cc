@@ -372,9 +372,12 @@ function main() {
   const argv = process.argv.slice(2);
   let cwd = process.cwd();
   let out = null;
+  const usage = 'Usage: node inventory.mjs [--cwd <dir>] [--out <file.json>]';
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--cwd' && argv[i + 1]) cwd = argv[++i];
     else if (argv[i] === '--out' && argv[i + 1]) out = argv[++i];
+    else if (argv[i] === '--help' || argv[i] === '-h') { process.stdout.write(`${usage}\n`); return; }
+    else { process.stderr.write(`Unknown or incomplete argument "${argv[i]}".\n${usage}\n`); process.exitCode = 2; return; }
   }
   const inventory = buildInventory(cwd);
   const json = `${JSON.stringify(inventory, null, 2)}\n`;

@@ -20,7 +20,7 @@ Sources: https://docs.discord.com/developers/events/gateway#sharding, https://do
 
 - `total` is normally 1,000 identifies per 24 h across all shards. Resumes don't count. Running out kills all sessions and resets the token.
 - `max_concurrency` is how many Identify calls are allowed per 5 seconds. Shards are bucketed by `rate_limit_key = shard_id % max_concurrency`. Start up to `max_concurrency` shards at once, **one bucket after another in order** (with 32 shards and `max_concurrency` 16: shards 0–15 together, then 16–31). Exceeding it returns Invalid Session (op 9).
-- Both libraries queue identifies for you. discord.js exposes `ws.buildIdentifyThrottler` if you need a custom (for example cross-process) throttler.
+- Both libraries queue identifies for you. For a custom (for example cross-process) throttler, discord.js exposes `ws.buildIdentifyThrottler`, and discord.py lets you override the coroutine `Client.before_identify_hook(shard_id, *, initial=False)`, called before every Identify (its default sleeps 5 seconds except before the first Identify).
 
 ## Large bot sharding
 

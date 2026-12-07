@@ -1,6 +1,6 @@
 ---
 name: discord-social-sdk
-description: Use when the user is integrating the Discord Social SDK (discordpp, C++, Unity, Unreal Engine) into a PC, mobile or console game, or moving off the archived Game SDK, covering Client setup and RunCallbacks, "Sign in with Discord" account linking with OAuth2 and PKCE (desktop, mobile, console device flow, game website), token refresh, revoke and unlinking, provisional accounts (/partner-sdk/token/bot, OIDC, Steam, EOS, merge, unmerge), Discord vs game friends and a unified friends list, SDK Rich Presence and game invites, lobbies, in-game DMs, voice chat, linked channels, moderation metadata, Comms Access and rate limits, branding guidelines, or symptoms like invalid_grant, error 530010 or 530023, status never reaching Ready, invites not launching the game, or empty invite messages. Not for bots or slash commands (discord-interactions), Activities (discord-activities), RPC-only presence, stats widgets or claiming (discord-game-integration), or website login without a game (discord-oauth2-permissions).
+description: Use when integrating the Discord Social SDK (discordpp, C++, Unity, Unreal) into a PC, mobile or console game, or leaving the archived Game SDK, such as account linking with OAuth2 and PKCE, provisional accounts, unified friends lists, SDK Rich Presence and invites, lobbies, in-game DMs, voice chat, linked channels, rate limits, invalid_grant or 530010 errors. Not for bots, Activities or RPC-only presence (discord-game-integration).
 ---
 
 # Discord Social SDK

@@ -1,6 +1,6 @@
 ---
 name: discord-deploy-and-scale
-description: Use when the user is preparing a machine to develop a Discord bot or app, or deploying, hosting and running one in production with discord.js or discord.py. Triggers include "set up my environment", "what do I need to install", wrong Node or Python version, npm, pnpm, yarn, bun, venv, uv or poetry setup, "ffmpeg not found", opus, PyNaCl or davey voice dependencies, a tunnel (ngrok, cloudflared) to test an Interactions Endpoint URL locally, "deploy my discord bot", "host 24/7", "bot goes offline when I close the terminal", "bot keeps restarting" or crash loops, VPS, "Dockerfile for discord.py", Docker Compose, pm2, systemd, Cloudflare Workers, Railway, Fly or Render style PaaS, graceful shutdown, command deploys in CI, health checks, production logging, host memory limits, a database for bot state, scaling a growing bot, and the /discord-dev:doctor report from env-check.mjs. Not for Gateway sharding internals or close codes (use discord-gateway) or library code (use discord-js or discord-py).
+description: Use for setting up a machine to develop a Discord bot or hosting it in production, such as "what do I need to install", wrong Node or Python version, "ffmpeg not found", "bot goes offline when I close the terminal", "host 24/7", VPS, Docker, pm2, systemd, Cloudflare Workers, PaaS, CI command deploys, a database for bot state, scaling, and the /discord-dev:doctor report. Not for sharding internals (discord-gateway).
 ---
 
 # Discord deploy and scale
@@ -21,7 +21,7 @@ This skill covers the machine around the code: what to install to develop a Disc
 The command runs:
 
 ```
-node ${CLAUDE_PLUGIN_ROOT}/scripts/env-check.mjs --cwd <project> --mode dev|deploy [--target vps|docker|workers|paas]
+node "${CLAUDE_PLUGIN_ROOT}/scripts/env-check.mjs" --cwd <project> --mode dev|deploy [--target vps|docker|workers|paas]
 ```
 
 It prints a JSON report and changes nothing. Then:

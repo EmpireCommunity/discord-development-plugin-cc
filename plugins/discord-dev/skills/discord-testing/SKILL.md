@@ -1,6 +1,6 @@
 ---
 name: discord-testing
-description: Use when the user wants to test a Discord bot or app offline or in a dev setup, in discord.js (TypeScript) or discord.py, e.g. "unit test my discord bot", "mock ChatInputCommandInteraction", "fake discord.Interaction in pytest", "test reply / deferReply / editReply", "pytest-asyncio with discord.py", "node:test, vitest or jest", "test my messageCreate / on_message handler", "snapshot my command definitions", "test my interactions endpoint signature / PING / 401", "test guild", "dev bot vs prod bot", "test entitlements", "bot tests in CI", "my tests hit the real API", "automate a user account to test". Covers typed fakes, the 3 s defer path, payload snapshots, signed Ed25519 contract tests, a separate test app and guild, and CI secrets. Not for hosting or deploy pipelines (discord-deploy-and-scale), port parity checks (discord-stack-migration), building the endpoint (discord-interactions) or Activity setup (discord-activities).
+description: Use for testing a Discord bot or app in discord.js or discord.py, such as "unit test my discord bot", faking an interaction in node:test, vitest, jest or pytest, testing defer and replies, snapshotting command definitions, signed contract tests for an interactions endpoint (PING, 401), a test app and guild, test entitlements, and bot tests in CI without hitting the real API. Not for hosting (discord-deploy-and-scale).
 ---
 
 # Testing Discord bots and apps

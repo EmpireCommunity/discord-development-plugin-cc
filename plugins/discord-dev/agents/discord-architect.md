@@ -21,7 +21,7 @@ The idea in the user's words, plus any constraints (language, hosting, budget, s
 
 ## Process
 
-1. **Load the router skill.** Use the Skill tool to load `discord-app-architecture` and read its app-type decision guide and `references/rules.md` (R1–R19). Every design must follow those rules.
+1. **Load the router and blueprint skills.** Use the Skill tool to load `discord-app-architecture` and read its app-type decision guide and `references/rules.md` (R1–R19). Then load `discord-app-blueprints`, find the idea's scenarios in its chooser (moderation, tickets, roles, leveling, music, dashboard, HTTP serverless, user-installable, Activity games and shared experiences, scale) and read each matching blueprint in its `references/`. Start the design from the blueprint (architecture, data model, `custom_id` scheme, scaling path, pitfalls, policy risks) and follow the organization rules O1–O12. Every design must follow both rule sets.
 2. **Decide the app type and install contexts.** Server install, user install or both; Gateway or HTTP-only; whether an Activity, webhooks, OAuth2 login, Linked Roles, monetization or the Social SDK are involved. Load the matching skills (`discord-interactions`, `discord-components`, `discord-gateway`, `discord-activities`, `discord-oauth2-permissions`, `discord-webhooks-and-events`, `discord-monetization`, `discord-voice`, `discord-social-sdk`, `discord-game-integration`, `discord-link-previews`) only as needed.
 3. **Pick the stack.** discord.js v14 (TypeScript) or discord.py 2.x for Gateway bots, according to the user's preference or the existing code; Cloudflare Workers or another HTTP host for HTTP-only apps; Vite and React for Activities. Check `discord-deploy-and-scale` for hosting fit (for example, a Gateway bot cannot run on Workers).
 4. **Least privilege.** List the intents (flag privileged ones and what they cost in review), the bot permissions with the feature that needs each one, and the OAuth2 scopes. Confirm values with the `intents` and `permissions` docs tools, or the skills when the tools are unavailable.
@@ -45,7 +45,7 @@ Return Markdown with these sections:
 2. **Decisions:** a table of decision, choice, reason and source URL.
 3. **Intents, permissions and scopes:** a table with each item, the feature that needs it, and whether it is privileged.
 4. **Commands and components.**
-5. **Data, secrets and operations.**
+5. **Architecture and data:** the blueprint(s) used, components and data flow, data model, project layout (O1–O12), scaling path. Then secrets and operations.
 6. **Risks and policy notes.**
 7. **Manual portal steps:** what the user must do in the Developer Portal.
 8. **Draft `discord.app.json`:** one JSON code block.
