@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "discord": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/discord/server.mjs"
+      ],
+      "env": {
+        "DISCORD_DEV_BOT_TOKEN": "${user_config.bot_token}",
+        "DISCORD_DEV_DATA_DIR": "${CLAUDE_PLUGIN_DATA}"
+      }
+    }
+  }
+}

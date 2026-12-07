@@ -4,7 +4,7 @@
 
 **discord-development** (`discord-dev`) is a Claude Code plugin for building anything on Discord and for setting up the Discord application itself.
 
-> **Status: in development.** Phase 0 (environment and design) is done. No skills, agents or tools ship yet. See the [roadmap](docs/ARCHITECTURE.md#11-roadmap).
+> **Status: in development (v0.2).** Phases 0 to 3 are done: skills for the core Discord surfaces, three agents, hooks, the `discord` MCP server and the commands `setup`, `sync`, `invite`, `changelog`, `review`, `docs`, `doctor` and `migrate`. Templates, `new`, the architect agent and the voice, monetization, Social SDK, game and link-preview skills come next. See the [roadmap](docs/ARCHITECTURE.md#11-roadmap).
 
 ## What it will do
 

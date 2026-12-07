@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Or4cu1o/discord-development-plugin-cc/main/plugins/discord-dev/mcp/discord/schema/discord.app.schema.json",
+  "title": "discord.app.json",
+  "description": "Declarative configuration of one Discord application for the discord-dev plugin. The plugin's MCP tools compare it with the live app (app_diff), apply what the official API can set (app_apply, bot_profile_update, commands_sync, emojis_sync, role_metadata_sync) and turn the rest into manual Developer Portal steps (portal_checklist). Every section is optional: a missing field means 'leave as is'. Relative file paths are resolved from the folder of this file. Never put the bot token or other secrets here.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Path or URL of this schema, for editor support."
+    },
+    "profile": {
+      "type": "object",
+      "description": "App profile, set with PATCH /applications/@me (app_apply). https://docs.discord.com/developers/resources/application#edit-current-application",
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "Description of the app."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Tags describing the app: at most 5, at most 20 characters each.",
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 20 }
+        },
+        "icon_path": {
+          "type": ["string", "null"],
+          "description": "Local PNG, JPEG or GIF file for the app icon. null removes the icon."
+        },
+        "cover_path": {
+          "type": ["string", "null"],
+          "description": "Local PNG, JPEG or GIF file for the default rich presence invite cover image. null removes it."
+        }
+      }
+    },
+    "install": {
+      "type": "object",
+      "description": "Default install link settings, set with PATCH /applications/@me (app_apply). Enabling an installation context itself is a portal step (portal.installation_contexts). https://docs.discord.com/developers/resources/application#install-links",
+      "additionalProperties": false,
+      "properties": {
+        "install_params": {
+          "$ref": "#/$defs/installParams"
+        },
+        "integration_types_config": {
+          "type": "object",
+          "description": "Default scopes and permissions per installation context: \"0\" = GUILD_INSTALL, \"1\" = USER_INSTALL. Keys you leave out keep their live value.",
+          "additionalProperties": false,
+          "properties": {
+            "0": { "$ref": "#/$defs/integrationTypeConfig" },
+            "1": { "$ref": "#/$defs/integrationTypeConfig" }
+          }
+        },
+        "custom_install_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Custom authorization URL used by the Add App button when the install link type is Custom URL."
+        }
+      }
+    },
+    "interactions_endpoint_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "HTTP interactions endpoint. Discord validates it when it is set: the endpoint must be live, verify signatures and answer the PING, otherwise the update fails. https://docs.discord.com/developers/interactions/receiving-and-responding#receiving-an-interaction"
+    },
+    "event_webhooks": {
+      "type": "object",
+      "description": "Webhook Events settings. The URL must acknowledge Discord's PING and validate signatures. https://docs.discord.com/developers/events/webhook-events",
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "format": "uri", "description": "Public URL that receives webhook events." },
+        "status": { "enum": ["enabled", "disabled"], "description": "enabled = 2, disabled = 1 in the API." },
+        "types": {
+          "type": "array",
+          "description": "Event types to subscribe to, for example APPLICATION_AUTHORIZED, APPLICATION_DEAUTHORIZED, ENTITLEMENT_CREATE.",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
+        }
+      }
+    },
+    "role_connections_verification_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Linked Roles verification URL. https://docs.discord.com/developers/resources/application-role-connection-metadata"
+    },
+    "limited_intents": {
+      "type": "object",
+      "description": "The *_LIMITED privileged intent flags, the only flags the API lets an app edit (apps under the privileged intent review threshold). Set with app_apply. Apps above the threshold need intent review in the portal.",
+      "additionalProperties": false,
+      "properties": {
+        "presence": { "type": "boolean", "description": "GATEWAY_PRESENCE_LIMITED (1 << 13)." },
+        "guild_members": { "type": "boolean", "description": "GATEWAY_GUILD_MEMBERS_LIMITED (1 << 15)." },
+        "message_content": { "type": "boolean", "description": "GATEWAY_MESSAGE_CONTENT_LIMITED (1 << 19)." }
+      }
+    },
+    "bot": {
+      "type": "object",
+      "description": "Bot user profile, set with PATCH /users/@me (bot_profile_update). https://docs.discord.com/developers/resources/user#modify-current-user",
+      "additionalProperties": false,
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "description": "2-32 characters; cannot contain @, #, :, ``` or 'discord', and cannot be 'everyone' or 'here'."
+        },
+        "avatar_path": { "type": ["string", "null"], "description": "Local PNG, JPEG or GIF file. null removes the avatar." },
+        "banner_path": { "type": ["string", "null"], "description": "Local PNG, JPEG or GIF file. null removes the banner." }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "description": "Application commands as raw API payloads (the output of the discord-stack-migration dump scripts fits). Synced with commands_sync, which bulk-overwrites one scope at a time. https://docs.discord.com/developers/interactions/application-commands",
+      "additionalProperties": false,
+      "properties": {
+        "global": {
+          "type": "array",
+          "description": "Complete list of global commands.",
+          "items": { "$ref": "#/$defs/command" }
+        },
+        "guilds": {
+          "type": "object",
+          "description": "Complete list of commands per guild ID (for example a development guild).",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[0-9]{17,20}$": { "type": "array", "items": { "$ref": "#/$defs/command" } }
+          }
+        }
+      }
+    },
+    "emojis": {
+      "type": "array",
+      "description": "Application emojis (at most 2000 per app, 256 KiB per file). Synced with emojis_sync, matched by name. https://docs.discord.com/developers/resources/emoji#list-application-emojis",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "path"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "description": "Emoji name; Discord validates the allowed characters and length." },
+          "path": { "type": "string", "description": "Local PNG, JPEG, GIF, WebP or AVIF file, 128x128 recommended." }
+        }
+      }
+    },
+    "role_connection_metadata": {
+      "type": "array",
+      "description": "Linked Roles metadata records (at most 5). Synced with role_metadata_sync (PUT replaces the whole list). https://docs.discord.com/developers/resources/application-role-connection-metadata",
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/roleConnectionMetadata" }
+    },
+    "portal": {
+      "type": "object",
+      "description": "Settings the public API cannot change. portal_checklist turns them into exact manual Developer Portal steps; nothing here is written automatically.",
+      "additionalProperties": false,
+      "properties": {
+        "redirect_uris": {
+          "type": "array",
+          "description": "OAuth2 redirect URIs (OAuth2 page > Redirects).",
+          "uniqueItems": true,
+          "items": { "type": "string", "format": "uri" }
+        },
+        "activity_url_mappings": {
+          "type": "array",
+          "description": "Activities > URL Mappings. Order matters: list longer prefixes before shorter ones that share a start.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["prefix", "target"],
+            "properties": {
+              "prefix": { "type": "string", "pattern": "^/", "description": "Path prefix inside the Activity, for example / or /api." },
+              "target": { "type": "string", "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*://).+", "description": "Host and optional path without protocol, for example my-app.example.com." }
+            }
+          }
+        },
+        "privileged_intents": {
+          "type": "object",
+          "description": "Bot page > Privileged Gateway Intents.",
+          "additionalProperties": false,
+          "properties": {
+            "presence": { "type": "boolean" },
+            "guild_members": { "type": "boolean" },
+            "message_content": { "type": "boolean" }
+          }
+        },
+        "public_bot": { "type": "boolean", "description": "Bot page > Public Bot. false = only the owner can add the bot to servers." },
+        "require_code_grant": { "type": "boolean", "description": "Bot page > Requires OAuth2 Code Grant." },
+        "installation_contexts": {
+          "type": "object",
+          "description": "Installation page > Installation Contexts.",
+          "additionalProperties": false,
+          "properties": {
+            "guild_install": { "type": "boolean" },
+            "user_install": { "type": "boolean" }
+          }
+        },
+        "install_link": {
+          "enum": ["discord_provided", "custom", "none"],
+          "description": "Installation page > Install Link type. With 'none' the app has no Add App button and is not eligible for the App Directory."
+        },
+        "activities_enabled": { "type": "boolean", "description": "Activities > Settings > Enable Activities." }
+      }
+    }
+  },
+  "$defs": {
+    "permissions": {
+      "description": "Permissions as a decimal string (\"2048\") or an array of permission names ([\"SEND_MESSAGES\", \"EMBED_LINKS\"]).",
+      "anyOf": [
+        { "type": "string", "pattern": "^[0-9]+$" },
+        { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z_]+$" } }
+      ]
+    },
+    "installParams": {
+      "type": "object",
+      "description": "Scopes and bot permissions of the default in-app authorization link.",
+      "additionalProperties": false,
+      "required": ["scopes"],
+      "properties": {
+        "scopes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["applications.commands", "bot"] },
+          "description": "Discord Provided Links are limited to applications.commands and bot."
+        },
+        "permissions": { "$ref": "#/$defs/permissions" }
+      }
+    },
+    "integrationTypeConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "oauth2_install_params": { "$ref": "#/$defs/installParams" }
+      }
+    },
+    "command": {
+      "type": "object",
+      "description": "An application command payload as sent to the API. Fields returned by the API (id, application_id, version, guild_id) are ignored.",
+      "required": ["name"],
+      "additionalProperties": true,
+      "properties": {
+        "type": { "enum": [1, 2, 3, 4], "description": "1 CHAT_INPUT (default), 2 USER, 3 MESSAGE, 4 PRIMARY_ENTRY_POINT (global only)." },
+        "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 100 },
+        "name_localizations": { "type": ["object", "null"] },
+        "description_localizations": { "type": ["object", "null"] },
+        "options": { "type": "array", "maxItems": 25, "items": { "$ref": "#/$defs/commandOption" } },
+        "default_member_permissions": { "type": ["string", "null"], "pattern": "^[0-9]+$" },
+        "dm_permission": { "type": "boolean" },
+        "default_permission": { "type": ["boolean", "null"] },
+        "nsfw": { "type": "boolean" },
+        "integration_types": { "type": "array", "uniqueItems": true, "items": { "enum": [0, 1] } },
+        "contexts": { "type": ["array", "null"], "uniqueItems": true, "items": { "enum": [0, 1, 2] } },
+        "handler": { "enum": [1, 2] }
+      }
+    },
+    "commandOption": {
+      "type": "object",
+      "required": ["type", "name"],
+      "additionalProperties": true,
+      "properties": {
+        "type": { "type": "integer", "minimum": 1, "maximum": 11 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 100 },
+        "options": { "type": "array", "maxItems": 25, "items": { "$ref": "#/$defs/commandOption" } },
+        "choices": { "type": "array", "maxItems": 25 }
+      }
+    },
+    "roleConnectionMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "key", "name", "description"],
+      "properties": {
+        "type": { "type": "integer", "minimum": 1, "maximum": 8, "description": "1-4 integer comparisons, 5-6 datetime comparisons, 7-8 boolean comparisons." },
+        "key": { "type": "string", "pattern": "^[a-z0-9_]{1,50}$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "name_localizations": { "type": "object", "additionalProperties": { "type": "string" } },
+        "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description_localizations": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    }
+  }
+}

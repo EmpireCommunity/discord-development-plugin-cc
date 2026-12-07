@@ -1,6 +1,6 @@
 # `discord-development` plugin architecture (`discord-dev`)
 
-Status: **approved design, phases 0, 1 and 2 done** (2026-12-06). Decisions are recorded in §12.
+Status: **approved design, phases 0 to 3 done** (2026-12-07). Decisions are recorded in §12.
 
 ## 1. Problems the plugin solves
 
@@ -112,6 +112,8 @@ The plugin ships one stdio MCP server, `discord`, with two toolsets. The docs to
 
 **Data source (decision D5):** on first use, and then on a TTL or on demand, the server downloads the `discord/discord-api-docs` tarball from GitHub (public, no auth). It then extracts `developers/**/*.mdx`, builds a small local inverted index and caches everything in `${CLAUDE_PLUGIN_DATA}`. A lighter alternative is to fetch single pages from `https://docs.discord.com/developers/<path>.md` (the docs site serves markdown) and its index at `https://docs.discord.com/llms.txt`. Both destinations must be disclosed in the plugin README. This keeps the docs current, and the plugin **never redistributes** CC BY-SA text. The tradeoff is that the first use needs network access.
 
+**As built (phase 3):** the tarball route. The first use downloads about 150 MB (almost all images, which are discarded) and keeps about 5 MB: the `.mdx` pages, a BM25 index over heading-level sections and `meta.json`. After 24 h the server first asks `api.github.com` for the latest commit and downloads again only if it changed. A stale cache answers after 8 s while the refresh finishes in the background; a missing cache waits for the download. Every output ends with the docs commit and the CC BY-SA notice. Old `discord.com/developers/docs/...` URLs resolve to the new paths. `DISCORD_DEV_DOCS_DIR` is a test-only hook (`tools/mcp-smoke.mjs`). Known limits: imported MDX snippets are dropped, and search has no synonyms.
+
 | Tool | Input | Output |
 |---|---|---|
 | `search_docs` | `query`, `area?` | Top N pages and sections, with snippets and the official URL |
@@ -158,7 +160,7 @@ Automating the portal's internal API with a user token, or scripting the portal 
 
 - **Declarative app config.** Each project keeps a `discord.app.json` (schema shipped with the plugin) describing what the API can set: profile, install config, endpoint URLs, webhook events, limited intents, commands, emojis and role-connection metadata. The plugin generates it from the code (for example, commands defined in the bot). It works like "infrastructure as code" for the Discord app.
 - **Tools.** `app_get`, `app_diff` (local `discord.app.json` vs. live app), `app_apply` (applies the diff; requires `confirm: true`), `bot_profile_update`, `commands_list`, `commands_sync` (global or guild, with dry-run), `emojis_sync`, `role_metadata_sync`, `skus_list`, `test_entitlement_create` and `test_entitlement_delete`, `install_url`, and `portal_checklist` (exact manual steps and values for what the API cannot set).
-- **Credentials.** The bot token comes **only** from the plugin `userConfig` option `bot_token` (`sensitive: true`, kept in the OS credential store). It reaches the server as `${user_config.bot_token}` in `.mcp.json` `env`. The server never reads `.env` files or ambient environment variables for credentials: the directory checklist holds plugins that read a credential already present in the user's environment and send it to a server. The token is never echoed back. Working on several Discord apps means reconfiguring the option with `claude plugin configure`; scoping this per project is an open question for phase 3.
+- **Credentials.** The bot token comes **only** from the plugin `userConfig` option `bot_token` (`sensitive: true`, kept in the OS credential store). It reaches the server as `${user_config.bot_token}` in `.mcp.json` `env`. The server never reads `.env` files or ambient environment variables for credentials: the directory checklist holds plugins that read a credential already present in the user's environment and send it to a server. The token is never echoed back. Working on several Discord apps means setting the option again (`/plugin` or `claude plugin configure discord-dev --values-stdin`) and restarting. Phase 3 kept it that way: userConfig is per plugin, not per project, and a per-project token file would mean reading credentials from the workspace, which the directory rules discourage.
 - **Safety.** Every write tool supports a dry-run, returns a diff, and runs only with an explicit `confirm`. The server sets MCP `destructiveHint` on writes. Global command sync warns when commands would be deleted.
 
 ### 5.3 Setup flow (`/discord-dev:setup`)
@@ -175,9 +177,9 @@ Automating the portal's internal API with a user token, or scripting the portal 
 | Agent | Model | Tools | When |
 |---|---|---|---|
 | `discord-architect` | opus | Read, Grep, Glob, `discord` docs tools | Turns an idea into a spec: app type, library, hosting, minimal intents, permissions and scopes, commands and components, data, policy risks, and a draft `discord.app.json`. Does not write code. |
-| `discord-code-reviewer` | sonnet | Read, Grep, Glob, Skill, WebFetch (the `discord` docs tools once the MCP server exists) | Reviews Discord code against `rules.md` and skill pitfalls. Each finding has file, line, rule and source. Triggered proactively after large changes. |
-| `discord-docs-researcher` | sonnet | WebFetch, Read, Grep, Glob, Skill (the `discord` docs tools once the MCP server exists) | Answers a factual API question and cites the page. Used by other agents and commands. |
-| `discord-migrator` | sonnet | Read, Write, Edit, Grep, Glob, Bash, `discord` docs tools when available | Library upgrades (discord.js v13→v14→v15, discord.py 1.x→2.x, fork→discord.py), API breaking changes from the changelog, and **cross-stack migration** (discord.js ↔ discord.py) following §7.2. |
+| `discord-code-reviewer` | sonnet | Read, Grep, Glob, Skill, WebFetch, `discord` docs tools | Reviews Discord code against `rules.md` and skill pitfalls. Each finding has file, line, rule and source. Triggered proactively after large changes. |
+| `discord-docs-researcher` | sonnet | WebFetch, Read, Grep, Glob, Skill, `discord` docs tools | Answers a factual API question and cites the page. Used by other agents and commands. |
+| `discord-migrator` | sonnet | Read, Write, Edit, Grep, Glob, Bash, Skill, `discord` docs tools | Library upgrades (discord.js v13→v14→v15, discord.py 1.x→2.x, fork→discord.py), API breaking changes from the changelog, and **cross-stack migration** (discord.js ↔ discord.py) following §7.2. |
 
 ## 7. Commands
 
@@ -263,7 +265,7 @@ The plugin is meant for Anthropic's plugin directory. Submissions go through cla
 | **0. Environment** | Done: dev plugins (project scope), `example/` and `reference/` (with `discord.js-v14`), `tools/fetch-sources.mjs`, git repo, local marketplace, plugin manifest. |
 | **1. Core** | Done: skills 1, 2, 3, 5, 8, 9 and 18 with `rules.md` (each reviewed with `plugin-dev:skill-reviewer`, examples type-checked with `tsc` against discord.js 14.28.1 and compiled with `py_compile`); hooks; 8 core evals (first run: the right skill triggered in 14/14 Discord cases and 0 times in the negative case; no score gain over baseline yet, so phase 2 adds harder evals on recent platform changes). |
 | **2. Breadth** | **2a:** done: `doctor` with `scripts/env-check.mjs` (shared detection in `scripts/lib/stack.mjs`) and skill 17, plus evals (`doctor-voice-bot-dpy` is tagged `needs-shell`: the eval runner refuses shell grants on Windows without a sandbox). Done: `migrate` with `scripts/inventory.mjs`, skill 20 (with offline command dump scripts for discord.js and discord.py that normalize to the same JSON) and agent `discord-migrator`; tested end to end in both directions: a discord.js fixture ported to discord.py and a discord.py fixture (GroupCog, DynamicItem, context menu, prefix commands, tasks) ported to discord.js, each with identical command dumps, passing generated tests and the same intents, plus the eval `port-buttons-djs-to-dpy`. **2b:** done: skills 4, 6, 7, 11, 13 and 19 (each verified against `reference/`, reviewed with `plugin-dev:skill-reviewer`, examples type-checked and compiled, most also run); agents `discord-code-reviewer` and `discord-docs-researcher`; commands `review` and `docs` (both tested headless: the review found all 10 seeded bugs in a fixture); recent-change evals (`channel-obfuscation-hidden`, `member-permissions-endpoint`, `oauth2-iss-parameter`, `attachment-file-types-djs`, `upload-limit-2026`) where the plugin scores 1.0 and the baseline 0, after two descriptions were tuned for triggering; eval `activity-external-api-blocked`. |
-| **3. MCP** | `discord` server: docs toolset (§4) and application toolset (§5); `discord.app.json` schema; commands `setup`, `sync`, `changelog`, `invite`. |
+| **3. MCP** | Done: dependency-free `discord` stdio server (`mcp/discord/server.mjs`), docs toolset (§4, 8 tools) and application toolset (§5, 13 tools), `discord.app.json` schema and example (`mcp/discord/schema/`), optional sensitive `userConfig.bot_token`, commands `setup`, `sync`, `changelog`, `invite`. Tested offline (`tools/mcp-smoke.mjs`: 79 checks; `tools/mcp-app-test.mjs`: 28 tests against an in-memory fake API covering dry runs, deletion guards, 429, 401, error trees and token redaction), with a real docs download, and headless through `claude -p --plugin-dir`. Not yet tested against a real application token. |
 | **4. Generation and extended platform** | Templates, `new`, `discord-architect`; skills 10, 12, 14, 15 and 16. |
 
 ## 12. Decisions

@@ -1,8 +1,8 @@
 # discord-development (`discord-dev`)
 
-An **unofficial** Claude Code plugin for building on the Discord platform. It gives Claude verified knowledge, development rules and workflows for Discord bots, HTTP interaction apps, user-installable apps, commands, components, messages, permissions and OAuth2, webhooks and Activities. Voice, monetization, the Social SDK and game integrations are planned. It is not affiliated with or endorsed by Discord.
+An **unofficial** Claude Code plugin for building on the Discord platform. It gives Claude verified knowledge, development rules and workflows for Discord bots, HTTP interaction apps, user-installable apps, commands, components, messages, permissions and OAuth2, webhooks and Activities, plus an MCP server that reads the official docs and configures your Discord application through Discord's API. Voice, monetization, the Social SDK and game integrations are planned. It is not affiliated with or endorsed by Discord.
 
-> **Status: early development (v0.1).** Core skills and hooks are being built. See the [roadmap](https://github.com/Or4cu1o/discord-development-plugin-cc/blob/main/docs/ARCHITECTURE.md#11-roadmap).
+> **Status: early development (v0.2).** Skills, commands, agents, hooks and the `discord` MCP server are in place; templates and more topics are next. See the [roadmap](https://github.com/Or4cu1o/discord-development-plugin-cc/blob/main/docs/ARCHITECTURE.md#11-roadmap).
 
 ## What's included
 
@@ -32,6 +32,10 @@ Claude loads these automatically when your task matches:
 
 | Command | What it does |
 |---|---|
+| `/discord-dev:setup [what you are building]` | Connects your Discord application: guides you through creating it and setting the bot token, writes `discord.app.json`, applies the settings the API allows, syncs commands to a test server, lists the remaining portal steps with exact values, and prints the install link. Every write shows a dry run and waits for your yes. |
+| `/discord-dev:sync [guild <id>|global|all] [--dry-run]` | Brings the live application in line with `discord.app.json` and the commands in your code. Shows one plan, applies it after your yes, and asks separately before deleting any command. |
+| `/discord-dev:invite [guild|user]` | Builds the install link with the minimal permissions your code needs, and explains each one. |
+| `/discord-dev:changelog [since] [breaking]` | Summarizes recent Discord API changes and points to the places in your code they affect. |
 | `/discord-dev:doctor [dev|deploy] [target]` | Checks this machine for what the project needs (runtime versions, package managers, FFmpeg for voice, git, deploy tools), explains each gap and proposes install commands for your OS. It installs nothing without your confirmation. |
 | `/discord-dev:review [path] [focus]` | Reviews Discord code (the changed files, a path or the project) against the plugin's development rules R1–R19. Each finding has a file, line, rule, fix and official source. It changes code only for the findings you pick. |
 | `/discord-dev:docs <question>` | Answers a Discord API, discord.js or discord.py question from the current official documentation, with a source link for each claim. |
@@ -44,6 +48,20 @@ Claude loads these automatically when your task matches:
 | `discord-migrator` | Runs the plan, execute and verify phases of `/discord-dev:migrate`. |
 | `discord-code-reviewer` | Read-only reviewer behind `/discord-dev:review`. Claude may also use it after writing a large amount of Discord code. |
 | `discord-docs-researcher` | Answers factual questions from the official docs with citations, for `/discord-dev:docs` and for other agents. |
+
+### MCP server `discord`
+
+Started by Claude Code when the plugin is enabled (Node.js, no dependencies). Its tools appear as `mcp__plugin_discord-dev_discord__<tool>`.
+
+| Toolset | Tools | Needs the bot token? |
+|---|---|---|
+| Docs | `search_docs`, `read_doc`, `get_object`, `changelog`, `permissions`, `intents`, `snowflake`, `refresh_docs` | No |
+| Application | `app_get`, `app_diff`, `app_apply`, `bot_profile_update`, `commands_list`, `commands_sync`, `emojis_sync`, `role_metadata_sync`, `skus_list`, `test_entitlement_create`, `test_entitlement_delete` | Yes |
+| Application (offline) | `install_url` (with a client ID), `portal_checklist` | No |
+
+Application tools act only on **your own application**, through Discord's official API, with that application's bot token. Every write tool returns a dry run unless it is called with `confirm: true`, and command or emoji deletions need an extra `allow_delete`. What the API cannot do (creating the app, the token, OAuth2 redirects, Activities URL mappings, privileged intents above the limit, SKUs) stays manual: `portal_checklist` lists those steps with exact values. The plugin never automates the Developer Portal or a user account.
+
+**Bot token (optional).** Only the application tools need it. Set the plugin option `bot_token` with `/plugin` → discord-dev → configure (or `claude plugin configure discord-dev --values-stdin`), then restart Claude Code. Claude Code keeps it in your system keychain. Never paste the token into the chat. The project file `discord.app.json` (schema in `mcp/discord/schema/`) describes the settings to apply and holds no secrets. To work on another application, set the option again.
 
 ### Hooks
 
@@ -61,7 +79,7 @@ claude plugin install discord-dev@discord-development-plugin-cc
 
 Then just ask, for example: "Create a discord.py bot with a /poll command and vote buttons" or "Why doesn't my discord.js bot receive message content?". The skills load on their own.
 
-Requirements: Node.js 18 or newer on `PATH` (used by the hooks and by `/discord-dev:doctor`).
+Requirements: Node.js 18 or newer on `PATH` (used by the hooks, the MCP server and `/discord-dev:doctor`).
 
 ## Data and network
 
@@ -74,6 +92,9 @@ Requirements: Node.js 18 or newer on `PATH` (used by the hooks and by `/discord-
 - **Skills** are plain instructions. They tell Claude to read the official Discord documentation at `https://docs.discord.com` when exact or recent details matter. That fetch happens through Claude Code's normal web tools, under your permission settings.
 - **`/discord-dev:docs`** and the `discord-docs-researcher` agent fetch pages from `https://docs.discord.com` and the official library documentation (`discord.js.org`, `discordpy.readthedocs.io`, the libraries' GitHub repositories) with Claude Code's web tools, under your permission settings. They send only the page requests, not your code.
 - **`/discord-dev:review`** reads your source files locally and may fetch official docs pages the same way. It runs `git status` and `git diff` to find changed files.
+- **MCP server, docs tools.** On first use, then at most about once a day when the docs changed, the server downloads the public `discord/discord-api-docs` repository from `https://codeload.github.com` (about 150 MB, no authentication) after asking `https://api.github.com` for its latest commit. It keeps only the docs pages and a search index (about 5 MB) in the plugin's data folder (`${CLAUDE_PLUGIN_DATA}/docs/`). No token, code or user data is sent. The docs are CC BY-SA 4.0; they are downloaded at run time, not bundled, and every answer names the license and the docs commit.
+- **MCP server, application tools.** They call only `https://discord.com/api/v10`, authenticated with the bot token you set in the `bot_token` option: reading and editing the application (`/applications/@me`) and the bot user (`/users/@me`), application commands (global and per guild), application emojis, role connection metadata, SKUs and test entitlements. They send what you ask them to apply: values from `discord.app.json` or the tool arguments, command payloads, and local image files you name (icon, cover, avatar, banner, emojis) as base64. Reads happen whenever such a tool runs; writes only with `confirm: true`. They read only the files whose paths are passed to them, and store image hashes and emoji IDs (no secrets) in `${CLAUDE_PLUGIN_DATA}/app-image-state.json`. The token is never logged, returned or written to disk by the plugin, and the server never reads `.env` files or other environment variables for credentials. `install_url` with a client ID and `portal_checklist` without a token make no network requests.
+- **`/discord-dev:setup`** and **`/discord-dev:sync`** may run the `discord-stack-migration` dump scripts on your project (see `/discord-dev:migrate` above for what they run) to read the exact command payloads.
 - The plugin does not collect, store or transmit personal data.
 
 ## License

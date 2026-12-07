@@ -1,7 +1,7 @@
 {
   "name": "discord-dev",
   "displayName": "discord-development",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Everything Claude needs to build on Discord: bots, HTTP interaction apps, Activities, Social SDK, OAuth2, webhooks and monetization — with development rules, official-docs lookup and app setup.",
   "author": {
     "name": "Leonne Martins",
@@ -10,5 +10,24 @@
   "homepage": "https://github.com/Or4cu1o/discord-development-plugin-cc",
   "repository": "https://github.com/Or4cu1o/discord-development-plugin-cc",
   "license": "Apache-2.0",
-  "keywords": ["discord", "discord-development", "discord-bot", "discord.js", "discord.py", "interactions", "activities", "embedded-app-sdk", "social-sdk"]
+  "keywords": [
+    "discord",
+    "discord-development",
+    "discord-bot",
+    "discord.js",
+    "discord.py",
+    "interactions",
+    "activities",
+    "embedded-app-sdk",
+    "social-sdk"
+  ],
+  "userConfig": {
+    "bot_token": {
+      "type": "string",
+      "title": "Discord bot token",
+      "description": "Bot token of the Discord application you are developing (Developer Portal > your app > Bot > Reset Token). Optional: only the discord MCP server's application tools use it, to read and configure that one application through Discord's official API. Docs tools work without it.",
+      "sensitive": true,
+      "required": false
+    }
+  }
 }
