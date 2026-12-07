@@ -1,8 +1,8 @@
 // Shared context for the toolsets: configuration, logging, redaction and HTTP.
 //
-// Configuration comes only from the environment that .mcp.json sets for this process:
+// Configuration comes only from the environment Claude Code gives this process (.mcp.json and the plugin host):
 //   CLAUDE_PLUGIN_OPTION_BOT_TOKEN      the plugin's sensitive userConfig option `bot_token` (may be unset)
-//   DISCORD_DEV_DATA_DIR                ${CLAUDE_PLUGIN_DATA}, the plugin's persistent data folder
+//   CLAUDE_PLUGIN_DATA                  the plugin's persistent data folder, set by Claude Code
 //   CLAUDE_PLUGIN_OPTION_TEST_GUILD_ID  the plugin option `test_guild_id`: the private test server (may be unset)
 // The server never reads .env files or other ambient credentials.
 
@@ -25,7 +25,7 @@ function configured(value) {
 }
 
 function resolveDataDir() {
-	const fromHost = configured(process.env.DISCORD_DEV_DATA_DIR);
+	const fromHost = configured(process.env.CLAUDE_PLUGIN_DATA);
 	const dir = fromHost ?? join(homedir() || tmpdir(), '.claude', 'plugins', 'data', 'discord-dev-fallback');
 	mkdirSync(dir, { recursive: true });
 	return dir;

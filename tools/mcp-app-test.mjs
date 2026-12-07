@@ -22,7 +22,7 @@ after(() => rmSync(work, { recursive: true, force: true }));
 // A token-shaped value generated at runtime (no credential-shaped literal in the repo).
 const TOKEN = `${randomBytes(18).toString('base64url')}.${randomBytes(4).toString('base64url').slice(0, 6)}.${randomBytes(27).toString('base64url')}`;
 process.env.CLAUDE_PLUGIN_OPTION_BOT_TOKEN = TOKEN;
-process.env.DISCORD_DEV_DATA_DIR = join(work, 'data');
+process.env.CLAUDE_PLUGIN_DATA = join(work, 'data');
 
 const load = (rel) => import(pathToFileURL(join(serverDir, rel)).href);
 const { createContext, ToolError, USER_AGENT } = await load('lib/context.mjs');
@@ -829,7 +829,7 @@ function runServer(env, messages) {
 }
 
 describe('server.mjs without a token', () => {
-	const baseEnv = { ...process.env, DISCORD_DEV_DATA_DIR: join(work, 'server-data') };
+	const baseEnv = { ...process.env, CLAUDE_PLUGIN_DATA: join(work, 'server-data') };
 	delete baseEnv.CLAUDE_PLUGIN_OPTION_BOT_TOKEN;
 	for (const [label, env] of [
 		['unset', baseEnv],

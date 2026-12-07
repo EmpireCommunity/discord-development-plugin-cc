@@ -39,7 +39,7 @@ Discord.js releases often. When an exact signature matters, check the installed 
 | Large bot, low memory, you want raw payloads | `@discordjs/core` `Client` + `@discordjs/ws` |
 | Under ~2500 guilds, one machine | One process; internal sharding with `shards: 'auto'` if needed |
 | Many shards or memory pressure per process | `ShardingManager` (`mode: 'process'` or `'worker'`) |
-| New project from zero | `/discord-dev:new` (this plugin's `bot-discordjs-ts` template), or `npm create discord-bot <dir>` (official `create-discord-bot`) and adapt it to the layout below |
+| New project from zero | `/discord-dev:new` (this plugin's `bot-discordjs-ts` template), or the official `create-discord-bot` scaffolder (`references/project-structure.md` §1) and adapt it to the layout below |
 | Voice | `@discordjs/voice`: out of scope here, load the `discord-voice` skill |
 
 ## 3. Workflow: build a bot

@@ -65,7 +65,7 @@ Examples: `examples/js/effective-permissions.ts` and `examples/py/effective_perm
 ### OAuth2 authorization code grant
 1. `/login`: create a random `state` and PKCE `code_verifier`, store both server-side under an opaque session ID kept in an `HttpOnly; Secure; SameSite=Lax` cookie, redirect to `https://discord.com/oauth2/authorize` with `response_type=code`, `client_id`, `scope`, `redirect_uri`, `state`, `code_challenge`, `code_challenge_method=S256`.
 2. `/callback`: stop on `error`; require `state` to match (constant-time compare, single use); check `iss` is `https://discord.com` (sent on every authorization response since 2026-10-14; essential with several providers).
-3. Exchange on the server: `POST https://discord.com/api/v10/oauth2/token`, **form-encoded** (JSON is rejected), `grant_type=authorization_code`, `code`, the same `redirect_uri`, `code_verifier`, client authentication via HTTP Basic.
+3. Exchange on the server: `POST https://discord.com/api/v10/oauth2/token`, **form-encoded** (JSON is rejected), `grant_type=authorization_code`, `code`, the same `redirect_uri`, `code_verifier`, client authentication via HTTP Basic or `client_id` + `client_secret` in the body (the example uses the body).
 4. Use `access_token` as `Authorization: Bearer`; store the `refresh_token` encrypted; refresh before `expires_in` and keep the new refresh token; revoke on unlink (revoking one token kills the whole authorization).
 
 Example: `examples/js/oauth2-server.ts` (Node `http`, no framework, state + PKCE + `iss`, `/users/@me`, Linked Roles write, refresh, unlink with revoke). Grants, scopes and parameters: `references/oauth2.md`.
@@ -104,7 +104,7 @@ R-numbers refer to the development rules in the `discord-app-architecture` skill
 | `PUT .../commands/{id}/permissions` returns an error | Used a bot token, missing scope, or the authorizing user lacks `MANAGE_GUILD` + `MANAGE_ROLES` | Authorization code grant from a guild admin with `applications.commands.permissions.update` |
 | Code exchange fails (standard OAuth2 error `invalid_grant`) | Code reused or expired, `redirect_uri` differs from the authorize request, or `code_verifier` missing/wrong | One exchange per code, same `redirect_uri`, send the stored verifier |
 | Consent screen reports an invalid `redirect_uri` | URI not registered exactly (scheme, host, path, trailing slash) | Add it under OAuth2 → Redirects |
-| Token or revoke request rejected | Body sent as JSON, or no client authentication | Send `application/x-www-form-urlencoded` with HTTP Basic client auth |
+| Token or revoke request rejected | Body sent as JSON, or no client authentication | Send `application/x-www-form-urlencoded` with client auth (HTTP Basic or `client_id`/`client_secret` in the body) |
 | `generateInvite` throws about scopes | `scopes` missing, or `permissions` given without `bot` | Pass `scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands]` |
 | Install link ignores the user-install option | No `integration_type=1`, or user install not enabled on the Installation page | Enable the context; append `integration_type=1` |
 | `scope` in the token response lacks `bot` | Expected: `bot` is not an access-token scope | Nothing to fix |

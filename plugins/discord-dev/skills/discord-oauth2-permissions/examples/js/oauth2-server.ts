@@ -61,7 +61,8 @@ interface StoredTokens {
 const linked = new Map<string, StoredTokens>();
 
 const b64url = (buf: Buffer) => buf.toString('base64url');
-const basicAuth = `Basic ${Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString('base64')}`;
+// Client authentication in the form body (client_secret_post); HTTP Basic works too. Server-side only.
+const clientAuth = { client_id: CLIENT_ID, client_secret: CLIENT_SECRET };
 
 function cookies(req: IncomingMessage): Record<string, string> {
 	const out: Record<string, string> = {};
@@ -119,8 +120,8 @@ function startLogin(res: ServerResponse, scopes: string[]) {
 async function tokenRequest(form: Record<string, string>): Promise<Response> {
 	return fetch(`${API}/oauth2/token`, {
 		method: 'POST',
-		headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: basicAuth }, // JSON is rejected
-		body: new URLSearchParams(form),
+		headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, // JSON is rejected
+		body: new URLSearchParams({ ...form, ...clientAuth }),
 	});
 }
 
@@ -215,8 +216,8 @@ export async function unlink(userId: string): Promise<boolean> {
 	if (!tokens) return true;
 	const revoke = await fetch(`${API}/oauth2/token/revoke`, {
 		method: 'POST',
-		headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: basicAuth },
-		body: new URLSearchParams({ token: tokens.refreshToken, token_type_hint: 'refresh_token' }),
+		headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+		body: new URLSearchParams({ token: tokens.refreshToken, token_type_hint: 'refresh_token', ...clientAuth }),
 	});
 	if (!revoke.ok) return false;
 	linked.delete(userId);

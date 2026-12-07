@@ -4,14 +4,7 @@
 
 ## 1. Scaffolding with create-discord-bot
 
-The official scaffolder lives in `packages/create-discord-bot` of the discord.js repository.
-
-```sh
-npm create discord-bot ./my-bot
-pnpm create discord-bot ./my-bot
-yarn create discord-bot ./my-bot
-bunx create-discord-bot ./my-bot
-```
+The official scaffolder lives in `packages/create-discord-bot` of the discord.js repository. Run it through your package manager's `create` command, as its README shows for npm, pnpm, yarn and bun: https://github.com/discordjs/discord.js/tree/main/packages/create-discord-bot
 
 CLI options (from `bin/index.ts`): `[directory]`, `--typescript`, `--javascript`, `--no-install`, `--package-manager <npm|pnpm|yarn|bun|deno>`. Without a directory it prompts (default name `my-bot`). Choosing `deno` copies the Deno template; `bun` swaps in the Bun `package.json`/`tsconfig.json`.
 
