@@ -108,7 +108,7 @@ Platforms differ; check the platform's docs for each item.
 - **Instances:** exactly one for an unsharded Gateway bot. Rolling or zero-downtime deploys start the new instance before stopping the old one, which briefly runs two sessions; prefer a stop-then-start (recreate) strategy for Gateway bots.
 - **Restarts:** the platform restarts crashed processes. Find out whether it can cap restarts; if not, make the bot log fatal-config errors loudly and alert on crash loops, since exit 78 alone will not stop it.
 - **Secrets:** set them as environment variables in the dashboard or CLI; never commit them for the platform's build.
-- **Activities:** a static frontend plus a small backend for the OAuth2 code exchange; see the planned `discord-activities` skill and https://docs.discord.com/developers/activities/overview.
+- **Activities:** a static frontend plus a small backend for the OAuth2 code exchange; see the `discord-activities` skill and https://docs.discord.com/developers/activities/overview.
 
 ## 8. Command registration in CI
 

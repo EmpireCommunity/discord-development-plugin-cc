@@ -1,6 +1,6 @@
 # `discord-development` plugin architecture (`discord-dev`)
 
-Status: **approved design, phases 0 and 1 done** (2026-12-04). Decisions are recorded in §12.
+Status: **approved design, phases 0, 1 and 2 done** (2026-12-06). Decisions are recorded in §12.
 
 ## 1. Problems the plugin solves
 
@@ -82,7 +82,7 @@ discord-development-plugin-cc/                repository (= marketplace)
 | 17 | `discord-deploy-and-scale` | Development environment per stack and OS (runtimes, package managers, FFmpeg for voice, tunnels), hosting (VPS, containers, serverless, Cloudflare Workers for HTTP apps), process management, production sharding, caching, databases, observability, command deployment in CI. Backs `/discord-dev:doctor` (§7.1). `tutorials/hosting-on-cloudflare-workers` | 2 |
 | 18 | `discord-security-compliance` | Tokens and secrets (rotation, leaks), signature verification, least privilege (intents, permissions, scopes), Developer Policy and Terms, privacy and data handling, age assurance, moderation (AutoMod, content scanning), prohibited behavior (self-bots, spam). `policies/*`, `resources/auto-moderation` | 1 |
 | 20 | `discord-stack-migration` | Moving a bot between stacks (discord.js ↔ discord.py first): concept equivalence tables, parity rules (same command payloads, same `custom_id` formats, same intents and sharding), cutover with the same application and token. Backs `discord-migrator` (§7.2). | 2 |
-| 19 | `discord-testing` | Test strategy: unit tests with mocked library objects, a test guild, guild-scoped commands, contract tests for signed HTTP interactions, E2E. Patterns from `example/cc-discord-framework/tests`. | 2 |
+| 19 | `discord-testing` | Test strategy: unit tests with mocked library objects, a test guild, guild-scoped commands, contract tests for signed HTTP interactions, E2E. Inspired by `example/cc-discord-framework/tests` (no code copied). | 2 |
 
 Skills 1, 2, 5 and 18 are the core that every Discord task touches.
 
@@ -175,8 +175,8 @@ Automating the portal's internal API with a user token, or scripting the portal 
 | Agent | Model | Tools | When |
 |---|---|---|---|
 | `discord-architect` | opus | Read, Grep, Glob, `discord` docs tools | Turns an idea into a spec: app type, library, hosting, minimal intents, permissions and scopes, commands and components, data, policy risks, and a draft `discord.app.json`. Does not write code. |
-| `discord-code-reviewer` | sonnet | Read, Grep, Glob, `discord` docs tools | Reviews Discord code against `rules.md` and skill pitfalls. Each finding has file, line, rule and source. Triggered proactively after large changes. |
-| `discord-docs-researcher` | haiku or sonnet | `discord` docs tools, Read, Grep | Answers a factual API question and cites the page. Used by other agents and commands. |
+| `discord-code-reviewer` | sonnet | Read, Grep, Glob, Skill, WebFetch (the `discord` docs tools once the MCP server exists) | Reviews Discord code against `rules.md` and skill pitfalls. Each finding has file, line, rule and source. Triggered proactively after large changes. |
+| `discord-docs-researcher` | sonnet | WebFetch, Read, Grep, Glob, Skill (the `discord` docs tools once the MCP server exists) | Answers a factual API question and cites the page. Used by other agents and commands. |
 | `discord-migrator` | sonnet | Read, Write, Edit, Grep, Glob, Bash, `discord` docs tools when available | Library upgrades (discord.js v13→v14→v15, discord.py 1.x→2.x, fork→discord.py), API breaking changes from the changelog, and **cross-stack migration** (discord.js ↔ discord.py) following §7.2. |
 
 ## 7. Commands
@@ -188,8 +188,8 @@ Invoked as `/discord-dev:<name>`.
 | `new [type] [lib]` | Scaffolds a project from a template (§8), asking for the type and library when missing. Creates `.env.example`, `.gitignore`, a command deploy script, `discord.app.json`, and a README. |
 | `setup` | Creates and configures the Discord application (§5.3). |
 | `sync` | `app_diff` + `app_apply` + `commands_sync` for an existing project. |
-| `review [path]` | Runs `discord-code-reviewer`. |
-| `docs <question>` | Runs `discord-docs-researcher`. |
+| `review [path] [focus]` | Runs `discord-code-reviewer` on the changed files, a path or the project; fixes only the findings the user picks. |
+| `docs <question>` | Runs `discord-docs-researcher`; answers with a source URL per claim. |
 | `changelog [since]` | Summarizes recent API changes and checks which ones affect the current project. |
 | `invite` | Builds the OAuth2 install URL with scopes, minimal permissions (derived from the code) and integration types. |
 | `migrate [target]` | Runs `discord-migrator`: a library upgrade (`v14`, `v15`, `discord.py-2`) or a stack change (`python`, `typescript`). See §7.2. |
@@ -262,7 +262,7 @@ The plugin is meant for Anthropic's plugin directory. Submissions go through cla
 |---|---|
 | **0. Environment** | Done: dev plugins (project scope), `example/` and `reference/` (with `discord.js-v14`), `tools/fetch-sources.mjs`, git repo, local marketplace, plugin manifest. |
 | **1. Core** | Done: skills 1, 2, 3, 5, 8, 9 and 18 with `rules.md` (each reviewed with `plugin-dev:skill-reviewer`, examples type-checked with `tsc` against discord.js 14.28.1 and compiled with `py_compile`); hooks; 8 core evals (first run: the right skill triggered in 14/14 Discord cases and 0 times in the negative case; no score gain over baseline yet, so phase 2 adds harder evals on recent platform changes). |
-| **2. Breadth** | **2a:** done: `doctor` with `scripts/env-check.mjs` (shared detection in `scripts/lib/stack.mjs`) and skill 17, plus evals (`doctor-voice-bot-dpy` is tagged `needs-shell`: the eval runner refuses shell grants on Windows without a sandbox). Done: `migrate` with `scripts/inventory.mjs`, skill 20 (with offline command dump scripts for discord.js and discord.py that normalize to the same JSON) and agent `discord-migrator`; tested end to end in both directions: a discord.js fixture ported to discord.py and a discord.py fixture (GroupCog, DynamicItem, context menu, prefix commands, tasks) ported to discord.js, each with identical command dumps, passing generated tests and the same intents, plus the eval `port-buttons-djs-to-dpy`. **2b:** skills 4, 6, 7, 11, 13 and 19; agents `discord-docs-researcher` and `discord-code-reviewer`; commands `review` and `docs`; harder evals on recent platform changes. |
+| **2. Breadth** | **2a:** done: `doctor` with `scripts/env-check.mjs` (shared detection in `scripts/lib/stack.mjs`) and skill 17, plus evals (`doctor-voice-bot-dpy` is tagged `needs-shell`: the eval runner refuses shell grants on Windows without a sandbox). Done: `migrate` with `scripts/inventory.mjs`, skill 20 (with offline command dump scripts for discord.js and discord.py that normalize to the same JSON) and agent `discord-migrator`; tested end to end in both directions: a discord.js fixture ported to discord.py and a discord.py fixture (GroupCog, DynamicItem, context menu, prefix commands, tasks) ported to discord.js, each with identical command dumps, passing generated tests and the same intents, plus the eval `port-buttons-djs-to-dpy`. **2b:** done: skills 4, 6, 7, 11, 13 and 19 (each verified against `reference/`, reviewed with `plugin-dev:skill-reviewer`, examples type-checked and compiled, most also run); agents `discord-code-reviewer` and `discord-docs-researcher`; commands `review` and `docs` (both tested headless: the review found all 10 seeded bugs in a fixture); recent-change evals (`channel-obfuscation-hidden`, `member-permissions-endpoint`, `oauth2-iss-parameter`, `attachment-file-types-djs`, `upload-limit-2026`) where the plugin scores 1.0 and the baseline 0, after two descriptions were tuned for triggering; eval `activity-external-api-blocked`. |
 | **3. MCP** | `discord` server: docs toolset (§4) and application toolset (§5); `discord.app.json` schema; commands `setup`, `sync`, `changelog`, `invite`. |
 | **4. Generation and extended platform** | Templates, `new`, `discord-architect`; skills 10, 12, 14, 15 and 16. |
 

@@ -147,7 +147,7 @@ The full tables are in `references/equivalence-core.md` (runtime) and `reference
 
 ## 7. Commands and agents that use this skill
 
-`/discord-dev:migrate python|typescript` runs the `discord-migrator` agent through §3; `/discord-dev:doctor` prepares the target toolchain; the `discord-code-reviewer` agent (planned) can review the new project before cutover.
+`/discord-dev:migrate python|typescript` runs the `discord-migrator` agent through §3; `/discord-dev:doctor` prepares the target toolchain; `/discord-dev:review` (the `discord-code-reviewer` agent) can review the new project before cutover.
 
 ## 8. Other directions (pointers only)
 

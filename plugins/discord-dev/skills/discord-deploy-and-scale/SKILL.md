@@ -64,7 +64,7 @@ Global installs (`npm install -g pm2`, `wrangler` globally) also need a yes; sug
 | Gateway bot (events, prefix commands, voice, presence) | Linux VPS + systemd; VPS + pm2; Docker/Compose on a VPS; PaaS **worker** on an always-on plan | Workers and other function serverless; free tiers that sleep; a home PC for 24/7 |
 | HTTP-only interactions app | Cloudflare Workers; other serverless; PaaS web service; any VPS behind TLS | Hosts whose cold start can exceed the 3-second deadline (R5) unless you defer immediately |
 | Both (Gateway + HTTP endpoint) | VPS or Docker; PaaS service that is both always-on and web-exposed | Serverless |
-| Activity | Static hosting for the client plus a small backend for the OAuth2 code exchange (planned `discord-activities` skill) | Exposing the client secret to the browser (R19) |
+| Activity | Static hosting for the client plus a small backend for the OAuth2 code exchange (`discord-activities` skill) | Exposing the client secret to the browser (R19) |
 
 Per-target steps, directive names and caveats are in `references/deploy-targets.md`. Highlights:
 

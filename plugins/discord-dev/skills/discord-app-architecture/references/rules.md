@@ -2,7 +2,7 @@
 
 > Verified: 2026-12-04 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a.
 
-These are the rules every Discord skill, the planned `discord-code-reviewer` agent and generated code follow. Cite them by ID (for example "violates R5"). IDs are stable: never renumber; add new rules at the end.
+These are the rules every Discord skill, the `discord-code-reviewer` agent and generated code follow. Cite them by ID (for example "violates R5"). IDs are stable: never renumber; add new rules at the end.
 
 Each rule has: **Rule**, **Why**, **Comply** (discord.js v14 / discord.py 2.x), **Source**. Official pages are under `https://docs.discord.com/developers/`; append `.md` to read one as markdown. Facts marked "as of 2026-12" are volatile: re-check the live page or the changelog before relying on them.
 
@@ -62,7 +62,7 @@ Each rule has: **Rule**, **Why**, **Comply** (discord.js v14 / discord.py 2.x), 
 
 **Why.** Discord's platform guidance and Developer Policy ask apps to request only needed permissions; excess permissions reduce trust and widen the blast radius of a leaked token.
 
-**Comply.** Derive permissions from the code paths that call REST (see `discord-oauth2-permissions`, planned). Configure Default Install Settings on the Installation page, or `install_params` / `integration_types_config` through `PATCH /applications/@me`.
+**Comply.** Derive permissions from the code paths that call REST (see `discord-oauth2-permissions`). Configure Default Install Settings on the Installation page, or `install_params` / `integration_types_config` through `PATCH /applications/@me`.
 
 **Source.** `platform/oauth2-and-permissions`, `resources/application#install-links`, `topics/permissions`, `topics/oauth2#shared-resources-oauth2-scopes`.
 
@@ -237,6 +237,6 @@ Each rule has: **Rule**, **Why**, **Comply** (discord.js v14 / discord.py 2.x), 
 
 **Why.** `state` prevents CSRF/clickjacking on the redirect; the implicit grant leaks tokens via URLs, history and Referer and has no refresh token.
 
-**Comply.** Store `state` in a server session or same-site cookie; compare on callback; reject on mismatch. Revoke tokens on unlink. Details: `discord-oauth2-permissions` (planned).
+**Comply.** Store `state` in a server session or same-site cookie; compare on callback; reject on mismatch. Revoke tokens on unlink. Details: `discord-oauth2-permissions`. Exception: an Activity's Embedded App SDK `authorize()` has no browser redirect, so the documented pattern passes `state: ''`; the code exchange and the secret still stay on the server (see `discord-activities`).
 
 **Source.** `topics/oauth2#state-and-security`, `topics/oauth2#authorization-code-grant`, `topics/oauth2#implicit-grant`.

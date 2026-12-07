@@ -13,7 +13,7 @@ Source unless noted: https://docs.discord.com/developers/interactions/applicatio
 | `MESSAGE` | 3 | Message context menu, under Apps | no | not allowed on create (returned as `""`) |
 | `PRIMARY_ENTRY_POINT` | 4 | App Launcher, launches an Activity | no | required |
 
-Entry Point commands are for Activities (`handler`: 1 `APP_HANDLER`, 2 `DISCORD_LAUNCH_ACTIVITY`); see the `discord-activities` skill (planned) or https://docs.discord.com/developers/activities/overview.
+Entry Point commands are for Activities (`handler`: 1 `APP_HANDLER`, 2 `DISCORD_LAUNCH_ACTIVITY`); see the `discord-activities` skill or https://docs.discord.com/developers/activities/overview.
 
 ## Command fields (paraphrased)
 

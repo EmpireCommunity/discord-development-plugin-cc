@@ -37,7 +37,7 @@ const message = (await rest.post(Routes.channelMessages(channelId), {
 - `query: makeURLSearchParams({ ... })` for query strings.
 - Results are untyped (`unknown`); cast to the matching `RESTGet...Result` / `RESTPost...Result` type, or use `@discordjs/core`'s `API`, which is typed.
 - Events: `RESTEvents.RateLimited`, `Response`, `InvalidRequestWarning`, `Debug`.
-- Rate limits are queued per bucket automatically; set `rejectOnRateLimit` (globally or per request) to receive a `RateLimitError` instead of waiting.
+- Rate limits are queued per bucket automatically. Set `rejectOnRateLimit` on the `REST` instance (a filter function or an array of route prefixes) to receive a `RateLimitError` instead of waiting. The published `@discordjs/rest` 2.6.3 has no per-request option; the `v14` branch source adds one (`boolean` and per-request `rejectOnRateLimit`) that is not released yet as of 2026-12. See the `discord-rest-api` skill for rate-limit detail.
 - Inside a discord.js bot use the existing `client.rest`; do not create a second `REST` with the same token.
 
 ## 3. `API` from @discordjs/core
@@ -97,5 +97,5 @@ A complete, dependency-light server (node:http + node:crypto Ed25519 verificatio
 Rules of thumb:
 
 - A discord.js `Client` and an HTTP endpoint never both receive interactions: once an Interactions Endpoint URL is set, interactions stop arriving over the Gateway.
-- Serverless platforms often keep running only until the response is sent; for deferred work make sure your platform lets the follow-up finish (see the `discord-deploy-and-scale` skill (planned); meanwhile https://docs.discord.com/developers/tutorials/hosting-on-cloudflare-workers).
+- Serverless platforms often keep running only until the response is sent; for deferred work make sure your platform lets the follow-up finish (see the `discord-deploy-and-scale` skill; meanwhile https://docs.discord.com/developers/tutorials/hosting-on-cloudflare-workers).
 - Register commands from a script with `REST`/`API`; the HTTP app itself only needs the public key (and a token if it calls authenticated routes).

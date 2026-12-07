@@ -37,11 +37,11 @@ Ask what the user wants to happen, then pick the smallest surface that does it. 
 | Commands, buttons, modals only; no need to react to messages/joins | **HTTP-only interactions app** (Interactions Endpoint URL, no Gateway) | Stateless, serverless-friendly (Cloudflare Workers, Lambda). Must verify Ed25519 and answer PING. Cannot receive Gateway events or set presence | `discord-interactions`, `discord-components` |
 | React to server events (joins, reactions, messages, voice) or keep presence | **Gateway bot** | Needs a long-running process, intents, reconnect/resume handling, sharding at scale | `discord-gateway` + `discord-js` or `discord-py` |
 | Tools that follow the user everywhere (DMs, any server) without a server admin installing them | **User-installable app** (`USER_INSTALL` context) | No bot member in the server; acts with the invoking user's permissions; non-ephemeral replies can fail where the user cannot post | `discord-interactions` |
-| A game or collaborative web UI inside Discord | **Activity** (Embedded App SDK, iframe) | Web stack, runs through Discord's proxy, needs OAuth2 code exchange on a backend; portal-only enablement and URL mappings | planned `discord-activities` |
+| A game or collaborative web UI inside Discord | **Activity** (Embedded App SDK, iframe) | Web stack, runs through Discord's proxy, needs OAuth2 code exchange on a backend; portal-only enablement and URL mappings | `discord-activities` |
 | Social features (friends, lobbies, voice, Rich Presence) inside your own game | **Discord Social SDK** (C++, Unity, Unreal) | Requires a developer team and enabling the SDK in the portal | planned `discord-social-sdk`, `discord-game-integration` |
-| Push one-way notifications into a channel (CI, monitoring) | **Incoming webhook** | No bot, no token handling beyond the webhook URL; cannot read events or answer users | planned `discord-webhooks-and-events` |
-| Know when users authorize/deauthorize the app or buy something, without a Gateway | **Webhook Events** endpoint | Signed HTTP POSTs; 204 within 3 s | planned `discord-webhooks-and-events` |
-| Sign in with Discord, read a user's guilds, Linked Roles | **OAuth2 web app** (authorization code grant, `role_connections.write` for Linked Roles) | Needs redirect URIs, client secret on a server, `state` + PKCE | planned `discord-oauth2-permissions` |
+| Push one-way notifications into a channel (CI, monitoring) | **Incoming webhook** | No bot, no token handling beyond the webhook URL; cannot read events or answer users | `discord-webhooks-and-events` |
+| Know when users authorize/deauthorize the app or buy something, without a Gateway | **Webhook Events** endpoint | Signed HTTP POSTs; 204 within 3 s | `discord-webhooks-and-events` |
+| Sign in with Discord, read a user's guilds, Linked Roles | **OAuth2 web app** (authorization code grant, `role_connections.write` for Linked Roles) | Needs redirect URIs, client secret on a server, `state` + PKCE | `discord-oauth2-permissions` |
 
 Common combinations:
 - **Gateway bot + slash commands** (most community bots). Interactions arrive on the same Gateway connection.
@@ -63,7 +63,7 @@ Hosting rules of thumb:
 - Gateway bots need an always-on process (VPS, container, PaaS worker). Serverless functions that sleep cannot hold a WebSocket.
 - HTTP-only apps fit serverless/edge runtimes, but every request must be answered within the 3 s interaction deadline (cold starts count).
 - Activities need static hosting for the client plus a small backend for the OAuth2 token exchange.
-- Detailed deployment, scaling and CI command deployment: planned `discord-deploy-and-scale`.
+- Detailed deployment, scaling and CI command deployment: `discord-deploy-and-scale`.
 
 ## 4. Project setup workflow
 
@@ -118,13 +118,13 @@ Cite rules by ID. Each full entry in `references/rules.md` adds the why, how to 
 | discord.js specifics (Client, partials, caches, collectors, builders, ShardingManager, v15 notes) | `discord-js` |
 | discord.py specifics (cogs, `app_commands`, `tree.sync`, views, tasks, forks) | `discord-py` |
 | Tokens, leaks, security review, privileged intent review, policy/"is this allowed", privacy, age assurance, AutoMod | `discord-security-compliance` |
-| Messages, embeds, attachments, polls, threads (planned) | `discord-messages` |
-| REST details, rate limits, error codes, pagination (planned; until then use R7, R11 and the error references of `discord-js` / `discord-py`) | `discord-rest-api` |
-| Permission bitfields, OAuth2 grants, install URLs, Linked Roles, Teams (planned) | `discord-oauth2-permissions` |
-| Activities / Embedded App SDK (planned) | `discord-activities` |
-| Incoming webhooks and Webhook Events (planned) | `discord-webhooks-and-events` |
-| Hosting, scaling, CI deploys (planned) | `discord-deploy-and-scale` |
-| Tests, test guilds, contract tests (planned) | `discord-testing` |
+| Messages, embeds, attachments, polls, threads | `discord-messages` |
+| REST details, rate limits, error codes, pagination, snowflakes, CDN | `discord-rest-api` |
+| Permission bitfields, OAuth2 grants, install URLs, Linked Roles, Teams | `discord-oauth2-permissions` |
+| Activities / Embedded App SDK | `discord-activities` |
+| Incoming webhooks and Webhook Events | `discord-webhooks-and-events` |
+| Hosting, scaling, CI deploys | `discord-deploy-and-scale` |
+| Tests, test guilds, contract tests | `discord-testing` |
 | Voice, monetization, Social SDK, Rich Presence/game integrations, link previews (planned) | `discord-voice`, `discord-monetization`, `discord-social-sdk`, `discord-game-integration`, `discord-link-previews` |
 
 When a planned skill is not installed yet, work from the official page for that area and still apply the rules in section 5.

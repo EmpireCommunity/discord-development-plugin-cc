@@ -73,7 +73,7 @@ Guidelines:
 - **One source of truth for command data.** The bot and the deploy script import the same `data` objects, so what runs always matches what is registered.
 - **Commands export plain JSON** (`new SlashCommandBuilder()....toJSON()`). Plain JSON avoids builder generic types such as `SlashCommandOptionsOnlyBuilder` leaking into your `Command` type, and works with both `REST` and `@discordjs/core`.
 - **Component routing by prefix.** Use `custom_id`s such as `ticket:v1:close:<id>`; the dispatcher splits on `:` and looks up a handler map. This survives restarts, unlike collectors (rule R12; formats in the `discord-components` skill).
-- **Keep business logic out of handlers.** Handlers parse the interaction, call a service, and format a reply. This makes unit tests possible without a Gateway connection (see the `discord-testing` skill (planned); meanwhile https://docs.discord.com/developers/quick-start/getting-started).
+- **Keep business logic out of handlers.** Handlers parse the interaction, call a service, and format a reply. This makes unit tests possible without a Gateway connection (see the `discord-testing` skill).
 - **Validate env at startup** and fail fast with a clear message instead of `TokenInvalid` later.
 
 Larger bots often grow into a framework-like structure (listeners, preconditions/guards, services, plugins), as in community frameworks built on discord.js. Adopt a framework only if the team wants its conventions; the plain layout above scales to hundreds of commands.
@@ -121,4 +121,4 @@ Larger bots often grow into a framework-like structure (listeners, preconditions
 | Bun | `bun run src/index.ts` | Official Bun template exists; `.env` is loaded automatically by Bun |
 | Deno | `deno run --allow-read --allow-env --allow-net src/index.ts` | Official Deno template exists; it imports `npm:discord.js@^14.16.0` directly (bump it) and loads `.env` with Deno std `dotenv/load.ts` |
 
-Process managers, containers and production hosting belong to the `discord-deploy-and-scale` skill (planned); meanwhile see https://docs.discord.com/developers/tutorials/hosting-on-cloudflare-workers for serverless HTTP apps.
+Process managers, containers and production hosting belong to the `discord-deploy-and-scale` skill; also see https://docs.discord.com/developers/tutorials/hosting-on-cloudflare-workers for serverless HTTP apps.

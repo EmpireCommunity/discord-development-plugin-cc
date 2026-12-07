@@ -57,4 +57,4 @@ For slow work: return `{"type": 5}` (or `6` for components) inline, then in the 
 
 - Generate an Ed25519 key pair in tests, sign `timestamp + body` yourself, and assert: valid PING → PONG, tampered body → 401, missing headers → 401.
 - Never disable verification behind a flag that could ship to production.
-- Contract tests for signed HTTP interactions will be covered by the `discord-testing` skill (planned). Until then, use https://docs.discord.com/developers/interactions/overview (Setting Up an Endpoint).
+- Contract tests for signed HTTP interactions (locally signed PING and command requests) are covered by the `discord-testing` skill. Webhook Events use the same signature scheme; see the `discord-webhooks-and-events` skill.
