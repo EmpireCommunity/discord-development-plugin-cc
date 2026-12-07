@@ -125,11 +125,11 @@ async function tokenRequest(form: Record<string, string>): Promise<Response> {
 	});
 }
 
-function store(userId: string, token: RESTPostOAuth2AccessTokenResult) {
+function store(userId: string, result: RESTPostOAuth2AccessTokenResult) {
 	linked.set(userId, {
-		accessToken: token.access_token,
-		refreshToken: token.refresh_token,
-		expiresAt: Date.now() + token.expires_in * 1000,
+		accessToken: result.access_token,
+		refreshToken: result.refresh_token,
+		expiresAt: Date.now() + result.expires_in * 1000,
 	});
 }
 
