@@ -46,6 +46,8 @@ function mappingOrderProblems(mappings) {
  */
 export function buildChecklist({ config, needs, live, hasToken }) {
 	const portal = config?.portal ?? {};
+	// Without a config there is nothing to match against: show the live state for review.
+	const compared = (isPending) => (!live ? 'check' : !config ? 'review' : isPending ? 'todo' : 'matches config');
 	const wanted = new Set(needs ?? []);
 	if (!config && !needs) for (const need of CHECKLIST_NEEDS) wanted.add(need);
 	if (!hasToken) wanted.add('bot_token');
@@ -88,7 +90,7 @@ export function buildChecklist({ config, needs, live, hasToken }) {
 		items.push({
 			id: 'privileged_intents',
 			title: 'Privileged Gateway Intents',
-			status: !live ? 'check' : pending ? 'todo' : 'matches config',
+			status: compared(pending),
 			steps: [
 				`Open the **Bot** page (${page('bot')}) → **Privileged Gateway Intents**.`,
 				...rows.map((row) => `Set ${row}.`),
@@ -108,7 +110,7 @@ export function buildChecklist({ config, needs, live, hasToken }) {
 		steps.push('Click **Save Changes**.');
 		const matches =
 			live && (portal.public_bot === undefined || portal.public_bot === live.bot_public) && (portal.require_code_grant === undefined || portal.require_code_grant === live.bot_require_code_grant);
-		items.push({ id: 'public_bot', title: 'Public Bot', status: !live ? 'check' : matches ? 'matches config' : 'todo', steps });
+		items.push({ id: 'public_bot', title: 'Public Bot', status: compared(!matches), steps });
 	}
 
 	if (wanted.has('oauth2_redirects')) {
@@ -124,7 +126,7 @@ export function buildChecklist({ config, needs, live, hasToken }) {
 		items.push({
 			id: 'oauth2_redirects',
 			title: 'OAuth2 redirect URIs',
-			status: !live ? 'check' : missing.length ? 'todo' : 'matches config',
+			status: compared(missing.length > 0),
 			steps,
 			values: desired.length ? desired : undefined,
 		});

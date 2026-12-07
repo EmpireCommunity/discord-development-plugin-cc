@@ -24,7 +24,7 @@ import {
 	planBotProfile,
 	truncate,
 } from './app-model.mjs';
-import { diffCommands, extractCommands, toPayload, validateCommands } from './commands-sync.mjs';
+import { diffCommands, extractCommands, forGuildScope, toPayload, validateCommands } from './commands-sync.mjs';
 import { CHECKLIST_NEEDS, buildChecklist, renderChecklist } from './portal-checklist.mjs';
 import { stableJson, validate } from './json-schema.mjs';
 
@@ -174,7 +174,7 @@ const appGet = defineTool({
 			`- integration_types_config: guild (0) ${installLine(itc['0']?.oauth2_install_params)}; user (1) ${itc['1'] ? installLine(itc['1'].oauth2_install_params) : 'not enabled'}`,
 			`- custom_install_url: ${s.custom_install_url ?? 'not set'}`,
 			`- Interactions endpoint URL: ${s.interactions_endpoint_url ?? 'not set (interactions arrive over the Gateway)'}`,
-			`- Webhook events: URL ${s.event_webhooks_url ?? 'not set'}, status ${s.event_webhooks_status ?? '?'} (${WEBHOOK_STATUS[s.event_webhooks_status] ?? 'unknown'}), types ${s.event_webhooks_types.join(', ') || '(none)'}`,
+			`- Webhook events: URL ${s.event_webhooks_url ?? 'not set'}, status ${s.event_webhooks_status == null ? 'not set' : `${s.event_webhooks_status} (${WEBHOOK_STATUS[s.event_webhooks_status] ?? 'unknown'})`}, types ${s.event_webhooks_types.join(', ') || '(none)'}`,
 			`- Linked Roles verification URL: ${s.role_connections_verification_url ?? 'not set'}`,
 			`- Redirect URIs (read-only here; edit on the portal's OAuth2 page): ${s.redirect_uris.length ? s.redirect_uris.join(', ') : '(none)'}`,
 			`- Approximate counts: ${s.approximate_guild_count ?? '?'} servers, ${s.approximate_user_install_count ?? '?'} user installs, ${s.approximate_user_authorization_count ?? '?'} user authorizations`,
@@ -266,7 +266,8 @@ const appDiff = defineTool({
 			for (const guildId of guildIds.slice(0, MAX_GUILDS_IN_DIFF)) scopes.push({ scope: 'guild', guildId, list: config.commands.guilds[guildId] });
 			const parts = [];
 			data.commands = [];
-			for (const { scope, guildId, list } of scopes) {
+			for (const { scope, guildId, list: rawList } of scopes) {
+				const list = scope === 'guild' ? forGuildScope(rawList).list : rawList;
 				const path = scope === 'global' ? `/applications/${app.id}/commands` : `/applications/${app.id}/guilds/${guildId}/commands`;
 				const problems = validateCommands(list, scope);
 				const live = await rest.get(path, { with_localizations: true });
@@ -435,7 +436,7 @@ const commandsList = defineTool({
 		properties: {
 			scope: SCOPE,
 			guild_id: { ...SNOWFLAKE, description: 'Required with scope "guild".' },
-			with_localizations: { type: 'boolean', description: 'Include full localization dictionaries.' },
+			with_localizations: { type: 'boolean', description: 'Include full localization dictionaries (default: true when full is true).' },
 			full: { type: 'boolean', description: 'Return complete payloads (read-only fields removed) in the structured data.' },
 		},
 	},
@@ -444,10 +445,12 @@ const commandsList = defineTool({
 		const rest = createRest(ctx);
 		const appId = await getAppId(rest, ctx);
 		const path = commandsPath(appId, args.scope, args.guild_id);
-		const live = (await rest.get(path, args.with_localizations ? { with_localizations: true } : undefined)) ?? [];
+		// Full payloads include localizations by default, so they can be fed back to commands_sync without wiping them.
+		const withLocalizations = args.with_localizations ?? Boolean(args.full);
+		const live = (await rest.get(path, withLocalizations ? { with_localizations: true } : undefined)) ?? [];
 		const rows = live.map(
 			(c) =>
-				`- ${COMMAND_TYPES[c.type ?? 1] ?? c.type} \`${c.name}\` (${c.id})${c.description ? ` — ${truncate(c.description, 80)}` : ''}${c.options?.length ? `; ${c.options.length} option(s)` : ''}${c.contexts ? `; contexts ${c.contexts.join(',')}` : ''}${c.integration_types ? `; integration_types ${c.integration_types.join(',')}` : ''}${c.default_member_permissions != null ? `; default_member_permissions ${c.default_member_permissions}` : ''}`,
+				`${COMMAND_TYPES[c.type ?? 1] ?? c.type} \`${c.name}\` (${c.id})${c.description ? ` — ${truncate(c.description, 80)}` : ''}${c.options?.length ? `; ${c.options.length} option(s)` : ''}${c.contexts ? `; contexts ${c.contexts.join(',')}` : ''}${c.integration_types ? `; integration_types ${c.integration_types.join(',')}` : ''}${c.default_member_permissions != null ? `; default_member_permissions ${c.default_member_permissions}` : ''}`,
 		);
 		const where = args.scope === 'global' ? 'global' : `guild ${args.guild_id}`;
 		const text = `# ${live.length} ${where} command(s)\n${rows.length ? bulletList(rows, 200) : '(none)'}`;
@@ -487,6 +490,12 @@ const commandsSync = defineTool({
 			}
 		}
 		const schemaErrors = validate(commandDefsSchema(), desired, 'commands');
+		let guildNote;
+		if (args.scope === 'guild' && !schemaErrors.length) {
+			const { list, stripped } = forGuildScope(desired);
+			desired = list;
+			if (stripped) guildNote = 'integration_types, contexts and dm_permission only apply to global commands, so they were left out of this guild payload.';
+		}
 		const problems = [...schemaErrors, ...validateCommands(desired, args.scope)];
 		if (problems.length) throw new ToolError(`The desired command list is invalid:\n${problems.map((p) => `- ${p}`).join('\n')}`);
 
@@ -507,6 +516,7 @@ const commandsSync = defineTool({
 		if (diff.delete.some((c) => c.entry_point)) warnings.push('The plan deletes the PRIMARY_ENTRY_POINT command (the Activity "Launch" command created when Activities are enabled). Add it to the desired list to keep it.');
 		if (diff.delete.length && !args.allow_delete) warnings.push(`${diff.delete.length} live command(s) are missing from the desired list. A bulk overwrite deletes them, so this sync is refused unless allow_delete is true.`);
 		if (diff.create.length) warnings.push(`${diff.create.length} new command(s) count toward Discord's limit of 200 application command creates per day, per guild (error 30034 when reached). Renaming a command creates a new one.`);
+		if (guildNote) warnings.push(guildNote);
 		if (args.scope === 'global') warnings.push('Global commands: the docs give no propagation time; clients with an outdated version are refreshed on use (read-repair). Test changes in a guild scope first, where updates are immediate.');
 		else warnings.push('Guild commands update immediately.');
 		const body = desired.map(toPayload);
@@ -574,8 +584,11 @@ const emojisSync = defineTool({
 			`${plan.create.length} to create, ${plan.replace.length} to replace, ${plan.delete.length} not in the list, ${plan.unchanged.length} unchanged (live: ${live.length}).`,
 			...plan.create.map((e) => `- create :${e.name}: ← ${e.image.summary} (\`POST /applications/${appId}/emojis\`)`),
 			...plan.replace.map((e) => `- replace :${e.name}: (${e.id}) ← ${e.image.summary} (DELETE then POST; the emoji ID changes)`),
-			...plan.delete.map((e) => `- delete :${e.name}: (${e.id}) (\`DELETE /applications/${appId}/emojis/${e.id}\`)${args.allow_delete ? '' : ' — skipped without allow_delete'}`),
+			...plan.delete.slice(0, 20).map((e) => `- delete :${e.name}: (${e.id}) (\`DELETE /applications/${appId}/emojis/${e.id}\`)${args.allow_delete ? '' : ' — skipped without allow_delete'}`),
 		];
+		if (plan.delete.length > 20) {
+			lines.push(`- … ${plan.delete.length - 20} more not in the list (all are in the structured data)${args.allow_delete ? '' : ', skipped without allow_delete'}`);
+		}
 		if (plan.unchanged.some((e) => !e.compared)) lines.push('> Existing emojis are matched by name; their images are compared only when this plugin uploaded them.');
 		if (finalCount > MAX_APP_EMOJIS) throw new ToolError(`${lines.join('\n')}\n\nAn application can own at most ${MAX_APP_EMOJIS} emojis; this plan would end with ${finalCount}.`);
 		const data = {

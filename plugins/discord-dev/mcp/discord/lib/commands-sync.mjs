@@ -78,6 +78,27 @@ export function toPayload(command) {
 	return out;
 }
 
+/**
+ * integration_types, contexts and dm_permission only apply to global commands
+ * (interactions/application-commands.mdx). A global list synced to a dev guild carries them,
+ * so they are removed for the guild scope instead of rejecting the list.
+ */
+export function forGuildScope(commands) {
+	let stripped = 0;
+	const list = commands.map((command) => {
+		if (!isObject(command)) return command;
+		const out = { ...command };
+		for (const key of ['integration_types', 'contexts', 'dm_permission']) {
+			if (key in out) {
+				delete out[key];
+				stripped++;
+			}
+		}
+		return out;
+	});
+	return { list, stripped };
+}
+
 export function normalizeCommand(command) {
 	return sortKeys(stripDefaults(clean(toPayload(command)) ?? {}, true));
 }
@@ -113,9 +134,6 @@ export function validateCommands(commands, scope) {
 		}
 		if (type === 4 && scope === 'guild') problems.push(`${where}: PRIMARY_ENTRY_POINT commands can only be global`);
 		if (command.handler !== undefined && type !== 4) problems.push(`${where}: handler is only for PRIMARY_ENTRY_POINT commands`);
-		if (scope === 'guild' && (command.integration_types !== undefined || command.contexts !== undefined)) {
-			problems.push(`${where}: integration_types and contexts only apply to global commands (remove them for a guild scope)`);
-		}
 	});
 	for (const [type, count] of Object.entries(counts)) {
 		if (LIMITS[type] && count > LIMITS[type]) problems.push(`${count} ${TYPE_NAMES[type]} commands; the limit is ${LIMITS[type]} per scope`);

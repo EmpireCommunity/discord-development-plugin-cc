@@ -217,7 +217,8 @@ export async function planApplication(config, baseDir, live, cachedImages = {}) 
 
 	const profile = config.profile ?? {};
 	if (profile.description !== undefined && profile.description !== (live.description ?? '')) set('description', live.description, profile.description);
-	if (profile.tags !== undefined && stableJson(profile.tags) !== stableJson(live.tags ?? [])) set('tags', live.tags ?? [], profile.tags);
+	// Discord returns tags in no stable order, so compare them as a set.
+	if (profile.tags !== undefined && stableJson([...profile.tags].sort()) !== stableJson([...(live.tags ?? [])].sort())) set('tags', live.tags ?? [], profile.tags);
 	for (const [key, field, liveField, cacheKey] of [
 		['icon_path', 'icon', 'icon', 'icon'],
 		['cover_path', 'cover_image', 'cover_image', 'cover_image'],

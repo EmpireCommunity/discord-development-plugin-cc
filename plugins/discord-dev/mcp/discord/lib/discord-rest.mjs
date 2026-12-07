@@ -115,7 +115,12 @@ export function createRest(ctx) {
 				await sleep(1000);
 				continue;
 			}
-			throw new ToolError(ctx.redact(formatApiError(method, path, res.status, data)));
+			let message = formatApiError(method, path, res.status, data);
+			if (data?.code === 50001 && /\/guilds\/\d+\/commands/.test(path)) {
+				message +=
+					'\nThe app is not installed in that server with the applications.commands scope (the bot scope includes it). Install it with the link from install_url, then retry.';
+			}
+			throw new ToolError(ctx.redact(message));
 		}
 	}
 
