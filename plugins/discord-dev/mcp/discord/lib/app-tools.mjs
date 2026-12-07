@@ -548,7 +548,7 @@ const emojisSync = defineTool({
 	name: 'emojis_sync',
 	title: 'Sync application emojis',
 	description:
-		'Makes the application-owned emojis match a list of { name, path } (local PNG/JPEG/GIF/WebP/AVIF, at most 256 KiB, absolute paths) or the "emojis" section of discord.app.json (config_path). Emojis are matched by name: missing ones are created; emojis not in the list are deleted only with allow_delete; an emoji whose local file changed since this plugin uploaded it is replaced (delete + create, new ID) only with allow_delete. Dry run by default.',
+		'Makes the application-owned emojis match a list of { name, path } (local PNG/JPEG/GIF/WebP/AVIF, at most 256 KiB, absolute paths) or the "emojis" section of discord.app.json (config_path). Emojis are matched by name: missing ones are created; emojis not in the list are deleted only with allow_delete; an emoji whose local file changed since this plugin uploaded it is replaced (delete + create, new ID) only with allow_delete. To delete specific emojis without touching the others, pass delete_names (alone or with a list); allow_delete is not needed for those. Dry run by default.',
 	inputSchema: {
 		properties: {
 			emojis: {
@@ -557,14 +557,23 @@ const emojisSync = defineTool({
 				items: { type: 'object', additionalProperties: false, required: ['name', 'path'], properties: { name: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1 } } },
 			},
 			config_path: CONFIG_PATH,
-			allow_delete: { type: 'boolean', description: 'Allow deleting (and replacing) emojis (default false).' },
+			allow_delete: { type: 'boolean', description: 'Allow deleting (and replacing) emojis that are not in the list (default false).' },
+			delete_names: {
+				type: 'array',
+				maxItems: MAX_APP_EMOJIS,
+				items: { type: 'string', minLength: 1 },
+				description: 'Names of emojis to delete. Only these are deleted; every other emoji is left alone. Needs confirm: true, not allow_delete.',
+			},
 			confirm: CONFIRM,
 		},
 	},
 	annotations: WRITE(true, true),
 	async handler(args, ctx) {
-		if ((args.emojis === undefined) === (args.config_path === undefined)) throw new ToolError('Pass exactly one of emojis or config_path.');
-		let list = args.emojis;
+		const hasList = args.emojis !== undefined || args.config_path !== undefined;
+		if (args.emojis !== undefined && args.config_path !== undefined) throw new ToolError('Pass emojis or config_path, not both.');
+		if (!hasList && !args.delete_names?.length) throw new ToolError('Pass emojis, config_path or delete_names.');
+		const deleteNames = new Set(args.delete_names ?? []);
+		let list = args.emojis ?? [];
 		let baseDir;
 		if (args.config_path !== undefined) {
 			const loaded = await loadConfig({ config_path: args.config_path });
@@ -572,16 +581,26 @@ const emojisSync = defineTool({
 			list = loaded.config.emojis;
 			baseDir = loaded.baseDir;
 		}
+		const conflicts = list.filter((e) => deleteNames.has(e.name)).map((e) => e.name);
+		if (conflicts.length) throw new ToolError(`These emojis are both in the list and in delete_names: ${conflicts.join(', ')}.`);
 		const desired = await readEmojiImages(list, baseDir);
 		const rest = createRest(ctx);
 		const appId = await getAppId(rest, ctx);
 		const state = imageState(ctx.dataDir);
 		const { live, plan } = await planEmojis(rest, appId, desired, (await state.get(appId)).emojis);
+		// Deletions requested by name are explicit; the rest of "not in the list" only counts when a list was given.
+		const byName = plan.delete.filter((e) => deleteNames.has(e.name));
+		const notFound = [...deleteNames].filter((name) => !live.some((e) => e.name === name));
+		plan.delete = hasList ? plan.delete.filter((e) => !deleteNames.has(e.name)) : [];
 		const deleting = plan.delete.length + plan.replace.length;
-		const finalCount = live.length + plan.create.length - (args.allow_delete ? plan.delete.length : 0);
+		const finalCount = live.length + plan.create.length - byName.length - (args.allow_delete ? plan.delete.length : 0);
 		const lines = [
 			`# emojis_sync: application ${appId}`,
-			`${plan.create.length} to create, ${plan.replace.length} to replace, ${plan.delete.length} not in the list, ${plan.unchanged.length} unchanged (live: ${live.length}).`,
+			hasList
+				? `${plan.create.length} to create, ${plan.replace.length} to replace, ${byName.length} to delete by name, ${plan.delete.length} not in the list, ${plan.unchanged.length} unchanged (live: ${live.length}).`
+				: `${byName.length} to delete by name; the other ${live.length - byName.length} emoji(s) are left alone (live: ${live.length}).`,
+			...byName.map((e) => `- delete :${e.name}: (${e.id}) (\`DELETE /applications/${appId}/emojis/${e.id}\`) — requested in delete_names`),
+			...(notFound.length ? [`- not found, nothing to delete: ${notFound.map((n) => `:${n}:`).join(', ')}`] : []),
 			...plan.create.map((e) => `- create :${e.name}: ← ${e.image.summary} (\`POST /applications/${appId}/emojis\`)`),
 			...plan.replace.map((e) => `- replace :${e.name}: (${e.id}) ← ${e.image.summary} (DELETE then POST; the emoji ID changes)`),
 			...plan.delete.slice(0, 20).map((e) => `- delete :${e.name}: (${e.id}) (\`DELETE /applications/${appId}/emojis/${e.id}\`)${args.allow_delete ? '' : ' — skipped without allow_delete'}`),
@@ -596,18 +615,27 @@ const emojisSync = defineTool({
 			create: plan.create.map((e) => e.name),
 			replace: plan.replace.map((e) => ({ name: e.name, id: e.id })),
 			delete: plan.delete.map((e) => ({ name: e.name, id: e.id })),
+			delete_by_name: byName.map((e) => ({ name: e.name, id: e.id })),
+			not_found: notFound,
 			unchanged: plan.unchanged.map((e) => e.name),
 		};
-		const work = plan.create.length + (args.allow_delete ? deleting : 0);
+		const work = plan.create.length + byName.length + (args.allow_delete ? deleting : 0);
 		if (!work) {
 			const why = deleting ? ` ${deleting} deletion(s)/replacement(s) need allow_delete: true.` : '';
-			return finish(ctx, `${lines.join('\n')}\n\nNothing to do without deleting.${why}`, { ...data, dry_run: args.confirm !== true });
+			const summary = deleting ? `Nothing to do without deleting.${why}` : 'Nothing to do.';
+			return finish(ctx, `${lines.join('\n')}\n\n${summary}`, { ...data, dry_run: args.confirm !== true });
 		}
 		if (args.confirm !== true) return finish(ctx, lines.join('\n') + DRY_RUN_FOOTER, { ...data, dry_run: true });
 
 		const done = [];
 		const record = {};
 		try {
+			// Explicit deletions first, so creates never hit the emoji cap because of them.
+			for (const emoji of byName) {
+				await rest.delete(`/applications/${appId}/emojis/${emoji.id}`);
+				record[emoji.id] = undefined;
+				done.push(`deleted :${emoji.name}: (${emoji.id})`);
+			}
 			for (const emoji of plan.create) {
 				const created = await rest.post(`/applications/${appId}/emojis`, { name: emoji.name, image: emoji.image.dataUri });
 				record[created.id] = emoji.image.sha256;

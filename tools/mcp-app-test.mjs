@@ -550,6 +550,33 @@ describe('emojis_sync', () => {
 		const dupe = await call('emojis_sync', { emojis: [...list, ...list] }, ctx);
 		assert.match(dupe.error, /duplicate emoji name/);
 	});
+
+	test('delete_names deletes only the named emojis', async () => {
+		const api = makeFakeApi();
+		const ctx = makeCtx(api);
+		// Two emojis live: the fake's "legacy" plus one created here.
+		await call('emojis_sync', { emojis: [{ name: 'study_check', path: join(assets, 'emojis/check.png') }], confirm: true }, ctx);
+		const before = api.state.emojis.map((e) => e.name).sort();
+		assert.equal(before.length, 2);
+		const start = writes(api).length;
+
+		const dry = await call('emojis_sync', { delete_names: ['study_check', 'missing_one'] }, ctx);
+		assert.ok(!dry.error, dry.error);
+		assert.equal(writes(api).length, start, 'dry run writes nothing');
+		assert.deepEqual(dry.data.delete_by_name.map((e) => e.name), ['study_check']);
+		assert.deepEqual(dry.data.not_found, ['missing_one']);
+		assert.deepEqual(dry.data.delete, [], 'no implicit deletions without a list');
+
+		const done = await call('emojis_sync', { delete_names: ['study_check'], confirm: true }, ctx);
+		assert.ok(!done.error, done.error);
+		assert.deepEqual(writes(api).slice(start).map((q) => q.method), ['DELETE']);
+		assert.deepEqual(api.state.emojis.map((e) => e.name), ['legacy'], 'the other emoji is untouched');
+
+		const both = await call('emojis_sync', { emojis: [{ name: 'legacy', path: join(assets, 'emojis/check.png') }], delete_names: ['legacy'] }, ctx);
+		assert.match(both.error, /both in the list and in delete_names/);
+		const none = await call('emojis_sync', {}, ctx);
+		assert.match(none.error, /Pass emojis, config_path or delete_names/);
+	});
 });
 
 describe('role_metadata_sync', () => {
