@@ -20,6 +20,7 @@
 - **Regras de desenvolvimento** que todas as skills e o revisor seguem: menor privilégio, prazo das interações, cuidado com segredos, rate limits, conformidade com as políticas.
 - **Servidor MCP `discord`** com dois conjuntos de ferramentas:
   - **Docs:** busca e leitura da documentação oficial do Discord, sempre atualizada, mais o changelog com breaking changes e calculadoras de permissões, intents e snowflakes.
+  - **Servidor de testes:** com um servidor privado de testes definido nas opções do plugin, o Claude sincroniza os comandos ali e pode enviar, ler e apagar mensagens de teste para conferir o trabalho na API real durante o desenvolvimento.
   - **Aplicativo:** configura o seu app do Discord pela API oficial, a partir de um `discord.app.json` declarativo. Cobre descrição, ícone, tags, configuração de instalação, endpoint de interações, Webhook Events, Linked Roles, intents limitadas, comandos, emojis e entitlements de teste.
 
   Algumas etapas não podem ser feitas pela API: criar o app, obter o token, os URL mappings de Activities, as redirect URIs e os SKUs. Para elas, o plugin gera um checklist exato.

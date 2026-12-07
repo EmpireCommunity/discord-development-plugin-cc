@@ -188,7 +188,8 @@ export function extractCommands(file, scope, guildId) {
 	if (isObject(file) && Array.isArray(file.commands)) return file.commands;
 	if (isObject(file) && isObject(file.commands)) {
 		if (scope === 'global') return file.commands.global;
-		return file.commands.guilds?.[guildId];
+		// A discord.app.json without commands for this guild: test the global list there (development mirror).
+		return file.commands.guilds?.[guildId] ?? file.commands.global;
 	}
 	return undefined;
 }

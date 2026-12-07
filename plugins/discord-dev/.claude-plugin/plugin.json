@@ -28,6 +28,13 @@
       "description": "Bot token of the Discord application you are developing (Developer Portal > your app > Bot > Reset Token). Optional: only the discord MCP server's application tools use it, to read and configure that one application through Discord's official API. Docs tools work without it.",
       "sensitive": true,
       "required": false
+    },
+    "test_guild_id": {
+      "type": "string",
+      "title": "Test server ID",
+      "description": "ID of a private Discord server you created only for testing this app (Developer Mode > right-click the server > Copy Server ID). Optional but recommended: the discord MCP server uses it as the default server for guild commands and limits its test tools (status, sending, reading and deleting the bot's test messages) to this one server.",
+      "sensitive": false,
+      "required": false
     }
   }
 }

@@ -59,6 +59,6 @@ If the user described features (or `discord-architect` produced a design):
 
 Tell the user, in their language:
 
-1. Create the Discord application and set the token: `/discord-dev:setup` does this with them and applies `discord.app.json`.
+1. Create the Discord application and set the token: `/discord-dev:setup` does this with them, sets up a private test server (recommended; the plugin uses it to test while developing) and applies `discord.app.json`.
 2. How to run the project locally (from its README).
 3. `/discord-dev:invite` for the install link, `/discord-dev:review` before deploying, `/discord-dev:doctor deploy` when they are ready to host it.

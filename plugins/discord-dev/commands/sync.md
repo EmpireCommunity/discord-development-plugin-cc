@@ -1,6 +1,6 @@
 ---
 description: Sync this project's discord.app.json and application commands to the live Discord app (dry run first)
-argument-hint: "[guild <id>|global|all] [--dry-run]"
+argument-hint: "[guild [id]|global|all] [--dry-run]"
 ---
 
 <!--
@@ -17,7 +17,7 @@ The `discord` MCP server of this plugin does the API work; its tools are named `
 
 ## 1. Read the arguments and the config
 
-- Scope: `guild <id>`, `global`, or `all` (default: app settings plus every command scope in the config). `--dry-run` means plan only.
+- Scope: `guild [<id>]`, `global`, or `all` (default: app settings plus every command scope in the config). `guild` without an ID means the test server from the plugin option `test_guild_id`. `--dry-run` means plan only.
 - Read `discord.app.json` at the project root. If it is missing, say so and suggest `/discord-dev:setup`, then stop.
 
 ## 2. Refresh the commands from the code

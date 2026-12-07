@@ -179,19 +179,62 @@ function makeFakeApi() {
 				return reply(204);
 			}
 		}
+		// Test server: GUILD_ID with @everyone (no perms) and a role granting SEND_MESSAGES | VIEW_CHANNEL.
+		if (method === 'GET' && path === `/guilds/${GUILD_ID}`) return reply(200, state.testGuild);
+		if (method === 'GET' && path === `/guilds/${GUILD_ID}/members/${APP_ID}`) return reply(200, { user: state.user, roles: ['910000000000000001'] });
+		if (method === 'GET' && path === `/guilds/${GUILD_ID}/channels`) return reply(200, state.channels.filter((c) => c.guild_id === GUILD_ID));
+		const chanMatch = path.match(/^\/channels\/(\d+)(\/messages)?(?:\/(\d+))?$/);
+		if (chanMatch) {
+			const channel = state.channels.find((c) => c.id === chanMatch[1]);
+			if (!channel) return reply(404, { message: 'Unknown Channel', code: 10003 });
+			if (!chanMatch[2] && method === 'GET') return reply(200, channel);
+			const list = (state.messages[channel.id] ??= []);
+			if (chanMatch[2] && !chanMatch[3] && method === 'POST') {
+				const msg = { id: String(nextId++), channel_id: channel.id, author: state.user, content: req.body.content ?? '', embeds: req.body.embeds ?? [], components: req.body.components ?? [], flags: req.body.flags ?? 0, timestamp: '2026-12-07T00:00:00.000Z' };
+				list.unshift(msg);
+				return reply(200, msg);
+			}
+			if (chanMatch[2] && !chanMatch[3] && method === 'GET') return reply(200, list.slice(0, Number(req.query.limit ?? 50)));
+			const msg = list.find((m) => m.id === chanMatch[3]);
+			if (chanMatch[3] && !msg) return reply(404, { message: 'Unknown Message', code: 10008 });
+			if (chanMatch[3] && method === 'GET') return reply(200, msg);
+			if (chanMatch[3] && method === 'DELETE') {
+				state.messages[channel.id] = list.filter((m) => m.id !== msg.id);
+				return reply(204);
+			}
+		}
 		return reply(404, { message: `fake: no route ${method} ${path}`, code: 0 });
 	}
+	state.testGuild = {
+		id: GUILD_ID,
+		name: 'Plugin Test Server',
+		roles: [
+			{ id: GUILD_ID, name: '@everyone', permissions: '0' },
+			{ id: '910000000000000001', name: 'Bot role', permissions: String((1 << 10) | (1 << 11)) },
+		],
+	};
+	state.channels = [
+		{ id: '920000000000000001', guild_id: GUILD_ID, type: 0, name: 'bot-tests', position: 1, flags: 0 },
+		{ id: '920000000000000002', guild_id: GUILD_ID, type: 0, name: '___hidden___', position: 2, flags: 1 << 17 },
+		{ id: '920000000000000003', guild_id: '999999999999999999', type: 0, name: 'someone-else', position: 1, flags: 0 },
+	];
+	state.messages = { '920000000000000001': [{ id: '930000000000000001', channel_id: '920000000000000001', author: { id: USER_ID, username: 'human' }, content: '', embeds: [], components: [], flags: 0, timestamp: '2026-12-06T00:00:00.000Z' }] };
 	return { state, requests, queue, http };
 }
 
 // Every returned text, data and log line, to check the token never leaks.
 const transcript = [];
 
-function makeCtx(api, { withToken = true } = {}) {
+function makeCtx(api, { withToken = true, testGuild } = {}) {
 	const base = createContext();
 	const logs = [];
 	const ctx = {
 		...base,
+		testGuildId: testGuild,
+		requireTestGuild: () => {
+			if (testGuild) return testGuild;
+			throw new ToolError('No test server is configured.');
+		},
 		hasToken: withToken,
 		requireToken: withToken ? base.requireToken : () => { throw new ToolError('No bot token is configured for the discord-dev plugin.'); },
 		http: async (url, init) => {
@@ -263,12 +306,15 @@ describe('tool definitions', () => {
 		assert.deepEqual(names.sort(), [
 			'app_apply', 'app_diff', 'app_get', 'bot_profile_update', 'commands_list', 'commands_sync', 'emojis_sync',
 			'install_url', 'portal_checklist', 'role_metadata_sync', 'skus_list', 'test_entitlement_create', 'test_entitlement_delete',
+			'test_message_delete', 'test_message_send', 'test_messages_read', 'test_server_status',
 		]);
+		// Test-server tools are confined to the configured test server instead of needing confirm.
+		const testServerTools = new Set(['test_message_send', 'test_message_delete']);
 		for (const tool of tools) {
 			assert.equal(tool.inputSchema.type, 'object', tool.name);
 			assert.equal(tool.inputSchema.additionalProperties, false, tool.name);
 			assert.equal(typeof tool.annotations.readOnlyHint, 'boolean', tool.name);
-			if (!tool.annotations.readOnlyHint) {
+			if (!tool.annotations.readOnlyHint && !testServerTools.has(tool.name)) {
 				assert.ok('confirm' in tool.inputSchema.properties, `${tool.name} has confirm`);
 				assert.equal(typeof tool.annotations.destructiveHint, 'boolean');
 				assert.equal(tool.annotations.openWorldHint, true);
@@ -457,7 +503,11 @@ describe('commands', () => {
 		assert.equal(r.data.count, 2);
 		assert.equal(r.data.commands[0].id, undefined, 'full payloads drop read-only fields');
 		const g = await call('commands_list', { scope: 'guild' }, makeCtx(api));
-		assert.match(g.error, /guild_id is required/);
+		assert.match(g.error, /No test server is configured/);
+		const t = await call('commands_list', { scope: 'guild' }, makeCtx(api, { testGuild: GUILD_ID }));
+		assert.ok(!t.error, t.error);
+		assert.equal(t.data.guild_id, GUILD_ID, 'scope guild defaults to the test server');
+		assert.equal(api.requests.at(-1).path, `/applications/${APP_ID}/guilds/${GUILD_ID}/commands`);
 	});
 
 	test('commands_sync: dry run, deletion guard, PUT with allow_delete', async () => {
@@ -598,6 +648,70 @@ describe('role_metadata_sync', () => {
 		const bad = await call('role_metadata_sync', { records: [{ type: 9, key: 'Bad Key', name: '', description: 'x' }] }, ctx);
 		assert.match(bad.error, /records\[0\]\.type: must be <= 8/);
 		assert.match(bad.error, /records\[0\]\.key: must match/);
+	});
+});
+
+describe('test server tools', () => {
+	const TEXT = '920000000000000001';
+	const OTHER_GUILD_CHANNEL = '920000000000000003';
+
+	test('need a configured test server', async () => {
+		const r = await call('test_server_status', {}, makeCtx(makeFakeApi()));
+		assert.match(r.error, /No test server is configured/);
+	});
+
+	test('status: membership, permissions and hidden channels', async () => {
+		const api = makeFakeApi();
+		const r = await call('test_server_status', {}, makeCtx(api, { testGuild: GUILD_ID }));
+		assert.ok(!r.error, r.error);
+		assert.equal(r.data.bot_is_member, true);
+		assert.equal(r.data.permissions, String((1 << 10) | (1 << 11)));
+		assert.match(r.text, /VIEW_CHANNEL, SEND_MESSAGES/);
+		assert.deepEqual(r.data.channels.map((c) => c.hidden), [false, true]);
+		assert.doesNotMatch(r.text, /___hidden___/, 'obfuscated names are not shown');
+		assert.equal(writes(api).length, 0);
+	});
+
+	test('status: bot not in the server returns the install link', async () => {
+		const api = makeFakeApi();
+		api.queue.push({ match: (q) => q.path === `/guilds/${GUILD_ID}`, status: 403, body: { message: 'Missing Access', code: 50001 } });
+		const r = await call('test_server_status', {}, makeCtx(api, { testGuild: GUILD_ID }));
+		assert.ok(!r.error, r.error);
+		assert.equal(r.data.bot_is_member, false);
+		assert.match(r.data.install_url, new RegExp(`guild_id=${GUILD_ID}`));
+	});
+
+	test('send, read and delete stay inside the test server', async () => {
+		const api = makeFakeApi();
+		const ctx = makeCtx(api, { testGuild: GUILD_ID });
+		const sent = await call('test_message_send', { channel_id: TEXT, message: { content: 'hello @everyone' } }, ctx);
+		assert.ok(!sent.error, sent.error);
+		const post = writes(api).at(-1);
+		assert.equal(post.method, 'POST');
+		assert.deepEqual(post.body.allowed_mentions, { parse: [] }, 'no mentions by default');
+		assert.match(sent.data.url, new RegExp(`/channels/${GUILD_ID}/${TEXT}/`));
+
+		const outside = await call('test_message_send', { channel_id: OTHER_GUILD_CHANNEL, message: { content: 'x' } }, ctx);
+		assert.match(outside.error, /not in the test server/);
+		assert.equal(writes(api).length, 1, 'nothing sent outside the test server');
+
+		const read = await call('test_messages_read', { channel_id: TEXT, limit: 5 }, ctx);
+		assert.ok(!read.error, read.error);
+		assert.deepEqual(read.data.messages.map((m) => m.by_this_bot), [true, false]);
+
+		const notMine = await call('test_message_delete', { channel_id: TEXT, message_id: '930000000000000001' }, ctx);
+		assert.match(notMine.error, /not posted by this bot/);
+		const del = await call('test_message_delete', { channel_id: TEXT, message_id: sent.data.message_id }, ctx);
+		assert.ok(!del.error, del.error);
+		assert.equal(writes(api).at(-1).method, 'DELETE');
+		assert.equal(api.state.messages[TEXT].length, 1);
+	});
+
+	test('install_url test_server locks the test server', async () => {
+		const r = await call('install_url', { client_id: APP_ID, test_server: true }, makeCtx(makeFakeApi(), { testGuild: GUILD_ID }));
+		assert.ok(!r.error, r.error);
+		assert.match(r.data.url, new RegExp(`guild_id=${GUILD_ID}`));
+		assert.match(r.data.url, /disable_guild_select=true/);
 	});
 });
 

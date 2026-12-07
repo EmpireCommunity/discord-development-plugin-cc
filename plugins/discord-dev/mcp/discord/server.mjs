@@ -79,7 +79,8 @@ async function handle(message) {
 				serverInfo: SERVER_INFO,
 				instructions:
 					'Discord development tools. Docs tools read the official Discord developer docs (downloaded from GitHub and cached locally). ' +
-					'Application tools act on the Discord application whose bot token the user configured in the plugin; every write tool needs confirm: true and shows a dry run otherwise.',
+					'Application tools act on the Discord application whose bot token the user configured in the plugin; every write tool needs confirm: true and shows a dry run otherwise. ' +
+					'Test tools (test_server_status, test_message_send, test_messages_read, test_message_delete) work only in the private test server from the plugin option test_guild_id, so the agent can check its work there while developing.',
 			});
 		}
 		case 'notifications/initialized':

@@ -20,6 +20,7 @@ import {
 	formatChanges,
 	intentStatus,
 	loadConfig,
+	PERMISSIONS,
 	planApplication,
 	planBotProfile,
 	truncate,
@@ -178,9 +179,10 @@ const appGet = defineTool({
 			`- Linked Roles verification URL: ${s.role_connections_verification_url ?? 'not set'}`,
 			`- Redirect URIs (read-only here; edit on the portal's OAuth2 page): ${s.redirect_uris.length ? s.redirect_uris.join(', ') : '(none)'}`,
 			`- Approximate counts: ${s.approximate_guild_count ?? '?'} servers, ${s.approximate_user_install_count ?? '?'} user installs, ${s.approximate_user_authorization_count ?? '?'} user authorizations`,
+			`- Test server (plugin option test_guild_id): ${ctx.testGuildId ?? 'not set. Recommended: create a private server for testing and set the option (see test_server_status)'}`,
 			`- Owner: ${s.owner?.team_id ? `team ${s.owner.team_name} (${s.owner.team_id})` : s.owner ? `${s.owner.username} (${s.owner.user_id})` : 'unknown'}`,
 		];
-		return finish(ctx, lines.join('\n'), s);
+		return finish(ctx, lines.join('\n'), { ...s, test_guild_id: ctx.testGuildId ?? null });
 	},
 });
 
@@ -417,13 +419,20 @@ const botProfileUpdate = defineTool({
 
 // ---------- commands_list ----------
 function commandsPath(appId, scope, guildId) {
-	if (scope === 'guild') {
-		if (!guildId) throw new ToolError('guild_id is required when scope is "guild".');
-		return `/applications/${appId}/guilds/${guildId}/commands`;
-	}
-	if (guildId) throw new ToolError('guild_id is only valid with scope "guild".');
+	if (scope === 'guild') return `/applications/${appId}/guilds/${guildId}/commands`;
 	return `/applications/${appId}/commands`;
 }
+
+/** The guild for scope "guild": the explicit guild_id, else the configured test server. */
+function resolveGuildScope(args, ctx) {
+	if (args.scope !== 'guild') {
+		if (args.guild_id) throw new ToolError('guild_id is only valid with scope "guild".');
+		return undefined;
+	}
+	return args.guild_id ?? ctx.requireTestGuild();
+}
+
+const GUILD_ID_ARG = { ...SNOWFLAKE, description: 'Server for scope "guild". Defaults to the test server from the plugin option test_guild_id.' };
 
 const COMMAND_TYPES = { 1: 'slash', 2: 'user', 3: 'message', 4: 'entry point' };
 
@@ -435,16 +444,17 @@ const commandsList = defineTool({
 		required: ['scope'],
 		properties: {
 			scope: SCOPE,
-			guild_id: { ...SNOWFLAKE, description: 'Required with scope "guild".' },
+			guild_id: GUILD_ID_ARG,
 			with_localizations: { type: 'boolean', description: 'Include full localization dictionaries (default: true when full is true).' },
 			full: { type: 'boolean', description: 'Return complete payloads (read-only fields removed) in the structured data.' },
 		},
 	},
 	annotations: READ,
 	async handler(args, ctx) {
+		const guildId = resolveGuildScope(args, ctx);
 		const rest = createRest(ctx);
 		const appId = await getAppId(rest, ctx);
-		const path = commandsPath(appId, args.scope, args.guild_id);
+		const path = commandsPath(appId, args.scope, guildId);
 		// Full payloads include localizations by default, so they can be fed back to commands_sync without wiping them.
 		const withLocalizations = args.with_localizations ?? Boolean(args.full);
 		const live = (await rest.get(path, withLocalizations ? { with_localizations: true } : undefined)) ?? [];
@@ -452,10 +462,10 @@ const commandsList = defineTool({
 			(c) =>
 				`${COMMAND_TYPES[c.type ?? 1] ?? c.type} \`${c.name}\` (${c.id})${c.description ? ` — ${truncate(c.description, 80)}` : ''}${c.options?.length ? `; ${c.options.length} option(s)` : ''}${c.contexts ? `; contexts ${c.contexts.join(',')}` : ''}${c.integration_types ? `; integration_types ${c.integration_types.join(',')}` : ''}${c.default_member_permissions != null ? `; default_member_permissions ${c.default_member_permissions}` : ''}`,
 		);
-		const where = args.scope === 'global' ? 'global' : `guild ${args.guild_id}`;
+		const where = args.scope === 'global' ? 'global' : `guild ${guildId}`;
 		const text = `# ${live.length} ${where} command(s)\n${rows.length ? bulletList(rows, 200) : '(none)'}`;
 		const commands = args.full ? live.map(toPayload) : live.map((c) => ({ id: c.id, type: c.type ?? 1, name: c.name, description: c.description, options: c.options?.length ?? 0 }));
-		return finish(ctx, text, { scope: args.scope, guild_id: args.guild_id, count: live.length, commands });
+		return finish(ctx, text, { scope: args.scope, guild_id: guildId, count: live.length, commands });
 	},
 });
 
@@ -469,7 +479,7 @@ const commandsSync = defineTool({
 		required: ['scope'],
 		properties: {
 			scope: SCOPE,
-			guild_id: { ...SNOWFLAKE, description: 'Required with scope "guild".' },
+			guild_id: GUILD_ID_ARG,
 			commands: { type: 'array', maxItems: 200, items: { type: 'object' }, description: 'Complete desired command list for the scope (raw API payloads).' },
 			commands_path: { type: 'string', minLength: 1, description: 'Absolute path to a JSON file: an array of payloads, { "commands": [...] }, or discord.app.json.' },
 			allow_delete: { type: 'boolean', description: 'Allow deleting live commands that are not in the desired list (default false).' },
@@ -478,14 +488,19 @@ const commandsSync = defineTool({
 	},
 	annotations: WRITE(true, true),
 	async handler(args, ctx) {
+		const guildId = resolveGuildScope(args, ctx);
 		if ((args.commands === undefined) === (args.commands_path === undefined)) throw new ToolError('Pass exactly one of commands or commands_path.');
 		let desired = args.commands;
+		let sourceNote;
 		if (args.commands_path !== undefined) {
 			const file = await readJsonFile(args.commands_path, 'commands_path');
-			desired = extractCommands(file, args.scope, args.guild_id);
+			desired = extractCommands(file, args.scope, guildId);
+			if (args.scope === 'guild' && Array.isArray(file?.commands?.global) && !file.commands.guilds?.[guildId]) {
+				sourceNote = 'The config has no commands for this guild, so its global commands are used here (a development mirror).';
+			}
 			if (!Array.isArray(desired)) {
 				throw new ToolError(
-					`commands_path: no command list for ${args.scope === 'global' ? 'the global scope (commands.global)' : `guild ${args.guild_id ?? '?'} (commands.guilds["${args.guild_id ?? '?'}"])`} in ${args.commands_path}.`,
+					`commands_path: no command list for ${args.scope === 'global' ? 'the global scope (commands.global)' : `guild ${guildId ?? '?'} (commands.guilds["${guildId ?? '?'}"])`} in ${args.commands_path}.`,
 				);
 			}
 		}
@@ -501,10 +516,10 @@ const commandsSync = defineTool({
 
 		const rest = createRest(ctx);
 		const appId = await getAppId(rest, ctx);
-		const path = commandsPath(appId, args.scope, args.guild_id);
+		const path = commandsPath(appId, args.scope, guildId);
 		const live = (await rest.get(path, { with_localizations: true })) ?? [];
 		const diff = diffCommands(desired, live);
-		const where = args.scope === 'global' ? 'global scope' : `guild ${args.guild_id}`;
+		const where = args.scope === 'global' ? 'global scope' : `guild ${guildId}`;
 		const lines = [
 			`# commands_sync: ${where}`,
 			`${diff.create.length} to create, ${diff.update.length} to update, ${diff.delete.length} to delete, ${diff.unchanged.length} unchanged (live: ${live.length}, desired: ${desired.length}).`,
@@ -516,6 +531,7 @@ const commandsSync = defineTool({
 		if (diff.delete.some((c) => c.entry_point)) warnings.push('The plan deletes the PRIMARY_ENTRY_POINT command (the Activity "Launch" command created when Activities are enabled). Add it to the desired list to keep it.');
 		if (diff.delete.length && !args.allow_delete) warnings.push(`${diff.delete.length} live command(s) are missing from the desired list. A bulk overwrite deletes them, so this sync is refused unless allow_delete is true.`);
 		if (diff.create.length) warnings.push(`${diff.create.length} new command(s) count toward Discord's limit of 200 application command creates per day, per guild (error 30034 when reached). Renaming a command creates a new one.`);
+		if (sourceNote) warnings.push(sourceNote);
 		if (guildNote) warnings.push(guildNote);
 		if (args.scope === 'global') warnings.push('Global commands: the docs give no propagation time; clients with an outdated version are refreshed on use (read-repair). Test changes in a guild scope first, where updates are immediate.');
 		else warnings.push('Guild commands update immediately.');
@@ -523,7 +539,7 @@ const commandsSync = defineTool({
 		const bodyJson = JSON.stringify(body);
 		const data = {
 			scope: args.scope,
-			guild_id: args.guild_id,
+			guild_id: guildId,
 			create: diff.create.map((c) => c.label),
 			update: diff.update.map((c) => ({ command: c.label, fields: c.fields })),
 			delete: diff.delete.map((c) => ({ command: c.label, id: c.id })),
@@ -828,10 +844,16 @@ const installUrl = defineTool({
 			},
 			guild_id: { ...SNOWFLAKE, description: 'Preselect a server (guild install only).' },
 			disable_guild_select: { type: 'boolean', description: 'Lock the server picker to guild_id.' },
+			test_server: { type: 'boolean', description: 'Preselect and lock the test server from the plugin option test_guild_id (guild install).' },
 		},
 	},
 	annotations: { readOnlyHint: true, openWorldHint: false },
 	async handler(args, ctx) {
+		if (args.test_server) {
+			if (args.guild_id) throw new ToolError('Pass guild_id or test_server, not both.');
+			if (args.integration_type === 1) throw new ToolError('test_server is for a guild install (integration_type 0).');
+			args = { ...args, guild_id: ctx.requireTestGuild(), disable_guild_select: true };
+		}
 		let clientId = args.client_id;
 		if (!clientId) {
 			if (!ctx.hasToken) throw new ToolError('Pass client_id (the application ID from the portal\'s General Information page), or configure the plugin option "bot_token".');
@@ -882,6 +904,188 @@ const portalChecklist = defineTool({
 	},
 });
 
+// ---------- test server tools ----------
+// These act only inside the private test server from the plugin option test_guild_id, so the agent can
+// check its work against the real API while developing (render a Components V2 message, read what the
+// running bot posted, clean up). They need no confirm, and they refuse any channel outside that server.
+
+const CHANNEL_TYPES = { 0: 'text', 2: 'voice', 4: 'category', 5: 'announcement', 10: 'thread', 11: 'thread', 12: 'private thread', 13: 'stage', 15: 'forum', 16: 'media' };
+const CHANNEL_OBFUSCATED = 1 << 17; // resources/channel.mdx, channel flags (2026-11-16 change log)
+const ADMINISTRATOR = 1n << 3n;
+const ALL_PERMISSIONS = [...PERMISSIONS.values()].reduce((a, b) => a | b, 0n);
+const TEST_SEND = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true };
+
+const botUsers = new WeakMap();
+async function getBotUser(rest, ctx) {
+	if (!botUsers.has(ctx)) botUsers.set(ctx, await rest.get('/users/@me'));
+	return botUsers.get(ctx);
+}
+
+/** Loads a channel and refuses it unless it belongs to the test server. */
+async function testChannel(rest, ctx, channelId) {
+	const guildId = ctx.requireTestGuild();
+	const channel = await rest.get(`/channels/${channelId}`);
+	if (channel.guild_id !== guildId) {
+		throw new ToolError(`Channel ${channelId} is not in the test server ${guildId}. Test tools only work inside the server set in the plugin option test_guild_id.`);
+	}
+	return { guildId, channel };
+}
+
+function messageLink(guildId, channelId, messageId) {
+	return `https://discord.com/channels/${guildId}/${channelId}/${messageId}`;
+}
+
+function summarizeMessage(m, botId) {
+	const parts = [`${m.id} ${m.timestamp?.slice(0, 19) ?? ''} ${m.author?.id === botId ? '(this bot)' : `${m.author?.bot ? 'bot ' : ''}${m.author?.username ?? '?'}`}`];
+	if (m.content) parts.push(`content: ${JSON.stringify(truncate(m.content, 300))}`);
+	if (m.embeds?.length) parts.push(`${m.embeds.length} embed(s)`);
+	if (m.components?.length) parts.push(`${m.components.length} top-level component(s)`);
+	if (m.attachments?.length) parts.push(`${m.attachments.length} attachment(s)`);
+	if (m.flags) parts.push(`flags ${m.flags}`);
+	if (m.interaction_metadata) parts.push(`reply to an interaction`);
+	return parts.join(' · ');
+}
+
+const testServerStatus = defineTool({
+	name: 'test_server_status',
+	title: 'Test server status',
+	description:
+		'Checks the private test server from the plugin option test_guild_id: whether the bot is in it, its server-level permissions, the channels it can use (with IDs for the other test tools), and the commands registered there. If no test server is set, or the bot is not in it, explains how to create one and returns the install link. Read-only.',
+	inputSchema: { properties: {} },
+	annotations: READ,
+	async handler(_args, ctx) {
+		const guildId = ctx.requireTestGuild();
+		const rest = createRest(ctx);
+		const appId = await getAppId(rest, ctx);
+		const bot = await getBotUser(rest, ctx);
+		let guild;
+		try {
+			guild = await rest.get(`/guilds/${guildId}`);
+		} catch (error) {
+			if (!(error instanceof ToolError) || !/\b(50001|10004)\b/.test(error.message)) throw error;
+			const link = buildInstallUrl({ clientId: appId, scopes: ['bot', 'applications.commands'], permissions: ['ADMINISTRATOR'], guildId, disableGuildSelect: true });
+			return finish(
+				ctx,
+				`# Test server ${guildId}\nThe bot is **not in this server** (or the ID is wrong). Install it there with:\n${link.url}\n\nAdministrator is fine for a private test server only; production install links should ask for the minimal permissions.`,
+				{ guild_id: guildId, bot_is_member: false, install_url: link.url },
+			);
+		}
+		const member = await rest.get(`/guilds/${guildId}/members/${bot.id}`);
+		const roles = new Map((guild.roles ?? []).map((r) => [r.id, r]));
+		let perms = BigInt(roles.get(guildId)?.permissions ?? '0'); // @everyone has the guild's ID
+		for (const id of member.roles ?? []) perms |= BigInt(roles.get(id)?.permissions ?? '0');
+		const admin = (perms & ADMINISTRATOR) !== 0n;
+		if (admin) perms = ALL_PERMISSIONS;
+		const channels = (await rest.get(`/guilds/${guildId}/channels`)) ?? [];
+		const usable = channels
+			.filter((c) => c.type !== 4)
+			.sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+			.map((c) => `${CHANNEL_TYPES[c.type] ?? `type ${c.type}`} ${(c.flags ?? 0) & CHANNEL_OBFUSCATED ? '(hidden from the bot)' : `#${c.name}`} (${c.id})`);
+		const commands = (await rest.get(`/applications/${appId}/guilds/${guildId}/commands`)) ?? [];
+		const lines = [
+			`# Test server: ${guild.name} (${guildId})`,
+			`- Bot: ${bot.username} (${bot.id}) is a member${admin ? ' with Administrator' : ''}.`,
+			admin
+				? '- Server-level permissions: all (Administrator also bypasses channel overwrites).'
+				: `- Server-level permissions: ${describePermissions(perms.toString())}. Channel overwrites can still deny some of them per channel.`,
+			`- Guild commands registered here: ${commands.length}${commands.length ? ` (${commands.map((c) => c.name).join(', ')})` : ''}`,
+			`- Channels (${usable.length}):`,
+			bulletList(usable, 60),
+			'',
+			'Use test_message_send to post a payload in one of these channels, test_messages_read to see what a running bot posted, and test_message_delete to clean up.',
+		];
+		return finish(ctx, lines.join('\n'), {
+			guild_id: guildId,
+			guild_name: guild.name,
+			bot_is_member: true,
+			administrator: admin,
+			permissions: perms.toString(),
+			channels: channels.map((c) => ({ id: c.id, type: c.type, name: (c.flags ?? 0) & CHANNEL_OBFUSCATED ? null : c.name, hidden: Boolean((c.flags ?? 0) & CHANNEL_OBFUSCATED) })),
+			commands: commands.map((c) => ({ id: c.id, type: c.type ?? 1, name: c.name })),
+		});
+	},
+});
+
+const testMessageSend = defineTool({
+	name: 'test_message_send',
+	title: 'Send a test message in the test server',
+	description:
+		'Posts a message as the bot in a channel of the test server (plugin option test_guild_id), to check that a payload is accepted and see how it renders: content, embeds, components (v1 or Components V2 with flags 32768), polls. Discord validates the payload, so errors come back as field-level 50035 messages. allowed_mentions defaults to none. Only works in the test server; no confirm needed. JSON only (no file uploads).',
+	inputSchema: {
+		required: ['channel_id', 'message'],
+		properties: {
+			channel_id: { ...SNOWFLAKE, description: 'A channel of the test server (see test_server_status).' },
+			message: { type: 'object', description: 'Raw Create Message body, e.g. { "content": "hi" } or { "flags": 32768, "components": [...] }.' },
+		},
+	},
+	annotations: TEST_SEND,
+	async handler(args, ctx) {
+		const rest = createRest(ctx);
+		const { guildId, channel } = await testChannel(rest, ctx, args.channel_id);
+		const body = { allowed_mentions: { parse: [] }, ...args.message };
+		const sent = await rest.post(`/channels/${channel.id}/messages`, body);
+		const link = messageLink(guildId, channel.id, sent.id);
+		return finish(ctx, `Sent message ${sent.id} in #${channel.name}.\n${link}\n\n${summarizeMessage(sent, sent.author?.id)}`, {
+			message_id: sent.id,
+			channel_id: channel.id,
+			url: link,
+			flags: sent.flags ?? 0,
+			components: sent.components?.length ?? 0,
+			embeds: sent.embeds?.length ?? 0,
+		});
+	},
+});
+
+const testMessagesRead = defineTool({
+	name: 'test_messages_read',
+	title: 'Read recent messages in a test channel',
+	description:
+		'Reads the latest messages of a channel in the test server (plugin option test_guild_id), for example to check what a running bot posted after a manual test. Shows author, content (empty for other users unless the app has the Message Content intent), embeds, components and flags. Only works in the test server. Read-only.',
+	inputSchema: {
+		required: ['channel_id'],
+		properties: {
+			channel_id: { ...SNOWFLAKE, description: 'A channel of the test server.' },
+			limit: { type: 'integer', minimum: 1, maximum: 50, description: 'How many messages (default 10).' },
+			full: { type: 'boolean', description: 'Return the raw message objects in the structured data.' },
+		},
+	},
+	annotations: READ,
+	async handler(args, ctx) {
+		const rest = createRest(ctx);
+		const { guildId, channel } = await testChannel(rest, ctx, args.channel_id);
+		const bot = await getBotUser(rest, ctx);
+		const messages = (await rest.get(`/channels/${channel.id}/messages`, { limit: args.limit ?? 10 })) ?? [];
+		const text = `# Last ${messages.length} message(s) in #${channel.name} (test server ${guildId})\n${messages.length ? bulletList(messages.map((m) => summarizeMessage(m, bot.id)), 50) : '(none)'}`;
+		return finish(ctx, text, {
+			channel_id: channel.id,
+			messages: args.full ? messages : messages.map((m) => ({ id: m.id, author_id: m.author?.id, by_this_bot: m.author?.id === bot.id, content: m.content, embeds: m.embeds?.length ?? 0, components: m.components?.length ?? 0, flags: m.flags ?? 0 })),
+		});
+	},
+});
+
+const testMessageDelete = defineTool({
+	name: 'test_message_delete',
+	title: 'Delete a test message',
+	description: "Deletes a message that this bot posted in a channel of the test server (plugin option test_guild_id), to clean up after test_message_send or a manual test. Refuses other users' messages and channels outside the test server.",
+	inputSchema: {
+		required: ['channel_id', 'message_id'],
+		properties: {
+			channel_id: { ...SNOWFLAKE, description: 'A channel of the test server.' },
+			message_id: SNOWFLAKE,
+		},
+	},
+	annotations: WRITE(true, true),
+	async handler(args, ctx) {
+		const rest = createRest(ctx);
+		const { channel } = await testChannel(rest, ctx, args.channel_id);
+		const bot = await getBotUser(rest, ctx);
+		const message = await rest.get(`/channels/${channel.id}/messages/${args.message_id}`);
+		if (message.author?.id !== bot.id) throw new ToolError(`Message ${args.message_id} was not posted by this bot, so it is left alone.`);
+		await rest.delete(`/channels/${channel.id}/messages/${args.message_id}`);
+		return finish(ctx, `Deleted message ${args.message_id} in #${channel.name}.`, { deleted: args.message_id, channel_id: channel.id });
+	},
+});
+
 export const tools = [
 	appGet,
 	appDiff,
@@ -896,4 +1100,8 @@ export const tools = [
 	testEntitlementDelete,
 	installUrl,
 	portalChecklist,
+	testServerStatus,
+	testMessageSend,
+	testMessagesRead,
+	testMessageDelete,
 ];

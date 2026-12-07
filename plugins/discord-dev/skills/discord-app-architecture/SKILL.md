@@ -79,7 +79,7 @@ Follow this order. Step-by-step portal clicks for every app type, and the list o
    - `.env` (git-ignored) and a committed `.env.example` with empty values, e.g. `DISCORD_TOKEN=`, `DISCORD_APPLICATION_ID=`, `DISCORD_PUBLIC_KEY=`, `DISCORD_DEV_GUILD_ID=`.
    - `.gitignore` containing `.env` and `.env.*` (but not `.env.example`).
    - A separate **command deploy script** (not run on every boot) that registers commands to the dev guild during development and globally for production (R6).
-8. **Dev guild**: create a private test server, install the app there with the install link, and enable Developer Mode in the Discord client to copy IDs. Keep its ID in `.env`, never hard-coded (R16).
+8. **Dev guild**: create a private test server, install the app there with the install link, and enable Developer Mode in the Discord client to copy IDs. Keep its ID in `.env`, never hard-coded (R16), and in this plugin's `test_guild_id` option so its test tools and guild command syncs use it.
 9. **Verify**: start the bot or endpoint, run a command in the dev guild, and check logs for close code 4014 (discord.js `Used disallowed intents`, discord.py `PrivilegedIntentsRequired`) or signature failures.
 
 Automation: only the items marked [A] in `references/portal-setup.md` are API-settable, through the plugin's `discord` MCP application tools if installed, otherwise a small script using the bot token. Everything else is manual in the portal; never script the portal UI or use a user token (R13).

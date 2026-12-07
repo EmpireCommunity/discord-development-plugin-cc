@@ -39,6 +39,14 @@ The `discord` MCP server of this plugin does the API work. Its tools are named `
 3. If `app_get` says the token is invalid, the token was reset or mistyped: ask the user to set it again.
 4. Show the application name, id and bot username, and ask the user to confirm that this is the right application before writing anything.
 
+## 2b. Set up the test server (recommended)
+
+A private server used only for testing lets you check your work against the real API while you develop: guild commands appear there at once, and the plugin's test tools can post, read and delete test messages there.
+
+1. `app_get` shows the plugin option `test_guild_id`. If it is set, call `test_server_status`: it confirms the bot is in the server and lists its channels. If the bot is not in it, show the install link it returns.
+2. If it is not set, recommend it: the user creates a new server in Discord (no real members), installs the app there (`install_url` with `guild_id`, or after setting the option, `test_server: true`), copies the server ID (Developer Mode → right-click the server → Copy Server ID) and sets the plugin option **Test server ID** with `/plugin` → discord-dev → configure, then restarts Claude Code. The same ID goes in the project's `.env` as `DISCORD_DEV_GUILD_ID` for the deploy scripts of the templates.
+3. If the user prefers not to, continue; step 5 then asks for a server ID.
+
 ## 3. Write or refresh `discord.app.json`
 
 The config describes what the API can set. It holds no secrets and should be committed.
@@ -60,8 +68,8 @@ The config describes what the API can set. It holds no secrets and should be com
 
 ## 5. Sync commands to a development guild
 
-- Ask for the ID of the user's test server (Developer Mode → right-click the server → Copy Server ID), unless `discord.app.json` already lists guild commands for it. The app must already be installed in that server (the `applications.commands` scope, which the `bot` scope includes), so do step 7 first if it is not.
-- Call `commands_sync` with `scope: "guild"`, that `guild_id` and the commands. Show the plan (create, update, delete), ask, then repeat with `confirm: true`.
+- With the test server option set, `commands_sync` with `scope: "guild"` uses it by default. Otherwise ask for the ID of the user's test server (Developer Mode → right-click the server → Copy Server ID). The app must already be installed in that server (the `applications.commands` scope, which the `bot` scope includes), so do step 7 first if it is not.
+- Call `commands_sync` with `scope: "guild"` (and `guild_id` when no test server is set) and the commands. A `discord.app.json` with only global commands is mirrored to the test server, without the global-only fields. Show the plan (create, update, delete), ask, then repeat with `confirm: true`.
 - Global commands are for release. Sync them only if the user asks, and point them to `/discord-dev:sync`.
 
 ## 6. Manual checklist
@@ -70,7 +78,7 @@ Call `portal_checklist` with the config and the needs from step 1 (for example `
 
 ## 7. Install link
 
-Call `install_url` with the integration type, scopes and permissions from the config (and the dev `guild_id` for a server install). Show the link and list each permission with the reason it is needed.
+Call `install_url` with the integration type, scopes and permissions from the config (and `test_server: true`, or the dev `guild_id`, for the test server install). Show the link and list each permission with the reason it is needed.
 
 ## 8. Summary
 

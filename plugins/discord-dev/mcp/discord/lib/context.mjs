@@ -3,6 +3,7 @@
 // Configuration comes only from the environment that .mcp.json sets for this process:
 //   DISCORD_DEV_BOT_TOKEN  the plugin's sensitive userConfig option `bot_token` (may be unset)
 //   DISCORD_DEV_DATA_DIR   ${CLAUDE_PLUGIN_DATA}, the plugin's persistent data folder
+//   DISCORD_DEV_TEST_GUILD_ID  the plugin option `test_guild_id`: the private test server (may be unset)
 // The server never reads .env files or other ambient credentials.
 
 import { mkdirSync } from 'node:fs';
@@ -33,6 +34,8 @@ function resolveDataDir() {
 export function createContext() {
 	const token = configured(process.env.DISCORD_DEV_BOT_TOKEN);
 	const dataDir = resolveDataDir();
+	const rawTestGuild = configured(process.env.DISCORD_DEV_TEST_GUILD_ID);
+	const testGuildId = rawTestGuild && /^[0-9]{17,20}$/.test(rawTestGuild) ? rawTestGuild : undefined;
 
 	const redact = (text) => {
 		let out = String(text);
@@ -64,6 +67,17 @@ export function createContext() {
 	return {
 		dataDir,
 		hasToken: Boolean(token),
+		/** The private test server from the plugin option "test_guild_id", when set and valid. */
+		testGuildId,
+		/** Returns the test server ID or throws a ToolError that explains how to set one up. */
+		requireTestGuild() {
+			if (testGuildId) return testGuildId;
+			throw new ToolError(
+				(rawTestGuild ? `The plugin option "test_guild_id" is not a valid server ID (${rawTestGuild.slice(0, 30)}). ` : 'No test server is configured. ') +
+					'Create a private Discord server only for testing, install the app there with an install link (install_url), ' +
+					'copy its ID (Developer Mode > right-click the server > Copy Server ID), set the plugin option "test_guild_id" and restart Claude Code.',
+			);
+		},
 		/** Only the application toolset calls this. */
 		requireToken() {
 			if (!token) {

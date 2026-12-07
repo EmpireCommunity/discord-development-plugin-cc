@@ -20,6 +20,7 @@
 - **Development rules** that every skill and the reviewer follow: least privilege, the interaction deadline, secret handling, rate limits, policy compliance.
 - **MCP server `discord`** with two toolsets:
   - **Docs:** search and read the official Discord docs, always current, plus the changelog with breaking changes and calculators for permissions, intents and snowflakes.
+  - **Test server:** with a private test server set in the plugin options, Claude syncs commands there and can post, read and delete test messages to check its work against the real API while developing.
   - **Application:** configures your Discord app through the official API, driven by a declarative `discord.app.json`. It covers description, icon, tags, install settings, interactions endpoint, Webhook Events, Linked Roles, limited intents, commands, emojis and test entitlements.
 
   Some steps can't be done through the API: creating the app, getting the token, Activities URL mappings, redirect URIs and SKUs. For those, the plugin generates an exact checklist.
