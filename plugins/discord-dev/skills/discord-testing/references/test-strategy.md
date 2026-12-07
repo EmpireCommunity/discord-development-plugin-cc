@@ -1,4 +1,4 @@
-> Verified: 2026-12-06 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a (fakes also run against discord.py 2.7.1).
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a (fakes also run against discord.py 2.7.1), TypeScript tsconfig reference and 6.0 announcement.
 
 # Test strategy for Discord apps: layers, seams and fakes
 
@@ -60,7 +60,7 @@ The same seam works outside interactions. Type a `messageCreate` / `on_message` 
 Time: inject a clock (`now()`), never sleep. For deadline logic, inject the defer threshold (for example 50 ms in tests instead of 2000 ms) rather than mocking global timers.
 
 ### Tooling
-- TypeScript: Node's built-in `node:test` + `node:assert/strict` needs no dependency. Recent Node (22.18+ and 23.6+) runs `.ts` test files directly by stripping types; relative imports then use the `.ts` extension, and `tsc` needs `allowImportingTsExtensions` with `noEmit` (or `rewriteRelativeImportExtensions` when emitting). Type stripping rejects TS-only runtime syntax (`enum`, parameter properties, namespaces); library enums such as `MessageFlags` are fine. `t.mock.method(console, 'error', ...)` silences expected logs and restores after the test. Vitest is a fine alternative (`vi.fn()`, `expect(...).toHaveBeenCalledWith`) if the project already uses Vite.
+- TypeScript: Node's built-in `node:test` + `node:assert/strict` needs no dependency. Recent Node (22.18+ and 23.6+) runs `.ts` test files directly by stripping types; relative imports then use the `.ts` extension, and `tsc` needs `allowImportingTsExtensions` with `noEmit` (or `rewriteRelativeImportExtensions`, TS 5.7+, when emitting; it implies `allowImportingTsExtensions`). The `discord-js` examples import `./x.js` because they are compiled first; do not mix the two styles in one project. With TypeScript 6+ (npm `latest` is 7.0.2 as of 2026-12) list `"types": ["node"]` in tsconfig, because `types` now defaults to `[]` and `node:test` would be untyped. Type stripping rejects TS-only runtime syntax (`enum`, parameter properties, namespaces); library enums such as `MessageFlags` are fine. `t.mock.method(console, 'error', ...)` silences expected logs and restores after the test. Vitest is a fine alternative (`vi.fn()`, `expect(...).toHaveBeenCalledWith`) if the project already uses Vite.
 - Python: `pytest` + `pytest-asyncio` (import name `pytest_asyncio`; mark async tests with `@pytest.mark.asyncio`). The plugin's default mode and fixture-loop options changed across releases: check the version you install before configuring `asyncio_mode` or loop scopes.
 
 ## 4. Layer 3: command payload snapshots

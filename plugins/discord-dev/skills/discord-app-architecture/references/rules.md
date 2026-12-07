@@ -1,6 +1,6 @@
 # Discord development rules
 
-> Verified: 2026-12-04 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a.
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a.
 
 These are the rules every Discord skill, the `discord-code-reviewer` agent and generated code follow. Cite them by ID (for example "violates R5"). IDs are stable: never renumber; add new rules at the end.
 
@@ -38,7 +38,7 @@ Each rule has: **Rule**, **Why**, **Comply** (discord.js v14 / discord.py 2.x), 
 
 **Comply.**
 - Both libraries: read `DISCORD_TOKEN` from the environment (`process.env.DISCORD_TOKEN` / `os.environ["DISCORD_TOKEN"]`), fail fast if missing, ship `.env.example` with empty values, git-ignore `.env*` except the example.
-- Serverless: use the platform's secret store (for example `wrangler secret put DISCORD_TOKEN` on Cloudflare Workers).
+- Serverless: use the platform's secret store for the token (for example `wrangler secret put DISCORD_TOKEN` on Cloudflare Workers). Public values such as the public key and application ID can be plain configuration (`vars`).
 - Leak response: the `discord-security-compliance` skill (its secrets and tokens reference).
 
 **Source.** `quick-start/getting-started` (token handling, Reset Token), `platform/oauth2-and-permissions` (treat tokens like passwords), `tutorials/hosting-on-cloudflare-workers` (secrets), Developer Terms of Service (credential confidentiality): https://support-dev.discord.com/hc/en-us/articles/8562894815383
@@ -129,7 +129,7 @@ Each rule has: **Rule**, **Why**, **Comply** (discord.js v14 / discord.py 2.x), 
 
 **Why.** Discord refuses to save an endpoint URL that fails these checks and keeps sending deliberately invalid signatures afterwards; failing removes the URL and notifies the owner.
 
-**Comply.** Verify against the **raw** body before JSON parsing. JS: Discord's `discord-interactions` package (`verifyKey`) or a vetted Ed25519 library. Python: PyNaCl or another vetted library. Details and examples: `discord-interactions`.
+**Comply.** Verify against the **raw** body before JSON parsing. JS: Discord's `discord-interactions` package (`verifyKey`), the runtime's Web Crypto (`crypto.subtle.importKey('raw', key, { name: 'Ed25519' }, false, ['verify'])` then `crypto.subtle.verify('Ed25519', ...)`, available in Node and Cloudflare Workers), or a vetted Ed25519 library. Never hand-roll the curve math. Python: PyNaCl or another vetted library. Details and examples: `discord-interactions`.
 
 **Source.** `interactions/overview#setting-up-an-endpoint`, `events/webhook-events#setting-up-an-endpoint`.
 

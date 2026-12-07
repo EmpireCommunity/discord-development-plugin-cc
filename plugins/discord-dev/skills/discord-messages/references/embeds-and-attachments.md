@@ -38,7 +38,7 @@ Library help:
 
 ## Received embeds (read-only details)
 
-- Types you may receive: `rich`, `image`, `video`, `audio` (inline player, as of 2026-11-23), `gifv`, `article`, `link`, `poll_result`, `components` (website Component Embeds, as of 2026-10-05; see `discord-link-previews`, planned).
+- Types you may receive: `rich`, `image`, `video`, `audio` (inline player, as of 2026-11-23), `gifv`, `article`, `link`, `poll_result`, `components` (website Component Embeds, as of 2026-10-05; see `discord-link-previews`).
 - `embed.flags` and attachment `flags` may include `CONTAINS_EXPLICIT_CONTENT`, `CONTAINS_GORE_CONTENT`, `CONTAINS_SELF_HARM_CONTENT` (documented 2026-10-28). Scanning can finish **after** the message is sent, so the flags may only appear in a later `MESSAGE_UPDATE`. If the app reposts user media, re-check the flags on its own message and in later updates, and remove flagged media.
 - Without the Message Content intent, `embeds` and `attachments` of other users' messages arrive empty (see `discord-gateway`).
 

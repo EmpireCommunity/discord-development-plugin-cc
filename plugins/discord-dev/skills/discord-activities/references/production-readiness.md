@@ -1,4 +1,4 @@
-> Verified: 2026-12-06 against discord-api-docs@0a2391b, embedded-app-sdk@b5f4774 (main after the v2.5.0 tag; includes unreleased changes).
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, embedded-app-sdk@b5f4774 (main after the v2.5.0 tag; includes unreleased changes), npm @discord/embedded-app-sdk 2.5.0 (installed) and 2.3.1/2.4.0/2.4.1 (published `output/commands/index.mjs`).
 
 # Production readiness, assets, policies and recent changes
 
@@ -35,13 +35,14 @@ Sources: https://docs.discord.com/developers/activities/development-guides/produ
 
 - Since Activities GA (2024-09-26) apps with Activities can be verified, listed in the App Directory and monetized.
 - Follow the Developer Policy and Terms (R14). The design-patterns page adds privacy guidance: anonymize usernames and avatars by default when matching users across servers, and only show Discord identifiers with user confirmation and to people who could already see them.
-- Monetization (SKUs, `getSkus`, `getEntitlements`, `startPurchase`, entitlements): see the `discord-monetization` skill (planned) and https://docs.discord.com/developers/monetization/overview. Design guidance: no paywall before first play, no pay-to-win.
+- Monetization (SKUs, `getSkus`, `getEntitlements`, `startPurchase`, entitlements): see the `discord-monetization` skill and https://docs.discord.com/developers/monetization/overview. Design guidance: no paywall before first play, no pay-to-win.
 
 ## Recent changes (last 12 months, as of 2026-12)
 
 | Date | Change | Impact |
 |---|---|---|
-| 2026-10-06 | `getInstanceConnectedParticipants` renamed to `getActivityInstanceConnectedParticipants`; old name to be removed in a future major | Published 2.5.0 predates it; check the installed typings or feature-detect both names |
+| 2026-12 (npm audit) | SDK 2.5.0 depends on `zod` ^3; `npm audit` reports advisory GHSA-mrhx-c7xc-m3w5 (high, zod below 4.6.6) through it, with no fix available | Expected on every Activity install as of 2026-12; tell the user rather than forcing zod 4 with `overrides` (outside the SDK's declared range, untested). Re-check after SDK updates |
+| 2026-10-06 | `getInstanceConnectedParticipants` renamed to `getActivityInstanceConnectedParticipants`; old name to be removed in a future major | Published SDKs have the new name since 2.4.0, with the old one as an alias through 2.5.0; require 2.4.0+ and use the new name |
 | 2026-09-22 | Age assurance rolling out globally | Apps keep working as is, but **age-restricted Activities may require users to confirm their age group**, and parent-set spending limits may block some purchases. Runtime behavior only; nothing to implement. Details: Discord's developer help article linked from the change log |
 | 2026-05-04 | SDK 2.5.0: `getQuest` command | Quests integration (not on the docs reference page) |
 | 2026-03-23 | SDK 2.4.1: README links moved to docs.discord.com | none |

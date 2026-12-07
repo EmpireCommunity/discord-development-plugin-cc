@@ -1,4 +1,4 @@
-> Verified: 2026-12-06 against discord-api-docs@0a2391b, embedded-app-sdk@b5f4774 (main after the v2.5.0 tag; includes unreleased changes).
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, embedded-app-sdk@b5f4774 (main after the v2.5.0 tag; includes unreleased changes), npm @discord/embedded-app-sdk 2.5.0 (installed) and 2.3.1/2.4.0/2.4.1 (published `output/commands/index.mjs`).
 
 # SDK commands, events, layout, mobile and Rich Presence
 
@@ -16,10 +16,10 @@ Sources: SDK `src/commands/index.ts`, `src/commands/*.ts`, `src/schema/events.ts
 |---|---|---|
 | `authorize(args)` | none | returns `{code}`; see `sdk-lifecycle-and-auth.md` |
 | `authenticate({access_token})` | none | returns user, scopes, expiry, application |
-| `getActivityInstanceConnectedParticipants()` (published releases: `getInstanceConnectedParticipants()`) | none | `{participants: [{id, username, global_name?, discriminator, avatar?, flags, bot, nickname?, ...}]}`. See the rename section below |
+| `getActivityInstanceConnectedParticipants()` (SDK 2.4.0+; before that `getInstanceConnectedParticipants()`) | none | `{participants: [{id, username, global_name?, discriminator, avatar?, flags, bot, nickname?, ...}]}`. See the rename section below |
 | `getChannel({channel_id})` | `guilds`; group DMs also `dm_channels.read` (approval) | per the source comment, also works without OAuth for a channel in the current guild if the app's bot is installed there |
 | `getChannelPermissions()` | `guilds.members.read` | bigint on web, decimal string on mobile; always none in (G)DMs. Check with `PermissionUtils.can(Permissions.X, permissions)` |
-| `getEntitlements()`, `getSkus()`, `startPurchase({sku_id})` | see live docs | monetization; see the `discord-monetization` skill (planned) |
+| `getEntitlements()`, `getSkus()`, `startPurchase({sku_id})` | see live docs | monetization; `startPurchase` is web only (iOS and Android unsupported per the SDK reference page); see the `discord-monetization` skill |
 | `getPlatformBehaviors()` | none | `{iosKeyboardResizesView?}` |
 | `getRelationships()` | `relationships.read` | Social SDK terms; see lifecycle reference |
 | `getUser({id})` | not on docs page | added in SDK 2.0.0 |
@@ -56,7 +56,7 @@ Every command the running Discord client does not know yet rejects with `RPCErro
 | `CURRENT_USER_UPDATE` | `identify` | user object |
 | `CURRENT_GUILD_MEMBER_UPDATE` | `identify`, `guilds.members.read` | subscribe args `{guild_id}` |
 | `RELATIONSHIP_UPDATE` | `relationships.read` | |
-| `ENTITLEMENT_CREATE` | see live docs | `{entitlement}`; the docs page still marks it "coming soon"; monetization |
+| `ENTITLEMENT_CREATE` | see live docs | `{entitlement}`; the docs page still marks it "coming soon". Treat it only as a hint to refresh, and verify entitlements on the backend (see the `discord-monetization` skill) |
 | `ACTIVITY_JOIN` | not on docs page | re-added in SDK 2.2.0; payload `{applicationId, secret}` |
 | `QUEST_ENROLLMENT_STATUS_UPDATE` | not on docs page | added with the Quests commands (SDK 2.3.0) |
 
@@ -68,7 +68,7 @@ Type listeners with `EventPayloadData<'EVENT_NAME'>`. Discord publishes the curr
 
 ## The participants command rename (2026-10-06)
 
-The change log of 2026-10-06 renamed `getInstanceConnectedParticipants` to **`getActivityInstanceConnectedParticipants`** and says the old name will be removed in a future major version. The current docs and SDK `main` (b5f4774) expose only the new name, but the latest tagged release in the reference, 2.5.0 (2026-05-04), predates the rename and its changelog does not mention it; Discord's samples (on 2.4.0) call the old name. So, as of 2026-12, a project installed from npm may have **either** name. Check the installed typings and use the one that exists, or feature-detect both as `examples/js/client.ts` does. Errors in either direction (`... is not a function`, or a TypeScript "property does not exist") mean the code and the installed SDK disagree. The response type is `GetActivityInstanceConnectedParticipantsResponse` (`Types` export), and the matching event is `ACTIVITY_INSTANCE_PARTICIPANTS_UPDATE`.
+The change log of 2026-10-06 renamed `getInstanceConnectedParticipants` to **`getActivityInstanceConnectedParticipants`** and says the old name will be removed in a future major version. The published packages had the new name earlier than that entry: npm releases 2.4.0, 2.4.1 and 2.5.0 (latest as of 2026-12) expose `getActivityInstanceConnectedParticipants` and keep `getInstanceConnectedParticipants` as a backward-compatibility alias (also in `DiscordSDKMock`); 2.3.1 and earlier have only the old name. SDK `main` (b5f4774) has already dropped the alias. So require SDK 2.4.0+ and call the new name, as `examples/js/client.ts` does. `getActivityInstanceConnectedParticipants is not a function` (or a TypeScript "property does not exist") means an SDK older than 2.4.0; `getInstanceConnectedParticipants is not a function` means an SDK without the alias. Discord's samples (on 2.4.0) still call the old name. The response type is `GetActivityInstanceConnectedParticipantsResponse` (`Types` export), and the matching event is `ACTIVITY_INSTANCE_PARTICIPANTS_UPDATE`.
 
 ## Layout and orientation
 

@@ -5,7 +5,7 @@
 //
 // .env.example
 //   DISCORD_TOKEN=
-//   DISCORD_CLIENT_ID=
+//   DISCORD_APPLICATION_ID=
 
 import {
 	ApplicationRoleConnectionMetadataType,
@@ -15,8 +15,8 @@ import {
 } from 'discord.js';
 
 const token = process.env.DISCORD_TOKEN;
-const applicationId = process.env.DISCORD_CLIENT_ID;
-if (!token || !applicationId) throw new Error('Set DISCORD_TOKEN and DISCORD_CLIENT_ID');
+const applicationId = process.env.DISCORD_APPLICATION_ID;
+if (!token || !applicationId) throw new Error('Set DISCORD_TOKEN and DISCORD_APPLICATION_ID');
 
 const records: RESTPutAPIApplicationRoleConnectionMetadataJSONBody = [
 	{

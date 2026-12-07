@@ -10,7 +10,7 @@
 // Register the metadata schema first: examples/js/register-role-metadata.ts.
 //
 // .env.example
-//   DISCORD_CLIENT_ID=
+//   DISCORD_APPLICATION_ID=
 //   DISCORD_CLIENT_SECRET=
 //   DISCORD_REDIRECT_URI=
 //   PORT=3000
@@ -29,7 +29,7 @@ function requireEnv(name: string): string {
 	return value;
 }
 
-const CLIENT_ID = requireEnv('DISCORD_CLIENT_ID');
+const CLIENT_ID = requireEnv('DISCORD_APPLICATION_ID');
 const CLIENT_SECRET = requireEnv('DISCORD_CLIENT_SECRET'); // server-side only, never sent to the browser
 const REDIRECT_URI = requireEnv('DISCORD_REDIRECT_URI'); // e.g. https://example.com/auth/discord/callback
 const CALLBACK_PATH = new URL(REDIRECT_URI).pathname;

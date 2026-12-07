@@ -1,6 +1,6 @@
 # Views, modals and Components V2 in discord.py
 
-> Verified: 2026-12-04 against discord-api-docs@0a2391b, discord.py@2.8.0a.
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, discord.py@2.8.0a.
 
 Component types, limits, `custom_id` rules and the V2 layout model are protocol topics covered by the `discord-components` skill. Fetch live limits there or from https://docs.discord.com/developers/components/reference (as of 2026-12). This file covers `discord/ui/`.
 
@@ -76,11 +76,11 @@ class Feedback(discord.ui.Modal, title="Feedback"):
 Requirements (from https://github.com/Rapptz/discord.py/blob/master/examples/views/persistent.py):
 
 1. `timeout=None`.
-2. Every item has an explicit `custom_id` (versioned and namespaced, for example `"v1:roles:join"`).
+2. Every item has an explicit `custom_id` (namespaced and versioned as `<namespace>:<version>:<action>`, for example `"roles:v1:join"`; same scheme as the `discord-components` skill).
 3. Register once per process **before** events arrive: `self.add_view(RolesPanel())` in `setup_hook` or the cog's `cog_load`. Pass `message_id=` to bind the view to one message.
 4. Send it once (an admin command), then never again. Registering does not send anything.
 
-State in the id: subclass `discord.ui.DynamicItem[discord.ui.Button]` with a `template=r"v1:vote:(?P<poll>[0-9]+)"` class kwarg, implement `from_custom_id(cls, interaction, item, match, /)`, and register with `bot.add_dynamic_items(VoteButton)`. Use it for per-user or per-record buttons where you can't pre-register every view.
+State in the id: subclass `discord.ui.DynamicItem[discord.ui.Button]` with a `template=r"vote:v1:(?P<poll>[0-9]+)"` class kwarg, implement the classmethod `from_custom_id(cls, interaction, item, match, /)` with the base signature's types (`item: discord.ui.Item[Any]`, `match: re.Match[str]`; narrowing `item` to `discord.ui.Button` breaks the override for type checkers), and register with `bot.add_dynamic_items(VoteButton)`. Use it for per-user or per-record buttons where you can't pre-register every view.
 
 ## Components V2: ui.LayoutView (2.6+)
 

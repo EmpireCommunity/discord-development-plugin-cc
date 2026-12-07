@@ -6,7 +6,7 @@ Activity instance as examples/js/server.ts does.
 POST /api/token  {"code": "..."}  ->  {"access_token": "..."}
 
 .env.example
-    DISCORD_CLIENT_ID=
+    DISCORD_APPLICATION_ID=
     DISCORD_CLIENT_SECRET=
     PORT=3001
 
@@ -22,7 +22,7 @@ import os
 import aiohttp
 from aiohttp import web
 
-CLIENT_ID = os.environ["DISCORD_CLIENT_ID"]
+CLIENT_ID = os.environ["DISCORD_APPLICATION_ID"]  # the OAuth2 client ID
 CLIENT_SECRET = os.environ["DISCORD_CLIENT_SECRET"]
 PORT = int(os.environ.get("PORT", "3001"))
 

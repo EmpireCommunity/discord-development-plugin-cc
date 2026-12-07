@@ -40,7 +40,7 @@ Intents are a bitfield sent in Identify. Missing intent means the events are **s
 | Reactions | `GUILD_MESSAGE_REACTIONS` (10) / `DIRECT_MESSAGE_REACTIONS` (13) | `GuildMessageReactions` / `DirectMessageReactions` | `guild_reactions` / `dm_reactions` |
 | Member join / leave / update, full member lists | `GUILD_MEMBERS` (1) **privileged** | `GuildMembers` | `members` |
 | Online status and activities of users | `GUILD_PRESENCES` (8) **privileged** | `GuildPresences` | `presences` |
-| Voice state (music, voice logging) | `GUILD_VOICE_STATES` (7) | `GuildVoiceStates` | `voice_states` |
+| Voice state (music, voice logging; joining voice itself: `discord-voice` skill) | `GUILD_VOICE_STATES` (7) | `GuildVoiceStates` | `voice_states` |
 | Bans, audit log entry events | `GUILD_MODERATION` (2) | `GuildModeration` | `moderation` |
 | Emoji, sticker, soundboard changes | `GUILD_EXPRESSIONS` (3) | `GuildExpressions` | `expressions` |
 | Poll votes | `GUILD_MESSAGE_POLLS` (24) / `DIRECT_MESSAGE_POLLS` (25) | `GuildMessagePolls` / `DirectMessagePolls` | `guild_polls` / `dm_polls` |

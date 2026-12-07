@@ -1,6 +1,6 @@
 # Reading the env-check report
 
-> Verified: 2026-12-04 against `plugins/discord-dev/scripts/env-check.mjs` (report `schema: 1`), discord.js@14.28.1, discord.py@2.8.0a (only the sources actually used).
+> Verified: 2026-12-07 against `plugins/discord-dev/scripts/env-check.mjs` (report `schema: 1`), discord.js@14.28.1, discord.py@2.8.0a (only the sources actually used).
 
 `/discord-dev:doctor` runs:
 
@@ -57,8 +57,8 @@ Order the answer as: blocking (`missing`, `outdated`, `mismatch`), then `warn`, 
 
 | id | Statuses | Meaning and action |
 |---|---|---|
-| `stack` | info | No Node or Python project in `--cwd`. Re-run with the project folder, or ask which stack the user plans (the planned `/discord-dev:new` command will scaffold one). |
-| `node-for-<package>` (for example `node-for-discord.js`, `node-for-@discordjs/core`) | ok, outdated | Compares the running Node with that package's `engines.node`: the installed copy's package.json, or the discord.js 14.28.1 defaults (`discord.js`, `@discordjs/rest`, `@discordjs/voice` `>=18`; `@discordjs/core`, `@discordjs/ws` `>=20`). `outdated` means upgrade Node. Even when `ok`, recommend Node 22 or 24 LTS (as of 2026-12; check https://nodejs.org/en/about/previous-releases) if the machine runs an end-of-life line. An unparseable range is reported as `ok`, so read `detail`. |
+| `stack` | info | No Node or Python project in `--cwd`. Re-run with the project folder, or ask which stack the user plans (`/discord-dev:new` scaffolds one from the plugin's templates). |
+| `node-for-<package>` (for example `node-for-discord.js`, `node-for-@discordjs/core`) | ok, outdated | Compares the running Node with that package's `engines.node`: the installed copy's package.json, or built-in fallbacks (discord.js 14.28.1: `discord.js`, `@discordjs/rest` `>=18`, `@discordjs/core`, `@discordjs/ws` `>=20`; `@discordjs/voice` `>=22.12.0` from its 0.19.2 npm release, because the v14 tree's 0.17.0 predates DAVE). `outdated` means upgrade Node. Even when `ok`, recommend Node 24 or 26 LTS (as of 2026-12; check https://nodejs.org/en/about/previous-releases) if the machine runs an end-of-life line. An unparseable range is reported as `ok`, so read `detail`. |
 | `node-engines` | ok, mismatch, info | The project's own `engines.node`. `info` means the range could not be parsed: read it yourself. |
 | `package-manager` | ok, missing | Only emitted when the project uses pnpm, yarn or bun (from `packageManager` or the lockfile). Install that manager rather than switching the project to npm; mixing managers rewrites lockfiles. |
 | `node-install` | warn | `node_modules` missing. Offer the project's install command (`npm ci`, `pnpm install`, `yarn install`, `bun install`). This writes only inside the project but still confirm first. |
@@ -88,6 +88,6 @@ Cover these yourself when they matter for the user's goal:
 - **libopus** for discord.py voice on Linux and macOS (loaded with `ctypes.util.find_library('opus')`; discord.py ships the DLL for Windows).
 - **A tunnel** (cloudflared, ngrok) for HTTP interactions development.
 - **systemd** availability, Docker daemon status, `wrangler login` state, PaaS CLIs.
-- **The Discord application** itself (token validity, intents toggles, Interactions Endpoint URL). That belongs to the planned `/discord-dev:setup` command and the `discord-app-architecture` skill.
+- **The Discord application** itself (token validity, intents toggles, Interactions Endpoint URL). That belongs to the `/discord-dev:setup` command and the `discord-app-architecture` skill.
 - **Subfolder projects.** If `project.languages` includes `node` but `project.node` is `null`, the library was found only in a subfolder, so no `node-for-*`, `node-engines` or `node-install` checks ran. The same applies to Python when `project.python.manifests` is empty.
 - **Monorepos.** Detection scans a limited number of folders; if the bot lives in a subfolder, re-run with `--cwd` pointing at it.

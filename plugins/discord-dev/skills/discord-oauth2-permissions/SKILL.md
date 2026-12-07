@@ -38,6 +38,7 @@ A bot token (`Authorization: Bot ...`) and a user Bearer token (`Authorization: 
 | Hide a command from non-moderators | `default_member_permissions` at registration (bot token); still re-check at runtime |
 | Change who can use a command in one guild from your app | Per-guild command permissions `PUT`: **Bearer token** of a guild admin with `applications.commands.permissions.update`; bot tokens are rejected |
 | Let people add the bot | Discord Provided Link + Default Install Settings (Installation page or `PATCH /applications/@me`), or a hand-built URL |
+| Bot that joins voice | Add `CONNECT` and `SPEAK` (plus `VIEW_CHANNEL`) to the install permissions, and `MUTE_MEMBERS` if it must unsuppress itself on a Stage; check them at runtime. Voice details: the `discord-voice` skill |
 | User-installable app link | `scope=applications.commands&integration_type=1`, no `permissions` |
 | Sign in with Discord / read guilds / add user to a guild | Authorization code grant with `state` + PKCE, exchange on the server |
 | Native or game client without a backend | Authorization code + PKCE with **Public Client** enabled; no client secret in the client |

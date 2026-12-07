@@ -87,7 +87,7 @@ discord.js emits each of these once per process with `process.emitWarning`. The 
 | `Supplying "ephemeral" for interaction response options is deprecated` | `flags: MessageFlags.Ephemeral` |
 | `Supplying "fetchReply" for interaction response options is deprecated` | `withResponse: true` → `response.resource?.message` |
 | `The ready event has been renamed to clientReady` | `Events.ClientReady` |
-| `InteractionResponses#sendPremiumRequired() is deprecated` | A premium button (`ButtonStyle.Premium` with an SKU id; see `discord-components`, and the `discord-monetization` skill (planned), meanwhile https://docs.discord.com/developers/monetization/overview) |
+| `InteractionResponses#sendPremiumRequired() is deprecated` | A premium button (`ButtonStyle.Premium` with an SKU id; see `discord-components`, and the `discord-monetization` skill) |
 
 Run with `node --trace-warnings` to get a stack trace for every warning (`--trace-deprecation` covers only `DeprecationWarning`s).
 

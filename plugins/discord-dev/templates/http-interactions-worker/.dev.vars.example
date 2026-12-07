@@ -1,0 +1,10 @@
+# Copy to .dev.vars (git-ignored). Use a DEVELOPMENT application, never the production one.
+# `wrangler dev` reads these and they override the vars in wrangler.jsonc locally.
+# .dev.vars is never uploaded: production values go in wrangler.jsonc vars (public) or
+# `npx wrangler secret put <NAME>` (secret).
+DISCORD_APPLICATION_ID=
+DISCORD_PUBLIC_KEY=
+
+# Read only by `npm run register` (scripts/register-commands.ts), not by the Worker.
+DISCORD_TOKEN=
+DISCORD_DEV_GUILD_ID=

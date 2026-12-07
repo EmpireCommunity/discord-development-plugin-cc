@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+*.log
+
+# Secrets: only .env.example (names, no values) is committed.
+.env
+.env.*
+!.env.example

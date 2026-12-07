@@ -12,7 +12,7 @@ This skill is the discord.js-specific "how": packages, idioms, project layout, A
 | Fact | Value | Source |
 |---|---|---|
 | Stable line | `discord.js@14.28.1` (released 2026-11-03), branch `v14` | `packages/discord.js/package.json`, `CHANGELOG.md` |
-| Node engine | Declared: `discord.js` `node >=18`; `@discordjs/core@2.x` and `@discordjs/ws@2.x` `>=20`. Recommended (as of 2026-12): Node 22 or 24 LTS, since Node 18 and 20 are past end of life | `package.json` `engines` |
+| Node engine | Declared: `discord.js` `node >=18`; `@discordjs/core@2.x` and `@discordjs/ws@2.x` `>=20`. Recommended (as of 2026-12): Node 24 or 26 LTS (22 is in maintenance until 2027-04-30; 18 and 20 are past end of life) | `package.json` `engines` |
 | Bundled packages | `discord.js` re-exports `@discordjs/builders`, `@discordjs/formatters`, `@discordjs/rest`, `@discordjs/util`, `@discordjs/ws` (it depends on `@discordjs/ws ^1.2.3`, i.e. ws 1.x), `Collection`, and all of `discord-api-types/v10` | `packages/discord.js/package.json`, `src/index.js` |
 | `ephemeral: true` | **Deprecated since 14.17**: still works but emits a warning. Use `flags: MessageFlags.Ephemeral` | `InteractionResponses.js` |
 | `fetchReply: true` | **Deprecated since 14.17**: use `withResponse: true` (returns `InteractionCallbackResponse`) | same |
@@ -39,18 +39,18 @@ Discord.js releases often. When an exact signature matters, check the installed 
 | Large bot, low memory, you want raw payloads | `@discordjs/core` `Client` + `@discordjs/ws` |
 | Under ~2500 guilds, one machine | One process; internal sharding with `shards: 'auto'` if needed |
 | Many shards or memory pressure per process | `ShardingManager` (`mode: 'process'` or `'worker'`) |
-| New project from zero | `npm create discord-bot <dir>` (official `create-discord-bot`), then adapt to the layout below |
-| Voice | `@discordjs/voice` (out of scope here; `discord-voice` skill (planned), meanwhile https://docs.discord.com/developers/topics/voice-connections) |
+| New project from zero | `/discord-dev:new` (this plugin's `bot-discordjs-ts` template), or `npm create discord-bot <dir>` (official `create-discord-bot`) and adapt it to the layout below |
+| Voice | `@discordjs/voice`: out of scope here, load the `discord-voice` skill |
 
 ## 3. Workflow: build a bot
 
-1. **Install**: `npm install discord.js` (add `@discordjs/core` only if you use its `API` class). Set `"type": "module"` in `package.json`; for TypeScript use `"module": "NodeNext"`, `"moduleResolution": "NodeNext"` and import local files with a `.js` extension.
+1. **Install**: `npm install discord.js` (add `@discordjs/core` only if you use its `API` class). Set `"type": "module"` in `package.json`; for TypeScript use `"module": "NodeNext"`, `"moduleResolution": "NodeNext"`, `"types": ["node"]` (TypeScript 6+ no longer includes `@types/*` by default) and import local files with a `.js` extension, or with `.ts` when Node runs the sources directly (type stripping; see `references/project-structure.md`).
 2. **Config via env** (rule R1): `.env` holds `DISCORD_TOKEN=`, `DISCORD_APPLICATION_ID=`, `DISCORD_DEV_GUILD_ID=` (plus `DISCORD_PUBLIC_KEY=` for HTTP apps; empty values in `.env.example`, `.env` in `.gitignore`). Load it with `node --env-file=.env` or `dotenv`. `client.login()` with no argument reads `process.env.DISCORD_TOKEN`.
 3. **Layout**: `src/index.ts` (client bootstrap), `src/commands/*.ts` (one command per file: `data` + `execute`), `src/events/*.ts` (one listener per file: `name`, `once?`, `execute`), `src/deploy-commands.ts` (registration script), optional `src/components/` for button/select/modal handlers routed by `custom_id` prefix. Full tree and the create-discord-bot template: `references/project-structure.md`.
 4. **Bootstrap**: create `new Client({ intents: [GatewayIntentBits.Guilds] })` with the **minimum intents** (R2), load commands and events dynamically, register listeners, `await client.login()`. See `examples/js/index.ts` and `examples/js/structures.ts`.
 5. **Commands**: build with `SlashCommandBuilder` and export `data: builder.toJSON()`. Set `setContexts(...)` / `setIntegrationTypes(...)` explicitly (R18). See `examples/js/commands/ping.ts`.
 6. **Dispatch**: one `Events.InteractionCreate` listener narrows with type guards and routes by `commandName` / `customId`; wrap each handler in try/catch with an error fallback (`editReply` after a defer, `followUp` after a reply, else `reply`). See `examples/js/events/interaction-create.ts`.
-7. **Register** with a separate script (R6): guild route while developing, global route for production. Never call `client.application.commands.set()` on every boot. See `examples/js/deploy-commands.ts`.
+7. **Register** with a separate script (R6): guild route (`DISCORD_DEV_GUILD_ID`) by default while developing, global route only with an explicit `--global` flag for production. Never call `client.application.commands.set()` on every boot. See `examples/js/deploy-commands.ts`.
 8. **Run**: `tsc && node --env-file=.env dist/index.js` (Node), `bun run src/index.ts` (Bun), `deno run --allow-read --allow-env --allow-net src/index.ts` (Deno; flags taken from the official template).
 
 ## 4. Core idioms

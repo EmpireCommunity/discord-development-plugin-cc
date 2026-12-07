@@ -1,4 +1,4 @@
-> Verified: 2026-12-04 against discord.js@14.28.1 (and the v14 update guide source, `apps/guide/content/docs/legacy/additional-info/changes-in-v14.mdx` on discord.js `main`).
+> Verified: 2026-12-07 against discord.js@14.28.1, the Node release schedule (github.com/nodejs/Release schedule.json) (and the v14 update guide source, `apps/guide/content/docs/legacy/additional-info/changes-in-v14.mdx` on discord.js `main`).
 
 # Migrating discord.js v13 → v14 (and cleaning up v14 deprecations)
 
@@ -6,7 +6,7 @@ Live guide: https://discordjs.guide/legacy/additional-info/changes-in-v14
 
 ## 0. Before you start
 
-- Upgrade Node: discord.js 14.28.1 declares `>=18`, but use Node 22 or 24 LTS (as of 2026-12; 18 and 20 are past end of life).
+- Upgrade Node: discord.js 14.28.1 declares `>=18`, but use Node 24 or 26 LTS (as of 2026-12; 18 and 20 are past end of life).
 - `npm install discord.js@14`, then **uninstall** separately installed `@discordjs/builders`, `@discordjs/formatters`, `@discordjs/rest` and `discord-api-types`: v14 bundles and re-exports them, and duplicate copies cause type and `instanceof` mismatches.
 - v14 talks to Discord API **v10**. Message content in guilds now requires the privileged `MessageContent` intent.
 - Work file by file with the TypeScript compiler (or `tsc --checkJs` on JS) as your checklist.

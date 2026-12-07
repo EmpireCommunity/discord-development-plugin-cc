@@ -1,5 +1,5 @@
 // HTTP-only interactions app: no Gateway connection, no discord.js Client.
-// Packages: @discordjs/core (http-only entry) + @discordjs/rest. @discordjs/core 2.x declares Node >=20; use Node 22/24 LTS.
+// Packages: @discordjs/core (http-only entry) + @discordjs/rest. @discordjs/core 2.x declares Node >=20; use Node 24/26 LTS.
 // Env: DISCORD_PUBLIC_KEY= (hex, portal "General Information"), DISCORD_APPLICATION_ID=, PORT=
 // Set the Interactions Endpoint URL in the portal to https://<your-host>/interactions after this is reachable.
 // Protocol details (signatures, PING, deadlines): see the discord-interactions skill.

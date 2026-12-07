@@ -1,10 +1,10 @@
 # Developer Portal setup checklists
 
-> Verified: 2026-12-04 against discord-api-docs@0a2391b.
+> Verified: 2026-12-07 against discord-api-docs@0a2391b.
 
 Portal: https://discord.com/developers/applications. Page names below are the left-sidebar entries in an app's settings (General Information, Installation, OAuth2, Bot, Webhooks, Activities, Discord Social SDK, App Verification). Portal layout changes; if a label is missing, fetch the linked docs page (append `.md`) for the current wording.
 
-Legend: **[M]** manual in the portal only. **[A]** also settable through the public API with the app's bot token (and, when available, through the plugin's planned `discord` MCP application toolset). Never automate **[M]** steps with a user token or by scripting the portal UI (rule R13).
+Legend: **[M]** manual in the portal only. **[A]** also settable through the public API with the app's bot token (and through the plugin's `discord` MCP server: `/discord-dev:setup` and `/discord-dev:sync`). Never automate **[M]** steps with a user token or by scripting the portal UI (rule R13).
 
 ## 0. Every app
 
@@ -33,7 +33,7 @@ Docs: `quick-start/getting-started`, `resources/application#installation-context
 2. Deploy the endpoint first: it must answer PING (`type: 1` → `{"type":1}` with a JSON `Content-Type`) and verify `X-Signature-Ed25519` / `X-Signature-Timestamp` with the Public Key, returning 401 on failure.
 3. **[A]** **General Information** → Interactions Endpoint URL. Discord sends a PING and test signatures on save and re-checks the URL periodically; via the API the URL must pass the same validation.
 4. **[A]** Installation contexts and install link as in 1.4-1.5.
-5. Store secrets in the host's secret store (for example `wrangler secret put DISCORD_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_APPLICATION_ID` on Cloudflare Workers).
+5. Store the bot token in the host's secret store (for example `wrangler secret put DISCORD_TOKEN` on Cloudflare Workers). The public key and application ID are public and can be plain configuration (Workers `vars`).
 
 Docs: `interactions/overview#setting-up-an-endpoint`, `tutorials/hosting-on-cloudflare-workers`.
 
@@ -49,7 +49,7 @@ Docs: `resources/application#setting-supported-installation-contexts`, `tutorial
 ## 4. Activity (Embedded App SDK)
 
 1. **[M]** **OAuth2** → Redirects: add a redirect URI (a placeholder such as `https://127.0.0.1` works because the SDK handles the redirect).
-2. **[M]** **OAuth2** → copy Client ID and Client Secret (`DISCORD_CLIENT_ID=`, `DISCORD_CLIENT_SECRET=`); the secret stays on your backend.
+2. **[M]** **OAuth2** → copy Client ID (the application ID, `DISCORD_APPLICATION_ID=`) and Client Secret (`DISCORD_CLIENT_SECRET=`); the secret stays on your backend.
 3. **[M]** **Activities → URL Mappings**: map the root (`/`) to your public host (a tunnel such as `cloudflared` during development); add mappings for any external hosts the Activity calls.
 4. **[M]** **Activities → Settings**: Enable Activities. This creates a default Entry Point command named "Launch".
 5. **[M]** Optional age gate / content classification in Activity settings (age-restricted Activities may require users to confirm their age group).
@@ -95,7 +95,7 @@ Docs: `topics/oauth2`, `tutorials/configuring-app-metadata-for-linked-roles`, `r
 
 - **[M]** **App Verification**: needed to grow past 100 servers; the team owner verifies identity through Stripe (per the Help Center, not in the API docs; re-check live): https://support-dev.discord.com/hc/en-us/articles/23926564536471
 - **[M]** Privileged intent review once the app reaches 10,000 unique users (separate from verification since 2026-06-10).
-- **[M]** Monetization: SKUs, payouts and store settings are portal-only (planned `discord-monetization`). Listing SKUs and test entitlements are API-accessible.
+- **[M]** Monetization: SKUs, payouts and store settings are portal-only (see the `discord-monetization` skill). Listing SKUs and test entitlements are API-accessible.
 - **[M]** App Directory / Discovery listing.
 
 ## Settings editable through `PATCH /applications/@me`

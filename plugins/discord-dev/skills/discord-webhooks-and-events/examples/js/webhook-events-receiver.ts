@@ -115,7 +115,7 @@ async function handleEvent(event: NonNullable<WebhookEnvelope['event']>): Promis
 		case 'LOBBY_MESSAGE_UPDATE':
 		case 'GAME_DIRECT_MESSAGE_CREATE':
 		case 'GAME_DIRECT_MESSAGE_UPDATE':
-			// Social SDK: hand off to a moderation queue (see the discord-social-sdk skill when available).
+			// Social SDK: hand off to a moderation queue (see the discord-social-sdk skill, references/social-features.md, "Moderation").
 			console.log(`${event.type} received`);
 			break;
 		default:

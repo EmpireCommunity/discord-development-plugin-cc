@@ -1,4 +1,4 @@
-> Verified: 2026-12-04 against discord-api-docs@0a2391b.
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, Cloudflare Workers secrets docs (https://developers.cloudflare.com/workers/configuration/secrets/).
 
 # HTTP interactions endpoint
 
@@ -47,7 +47,7 @@ For slow work: return `{"type": 5}` (or `6` for components) inline, then in the 
 
 ## Cloudflare Workers notes
 
-- Workers expose a `fetch(request, env, ctx)` handler. Store `DISCORD_PUBLIC_KEY`, `DISCORD_APPLICATION_ID` and, if needed, `DISCORD_TOKEN` with `wrangler secret put`.
+- Workers expose a `fetch(request, env, ctx)` handler. `DISCORD_PUBLIC_KEY` and `DISCORD_APPLICATION_ID` are public: put them in `vars` in `wrangler.jsonc` (committed), and override them for local development in a git-ignored `.dev.vars`. Only `DISCORD_TOKEN` is a secret, and only if handlers call the REST API as the bot (deferred replies and follow-ups use the interaction token instead): `wrangler secret put DISCORD_TOKEN`, which deploys a new version at once, and list it under `secrets.required` so deploys fail when it is missing. Run `wrangler types` to generate the `Env` type from the config (as of 2026-12; https://developers.cloudflare.com/workers/configuration/secrets/).
 - Background work after returning the response must go through `ctx.waitUntil(promise)`; Cloudflare limits how long `waitUntil` work may run after the response (30 s as of 2026-12; check the current limit at https://developers.cloudflare.com/workers/runtime-apis/context/). For longer jobs, enqueue to a Queue and edit `@original` from the consumer within the 15 min token window.
 - Per the Discord tutorial, Workers **cannot fetch non-ephemeral Discord CDN media** (`403`); ephemeral CDN media is accessible.
 - Register commands with a separate Node script (bulk `PUT`), not from the Worker.

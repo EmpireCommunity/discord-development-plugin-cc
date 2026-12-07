@@ -5,7 +5,7 @@
 #
 # .env.example
 #   DISCORD_TOKEN=
-#   DISCORD_CLIENT_ID=
+#   DISCORD_APPLICATION_ID=
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ RECORDS = [
 
 def main() -> None:
     token = os.environ["DISCORD_TOKEN"]
-    app_id = os.environ["DISCORD_CLIENT_ID"]
+    app_id = os.environ["DISCORD_APPLICATION_ID"]
     request = urllib.request.Request(
         f"{API}/applications/{app_id}/role-connections/metadata",
         data=json.dumps(RECORDS).encode(),

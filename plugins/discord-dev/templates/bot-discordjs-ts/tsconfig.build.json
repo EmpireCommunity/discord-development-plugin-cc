@@ -1,0 +1,10 @@
+{
+	// npm run build: compiles src/ to dist/ (npm start runs dist/index.js).
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": false,
+		"rootDir": "src",
+		"outDir": "dist"
+	},
+	"include": ["src"]
+}

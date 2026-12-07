@@ -120,7 +120,7 @@ Not documented as events, so do not promise them: quest completion (the platform
 - **Guild installs without a Gateway** (HTTP-only apps): `APPLICATION_AUTHORIZED` with `integration_type: 0` and `guild` tells you which server added the app.
 - **OAuth2 apps and Linked Roles**: `APPLICATION_DEAUTHORIZED` means stored tokens for that user are dead. Delete them and the user's data you no longer have a basis to keep.
 - **Social SDK games**: `APPLICATION_DEAUTHORIZED` is the **only out-of-game signal** that a link changed. Every trigger (token revocation via `/oauth2/token/revoke` or `Client::RevokeToken`, removal from Authorized Apps, the unmerge endpoints, a Discord account ban) unmerges the account back to a provisional one and invalidates the user's tokens. Treat it like an in-game unlink; also treat `invalid_grant` on refresh as equivalent if the webhook was missed.
-- **Monetization**: `ENTITLEMENT_*` let an HTTP-only app track purchases without a Gateway connection. Upsert by entitlement id. Concepts and SKU flows: the `discord-monetization` skill (planned).
+- **Monetization**: `ENTITLEMENT_*` let an HTTP-only app track purchases without a Gateway connection. Upsert by entitlement id. Concepts and SKU flows: the `discord-monetization` skill.
 - **Social SDK moderation**: subscribe to `GAME_DIRECT_MESSAGE_CREATE/UPDATE` and `LOBBY_MESSAGE_CREATE/UPDATE`, evaluate the content, then attach results with the moderation-metadata endpoints (for DMs, `PUT /partner-sdk/dms/{user_id_1}/{user_id_2}/messages/{message_id}/moderation-metadata`). Metadata-only updates do **not** fire webhook events.
 
 ### Recent changes (as of 2026-12)

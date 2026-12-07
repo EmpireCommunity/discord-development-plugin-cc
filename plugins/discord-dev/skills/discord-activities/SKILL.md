@@ -1,6 +1,6 @@
 ---
 name: discord-activities
-description: Use when the user is building or debugging a Discord Activity (a web app or game running in an iframe inside Discord) with the Embedded App SDK (@discord/embedded-app-sdk), covering DiscordSDK, ready(), authorize/authenticate and the backend token exchange, the discordsays.com proxy, URL Mappings and patchUrlMappings, local dev with a cloudflared tunnel, instanceId and multiplayer state, participants, layout and PIP, mobile, Entry Point commands and LAUNCH_ACTIVITY, invites and share links, setActivity Rich Presence, DiscordSDKMock. Triggers include "make a game inside Discord", "embedded app", "Activity shows a blank screen", "blocked:csp", "fetch works locally but fails in Discord", "frame_id query param is not defined", "Activity not in the App Launcher", "getInstanceConnectedParticipants is not a function". Not for Gateway bots (discord-gateway), website OAuth2 login (discord-oauth2-permissions), native-game Social SDK (discord-social-sdk, planned) or SKU purchases (discord-monetization, planned).
+description: Use when the user is building or debugging a Discord Activity (a web app or game running in an iframe inside Discord) with the Embedded App SDK (@discord/embedded-app-sdk), covering DiscordSDK, ready(), authorize/authenticate and the backend token exchange, the discordsays.com proxy, URL Mappings and patchUrlMappings, local dev with a cloudflared tunnel, instanceId and multiplayer state, participants, layout and PIP, mobile, Entry Point commands and LAUNCH_ACTIVITY, invites and share links, setActivity Rich Presence, DiscordSDKMock. Triggers include "make a game inside Discord", "embedded app", "Activity shows a blank screen", "blocked:csp", "fetch works locally but fails in Discord", "frame_id query param is not defined", "Activity not in the App Launcher", "Attempting to send message before initialization". Not for Gateway bots (discord-gateway), website OAuth2 login (discord-oauth2-permissions), native-game Social SDK (discord-social-sdk) or SKU purchases (discord-monetization).
 ---
 
 # Discord Activities (Embedded App SDK)
@@ -34,7 +34,7 @@ Users launch an Activity from the **App Launcher** via the app's **Entry Point c
 | Want to post your own message or gate launches | Entry Point handler `APP_HANDLER` (1); answer with `LAUNCH_ACTIVITY` |
 | Show what the player is doing on their profile | `commands.setActivity` with the `rpc.activities.write` scope |
 | Plain web login on your website | Not this skill: `discord-oauth2-permissions` |
-| Native game (Unity/Unreal/C++) presence or friends | Not this skill: `discord-social-sdk` (planned) |
+| Native game (Unity/Unreal/C++) presence or friends | Not this skill: `discord-social-sdk` |
 
 ## Workflow
 
@@ -49,7 +49,7 @@ Users launch an Activity from the **App Launcher** via the app's **Entry Point c
 - Construct the SDK once at module load. `instanceId`, `guildId`, `channelId`, `platform`, `customId`, `referrerId` are read from the iframe URL and available before `ready()`.
 - `await discordSdk.ready()`, then `authorize` with the **minimum scopes** (R3): `identify` for the user, plus `rpc.activities.write` for presence, `guilds.members.read` for `getChannelPermissions`, `rpc.voice.read` for speaking events. The consent modal appears only if the user has not granted all requested scopes yet.
 - POST the code to a **relative** backend path (`/api/token`). Then `authenticate`.
-- Subscribe to `ACTIVITY_INSTANCE_PARTICIPANTS_UPDATE` and `ACTIVITY_LAYOUT_MODE_UPDATE`; fetch the initial list with `getActivityInstanceConnectedParticipants()` (named `getInstanceConnectedParticipants()` in SDKs released before the rename).
+- Subscribe to `ACTIVITY_INSTANCE_PARTICIPANTS_UPDATE` and `ACTIVITY_LAYOUT_MODE_UPDATE`; fetch the initial list with `getActivityInstanceConnectedParticipants()` (SDK 2.4.0+; older releases only have `getInstanceConnectedParticipants()`). Call `subscribe()` and every command only after `await discordSdk.ready()`.
 - On a fatal setup error call `discordSdk.close(RPCCloseCodes.CLOSE_ABNORMAL, 'message')`; non-normal codes show the message to the user.
 - Full flow with mock fallback and `patchUrlMappings`: `examples/js/client.ts`.
 
@@ -60,7 +60,7 @@ Users launch an Activity from the **App Launcher** via the app's **Entry Point c
 - Examples: `examples/js/server.ts` (Node `http`), `examples/py/token_exchange.py` (aiohttp).
 
 ### 4. Run it inside Discord
-Start the frontend and backend (Vite proxies `/api` to the backend), run `cloudflared tunnel --url http://localhost:5173`, set the `/` mapping to the printed host, enable Developer Mode in the client, then open the App Launcher in a server channel and pick the app (older docs describe this as the rocket button in a voice channel). Reset the mapping when the tunnel stops (someone else can claim a free tunnel host). Details: `references/proxy-and-networking.md`.
+Start the frontend and backend (Vite proxies `/api` to the backend and must list the tunnel host in `server.allowedHosts`), run `cloudflared tunnel --url http://localhost:5173`, set the `/` mapping to the printed host, enable Developer Mode in the client, then open the App Launcher in a server channel and pick the app (older docs describe this as the rocket button in a voice channel). Reset the mapping when the tunnel stops (someone else can claim a free tunnel host). Details: `references/proxy-and-networking.md`.
 
 ### 5. Ship it
 Point `/` at a host you own, use hashed asset names, handle `429`s, use a static egress IP for the backend, test every enabled platform and layout mode, and go through `references/production-readiness.md`.
@@ -69,7 +69,7 @@ Point `/` at a host you own, use hashed asset names, handle `429`s, use a static
 
 - **The client secret and bot token never reach the browser (R1, R19).** With Vite only `VITE_`-prefixed variables are bundled: expose `VITE_DISCORD_CLIENT_ID` only. `authorize()` has no browser redirect, so `state: ''` is the documented pattern; PKCE (`code_challenge`, S256) is optional, see `references/sdk-lifecycle-and-auth.md`.
 - **Every network request goes through the proxy.** Use relative paths plus URL Mappings; absolute external URLs fail with `blocked:csp`. Only a few Discord hosts are CSP exceptions (`discord.com/api/`, CDN `/attachments/`, `/avatars/`, `/icons/`; fetch the live list).
-- **Check the installed SDK's typings before using a name**, not memory, the docs page or old samples. As of 2026-12 the change log (2026-10-06) renamed `getInstanceConnectedParticipants` to `getActivityInstanceConnectedParticipants`, but the latest tagged release (2.5.0, 2026-05) predates the rename, so an npm install may have either name: feature-detect both (`examples/js/client.ts`). `subscribeToLayoutModeUpdatesCompat` and `ACTIVITY_PIP_MODE_UPDATE` were removed in SDK 1.0; the docs' `ORIENTATION_UPDATE` event is gone from SDK `main`.
+- **Check the installed SDK's typings before using a name**, not memory, the docs page or old samples. Example: `getActivityInstanceConnectedParticipants` is in published SDKs since 2.4.0, which keep `getInstanceConnectedParticipants` as an alias through 2.5.0 (latest as of 2026-12); the change log (2026-10-06) says the old name goes away in a future major, and SDK `main` already dropped it. Require SDK 2.4.0+ and use the new name. `subscribeToLayoutModeUpdatesCompat` and `ACTIVITY_PIP_MODE_UPDATE` were removed in SDK 1.0; the docs' `ORIENTATION_UPDATE` event is gone from SDK `main`.
 - **Key shared state by `instanceId`**, and verify membership server-side before awarding anything.
 - **Treat Discord client data as untrusted** (it can be spoofed) and render names with `textContent`.
 - **Handle `INVALID_COMMAND` (4002)**: older Discord clients do not know newer commands.
@@ -97,8 +97,10 @@ Point `/` at a host you own, use hashed asset names, handle `429`s, use a static
 | Command works on desktop, `INVALID_COMMAND` on mobile | Older client version | Catch and degrade |
 | WebSocket or library request fails only in Discord | Host not mapped, or WebRTC used | Map the `wss` host; replace WebRTC |
 | Old build still served after deploy | Static file names cached | Hashed file names; only HTML loses cache headers |
-| `getInstanceConnectedParticipants is not a function` | Installed SDK has the new name | Use `getActivityInstanceConnectedParticipants` or feature-detect |
-| `getActivityInstanceConnectedParticipants is not a function` (or a TS "property does not exist") | Installed SDK predates the 2026-10-06 rename | Use `getInstanceConnectedParticipants` or feature-detect |
+| `getActivityInstanceConnectedParticipants is not a function` (or a TS "property does not exist") | Installed SDK is older than 2.4.0 | Upgrade the SDK (2.5.0 as of 2026-12) |
+| `getInstanceConnectedParticipants is not a function` | Old name on an SDK built without the alias (SDK `main`, future major) | Use `getActivityInstanceConnectedParticipants` |
+| `Attempting to send message before initialization` | A command or `subscribe()` ran on a `DiscordSDK` that has no parent window to talk to (constructed outside a browser: SSR, Node tests) | Construct `DiscordSDK` only in the browser inside Discord; use `DiscordSDKMock` elsewhere; call commands after `await ready()` |
+| `Blocked request. This host (...) is not allowed` from Vite through the tunnel | Vite only answers localhost and IPs by default | Add the tunnel host to `server.allowedHosts` (for example `.trycloudflare.com`) |
 | Logs flood the Discord console or loop | SDK forwards `console.*` after READY | `new DiscordSDK(id, { disableConsoleLogOverride: true })` |
 
 ## References

@@ -1,19 +1,21 @@
 // Activity backend: exchanges the authorize() code for an access token (Node 18+, built-in http, ESM).
-// The client secret lives only here. When DISCORD_BOT_TOKEN is set, it also requires the caller to be
-// connected to the Activity instance it names.
+// The client secret lives only here. When DISCORD_TOKEN (the bot token) is set, it also requires the
+// caller to be connected to the Activity instance it names.
 //
 // .env.example
-//   DISCORD_CLIENT_ID=
+//   DISCORD_APPLICATION_ID=
 //   DISCORD_CLIENT_SECRET=
 //   # optional: enables the instance check
-//   DISCORD_BOT_TOKEN=
+//   DISCORD_TOKEN=
 //   PORT=3001
+// The application ID is the OAuth2 client ID; a Vite project that already sets VITE_DISCORD_CLIENT_ID
+// for the browser can leave DISCORD_APPLICATION_ID empty and the server reuses that value.
 
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 
-const CLIENT_ID = requireEnv('DISCORD_CLIENT_ID');
+const CLIENT_ID = process.env.DISCORD_APPLICATION_ID || process.env.VITE_DISCORD_CLIENT_ID || requireEnv('DISCORD_APPLICATION_ID');
 const CLIENT_SECRET = requireEnv('DISCORD_CLIENT_SECRET');
-const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN || undefined; // optional
+const BOT_TOKEN = process.env.DISCORD_TOKEN || undefined; // optional
 const PORT = Number(process.env.PORT ?? 3001);
 
 const API = 'https://discord.com/api/v10';

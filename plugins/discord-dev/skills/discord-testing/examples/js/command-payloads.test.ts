@@ -41,7 +41,8 @@ test('command payloads match the committed snapshot', (t) => {
 test('payload invariants that Discord enforces at registration', () => {
 	for (const cmd of commands) {
 		// CHAT_INPUT names: the naming regex from the application-commands docs, lowercase where a
-		// lowercase variant exists. User and message commands may use spaces and mixed case.
+		// lowercase variant exists (ʼ is the modifier letter apostrophe). User and message
+		// commands may use spaces and mixed case.
 		if ((cmd.type ?? 1) !== 1) continue;
 		assert.match(cmd.name, /^[-_ʼ\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}$/u, cmd.name);
 		assert.equal(cmd.name, cmd.name.toLowerCase(), `${cmd.name} must be lowercase`);

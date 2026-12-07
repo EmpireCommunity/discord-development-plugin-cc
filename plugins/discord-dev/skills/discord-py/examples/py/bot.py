@@ -54,9 +54,6 @@ class AppTree(app_commands.CommandTree):
 
 
 class MyBot(commands.Bot):
-    # Filled in after login; annotation keeps type checkers quiet.
-    user: discord.ClientUser
-
     def __init__(self, *, dev_guild_id: int | None = None, sync_dev_guild_on_start: bool = False) -> None:
         super().__init__(
             # Mention prefix works without the privileged Message Content intent.
@@ -85,6 +82,8 @@ class MyBot(commands.Bot):
 
     async def on_ready(self) -> None:
         # May run again after reconnects; keep it side-effect free.
+        # Client.user is Optional (None before login); narrow it instead of re-annotating the property.
+        assert self.user is not None
         log.info("Logged in as %s (ID: %s)", self.user, self.user.id)
 
     async def on_command_error(self, ctx: commands.Context, error: commands.CommandError, /) -> None:

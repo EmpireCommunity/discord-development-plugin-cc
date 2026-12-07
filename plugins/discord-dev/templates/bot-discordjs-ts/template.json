@@ -1,0 +1,16 @@
+{
+  "name": "bot-discordjs-ts",
+  "description": "Gateway bot in discord.js v14 (TypeScript, ESM): command, component and event loaders, /ping, /counter with a restart-safe button, a guild/global deploy script, node:test tests and discord.app.json.",
+  "stack": "node",
+  "requires": {
+    "node": ">=22.18.0",
+    "npm": ">=10"
+  },
+  "verify": [
+    { "name": "install", "cmd": ["npm", "install", "--no-audit", "--no-fund"] },
+    { "name": "typecheck", "cmd": ["npm", "run", "typecheck"] },
+    { "name": "test", "cmd": ["npm", "test"] },
+    { "name": "build", "cmd": ["npm", "run", "build"] },
+    { "name": "deploy dry run (dist)", "cmd": ["node", "dist/deploy-commands.js", "--dry-run"] }
+  ]
+}

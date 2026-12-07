@@ -169,7 +169,7 @@ Python → JS: `tasks.loop` becomes `setInterval` (or a cron library for `time=`
 | `entersState(connection, VoiceConnectionStatus.Ready, ms)` | `connect(timeout=...)` |
 | `connection.destroy()` | `await vc.disconnect()` |
 
-Both need `GuildVoiceStates` / `voice_states`, FFmpeg for most sources, and the DAVE E2EE dependency of each stack (`discord.py[voice]` brings `davey`). The player models differ (JS player is decoupled from the connection; Python plays on the `VoiceClient`), so port voice features by behavior, not line by line. Voice protocol: https://docs.discord.com/developers/topics/voice-connections. Details live in the `discord-voice` skill (planned).
+Both need `GuildVoiceStates` / `voice_states`, FFmpeg for most sources, and the DAVE E2EE dependency of each stack (`discord.py[voice]` brings `davey`). The player models differ (JS player is decoupled from the connection; Python plays on the `VoiceClient`), so port voice features by behavior, not line by line. Voice protocol: https://docs.discord.com/developers/topics/voice-connections. Details live in the `discord-voice` skill.
 
 ## 11. Environment loading
 

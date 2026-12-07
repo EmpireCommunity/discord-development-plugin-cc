@@ -1,0 +1,18 @@
+// Cloudflare Workers configuration: https://developers.cloudflare.com/workers/wrangler/configuration/
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "discord-interactions-worker",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-01",
+	"observability": { "enabled": true },
+	// Public values, safe to commit. Fill them in from the Developer Portal (General Information).
+	// For local development, .dev.vars overrides them (use your development application there).
+	"vars": {
+		"DISCORD_APPLICATION_ID": "",
+		"DISCORD_PUBLIC_KEY": ""
+	}
+	// This Worker needs no secret: deferred responses are finished with the interaction token.
+	// If you add handlers that call the REST API as the bot, store the token as a secret
+	// (`npx wrangler secret put DISCORD_TOKEN`) and declare it here so deploys fail without it:
+	// "secrets": { "required": ["DISCORD_TOKEN"] }
+}

@@ -1,8 +1,8 @@
 # discord-development (`discord-dev`)
 
-An **unofficial** Claude Code plugin for building on the Discord platform. It gives Claude verified knowledge, development rules and workflows for Discord bots, HTTP interaction apps, user-installable apps, commands, components, messages, permissions and OAuth2, webhooks and Activities, plus an MCP server that reads the official docs and configures your Discord application through Discord's API. Voice, monetization, the Social SDK and game integrations are planned. It is not affiliated with or endorsed by Discord.
+An **unofficial** Claude Code plugin for building on the Discord platform. It gives Claude verified knowledge, development rules and workflows for Discord bots, HTTP interaction apps, user-installable apps, commands, components, messages, voice, permissions and OAuth2, webhooks, Activities, monetization, the Social SDK, game integrations and link previews. It adds tested project templates and an MCP server that reads the official docs and configures your Discord application through Discord's API. It is not affiliated with or endorsed by Discord.
 
-> **Status: early development (v0.2).** Skills, commands, agents, hooks and the `discord` MCP server are in place; templates and more topics are next. See the [roadmap](https://github.com/Or4cu1o/discord-development-plugin-cc/blob/main/docs/ARCHITECTURE.md#11-roadmap).
+> **Status: early development (v0.3).** All planned skills, commands, agents, hooks, templates and the `discord` MCP server are in place. Next: broader evals, a freshness checker and real-application testing of the setup tools. See the [roadmap](https://github.com/Or4cu1o/discord-development-plugin-cc/blob/main/docs/ARCHITECTURE.md#11-roadmap).
 
 ## What's included
 
@@ -27,11 +27,17 @@ Claude loads these automatically when your task matches:
 | `discord-security-compliance` | Token handling and leaks, request verification, least privilege, privileged-intent review, Developer Policy and Terms |
 | `discord-stack-migration` | Porting a bot between discord.js and discord.py: equivalence tables, command and `custom_id` parity, data, cutover |
 | `discord-deploy-and-scale` | Setting up the development environment per stack and OS, deploy targets (VPS, Docker, Cloudflare Workers, PaaS), process management, scaling basics |
+| `discord-voice` | Voice and Stage channels with `@discordjs/voice` or discord.py: joining, playing and receiving audio, FFmpeg and Opus, DAVE end-to-end encryption (required since March 2026), voice close codes, the soundboard and voice channel status |
+| `discord-monetization` | Premium apps: SKUs, entitlements, subscriptions, consumables, premium buttons, entitlement events, test entitlements, in-app purchases in Activities |
+| `discord-social-sdk` | The Discord Social SDK for games (C++, Unity, Unreal): account linking, provisional accounts, friends, presence, lobbies, chat, voice, linked channels and the backend token flows |
+| `discord-game-integration` | Showing a game on Discord: Rich Presence (Social SDK, RPC, `setActivity`), Game Stats Widgets and the Application Identity Profile API, claiming a game, Game Profiles, Social Commerce, Discovery, Community Invites |
+| `discord-link-previews` | How your website looks when its links are posted in Discord: Open Graph and oEmbed, video and audio previews, caching, and Component Embeds |
 
 ### Commands
 
 | Command | What it does |
 |---|---|
+| `/discord-dev:new [bot|http|activity] [discord.js|discord.py] [folder]` | Starts a project from a tested template, or from an idea: the `discord-architect` agent designs it first. Copies the template into a new folder, fits it to what you described, and installs dependencies only after your yes. |
 | `/discord-dev:setup [what you are building]` | Connects your Discord application: guides you through creating it and setting the bot token, writes `discord.app.json`, applies the settings the API allows, syncs commands to a test server, lists the remaining portal steps with exact values, and prints the install link. Every write shows a dry run and waits for your yes. |
 | `/discord-dev:sync [guild <id>|global|all] [--dry-run]` | Brings the live application in line with `discord.app.json` and the commands in your code. Shows one plan, applies it after your yes, and asks separately before deleting any command. |
 | `/discord-dev:invite [guild|user]` | Builds the install link with the minimal permissions your code needs, and explains each one. |
@@ -45,9 +51,21 @@ Claude loads these automatically when your task matches:
 
 | Agent | What it does |
 |---|---|
+| `discord-architect` | Turns an idea into a verified design (app type, stack, intents, permissions, commands, data and policy risks, a draft `discord.app.json`) before any code is written. Used by `/discord-dev:new`. |
 | `discord-migrator` | Runs the plan, execute and verify phases of `/discord-dev:migrate`. |
 | `discord-code-reviewer` | Read-only reviewer behind `/discord-dev:review`. Claude may also use it after writing a large amount of Discord code. |
 | `discord-docs-researcher` | Answers factual questions from the official docs with citations, for `/discord-dev:docs` and for other agents. |
+
+### Templates
+
+Minimal working projects that `/discord-dev:new` copies. Each ships with tests, a `discord.app.json` and a README, and is checked by installing, type-checking, testing and building it from a clean copy.
+
+| Template | What it is |
+|---|---|
+| `bot-discordjs-ts` | Gateway bot in discord.js v14 and TypeScript: command and event loaders, a persistent button, a deploy script, `node:test` tests |
+| `bot-discordpy` | Gateway bot in discord.py 2.x: cogs, a persistent `DynamicItem` button, a sync helper, pytest tests |
+| `http-interactions-worker` | HTTP-only interactions app on Cloudflare Workers (TypeScript): Ed25519 verification with Web Crypto, deferred replies, a registration script |
+| `activity-react-vite` | Activity with the Embedded App SDK: React and Vite client, a Node server for the OAuth2 token exchange |
 
 ### MCP server `discord`
 
@@ -79,7 +97,7 @@ claude plugin install discord-dev@discord-development-plugin-cc
 
 Then just ask, for example: "Create a discord.py bot with a /poll command and vote buttons" or "Why doesn't my discord.js bot receive message content?". The skills load on their own.
 
-Requirements: Node.js 18 or newer on `PATH` (used by the hooks, the MCP server and `/discord-dev:doctor`).
+Requirements: Node.js 18 or newer on `PATH` (used by the hooks, the MCP server, `/discord-dev:new` and `/discord-dev:doctor`). The templates themselves need Node.js 22.18 or newer, or Python 3.10 or newer for `bot-discordpy`; `/discord-dev:doctor` checks this.
 
 ## Data and network
 
@@ -94,6 +112,7 @@ Requirements: Node.js 18 or newer on `PATH` (used by the hooks, the MCP server a
 - **`/discord-dev:review`** reads your source files locally and may fetch official docs pages the same way. It runs `git status` and `git diff` to find changed files.
 - **MCP server, docs tools.** On first use, then at most about once a day when the docs changed, the server downloads the public `discord/discord-api-docs` repository from `https://codeload.github.com` (about 150 MB, no authentication) after asking `https://api.github.com` for its latest commit. It keeps only the docs pages and a search index (about 5 MB) in the plugin's data folder (`${CLAUDE_PLUGIN_DATA}/docs/`). No token, code or user data is sent. The docs are CC BY-SA 4.0; they are downloaded at run time, not bundled, and every answer names the license and the docs commit.
 - **MCP server, application tools.** They call only `https://discord.com/api/v10`, authenticated with the bot token you set in the `bot_token` option: reading and editing the application (`/applications/@me`) and the bot user (`/users/@me`), application commands (global and per guild), application emojis, role connection metadata, SKUs and test entitlements. They send what you ask them to apply: values from `discord.app.json` or the tool arguments, command payloads, and local image files you name (icon, cover, avatar, banner, emojis) as base64. Reads happen whenever such a tool runs; writes only with `confirm: true`. They read only the files whose paths are passed to them, and store image hashes and emoji IDs (no secrets) in `${CLAUDE_PLUGIN_DATA}/app-image-state.json`. The token is never logged, returned or written to disk by the plugin, and the server never reads `.env` files or other environment variables for credentials. `install_url` with a client ID and `portal_checklist` without a token make no network requests.
+- **`/discord-dev:new`** runs `scripts/scaffold.mjs` locally, which copies a template from the plugin into the folder you choose (it refuses a non-empty folder) and renames the project in `package.json` or `pyproject.toml`. It installs nothing and makes no network requests. Installing the new project's dependencies (`npm install`, `pip install`) is a step you confirm, and it downloads packages from npm or PyPI. The `discord-architect` agent may read your project files and the docs the same way as the docs tools above.
 - **`/discord-dev:setup`** and **`/discord-dev:sync`** may run the `discord-stack-migration` dump scripts on your project (see `/discord-dev:migrate` above for what they run) to read the exact command payloads.
 - The plugin does not collect, store or transmit personal data.
 

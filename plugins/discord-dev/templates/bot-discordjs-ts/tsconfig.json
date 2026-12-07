@@ -1,0 +1,21 @@
+{
+	// Type-checks src/ and test/ without emitting (npm run typecheck). tsconfig.build.json emits dist/.
+	// Relative imports use the .ts extension so Node can run the sources directly (type stripping,
+	// used by npm run dev, npm run deploy and npm test); tsc rewrites them to .js when it emits.
+	"compilerOptions": {
+		"target": "ES2022",
+		"lib": ["ES2023"],
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"types": ["node"],
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noImplicitOverride": true,
+		"verbatimModuleSyntax": true,
+		"erasableSyntaxOnly": true,
+		"rewriteRelativeImportExtensions": true,
+		"skipLibCheck": true,
+		"noEmit": true
+	},
+	"include": ["src", "test"]
+}

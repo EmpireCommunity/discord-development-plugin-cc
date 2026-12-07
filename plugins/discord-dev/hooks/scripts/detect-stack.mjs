@@ -19,6 +19,7 @@ function main(cwd) {
     seen.add(key);
     lines.push(`- ${h.label} ${h.spec} (${h.where})`);
     h.skills.forEach((s) => skills.add(s));
+    if (h.extras?.includes('voice')) skills.add('discord-voice');
   }
   if (hasAppConfig) lines.push('- discord.app.json (declarative Discord app config)');
 

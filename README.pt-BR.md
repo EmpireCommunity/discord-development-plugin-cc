@@ -4,16 +4,16 @@
 
 **discord-development** (`discord-dev`) é um plugin para Claude Code para construir qualquer coisa no Discord e para configurar o próprio aplicativo no Discord.
 
-> **Status: em desenvolvimento (v0.2).** As fases 0 a 3 estão concluídas: skills para as principais áreas do Discord, três agentes, hooks, o servidor MCP `discord` e os comandos `setup`, `sync`, `invite`, `changelog`, `review`, `docs`, `doctor` e `migrate`. Os próximos passos são os templates, o comando `new`, o agente arquiteto e as skills de voz, monetização, Social SDK, jogos e link previews. Veja o [roteiro](docs/ARCHITECTURE.md#11-roadmap).
+> **Status: em desenvolvimento (v0.3).** As fases 0 a 4 estão concluídas: 20 skills, quatro agentes, hooks, o servidor MCP `discord`, quatro templates testados e todos os comandos listados abaixo. Os próximos passos são mais evals, um verificador de atualização da documentação e testar as ferramentas de configuração com uma aplicação real. Veja o [roteiro](docs/ARCHITECTURE.md#11-roadmap).
 
-## O que ele vai fazer
+## O que ele faz
 
 - **Skills** para todas as superfícies do Discord:
   - Bots via Gateway, apps de interação só-HTTP e apps instaláveis por usuário
   - Comandos, Components V2 e modals
   - Activities (Embedded App SDK)
   - OAuth2, permissões, webhooks e Webhook Events
-  - Monetização, voz, Social SDK e integrações com jogos
+  - Monetização, voz, Social SDK, integrações com jogos e link previews
   - Deploy, segurança e testes
 
   Suporte de primeira classe para **discord.js v14** e **discord.py 2.x**.

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+  Component Embed (inline) with an Open Graph fallback. Verified 2026-12-07 against
+  https://docs.discord.com/developers/link-previews/component-embeds (subject to change; recheck).
+  Rules: one Container (type 17) under "component"; at most 40 components in total; at most 10
+  Media Gallery items across the embed; link buttons only (style 5) with keys id, type, url, style,
+  label, emoji, disabled; the JSON text must be at most 3000 bytes (escapes count in full).
+  Display-only: nothing here sends an interaction, and no bot or app is required.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Winter event: Frozen Halls</title>
+
+    <!-- Fallback card, used whenever the component embed cannot be shown. -->
+    <meta property="og:site_name" content="Example Game" />
+    <meta property="og:title" content="Winter event: Frozen Halls" />
+    <meta property="og:description" content="Three new levels, a co-op boss and limited cosmetics until January 15." />
+    <meta property="og:image" content="https://example.com/media/winter/hero.webp" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://example.com/news/winter-event" />
+    <meta property="og:type" content="article" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#3BA0FF" />
+
+    <script id="discord:component-embed" type="application/json">
+    {
+      "component": {
+        "type": 17,
+        "accent_color": 3907839,
+        "components": [
+          {
+            "type": 9,
+            "components": [
+              { "type": 10, "content": "## [Winter event: Frozen Halls](https://example.com/news/winter-event)\nThree new levels and a co-op boss. Ends **January 15**." }
+            ],
+            "accessory": { "type": 11, "media": { "url": "https://example.com/media/winter/icon.png" }, "description": "Event icon" }
+          },
+          {
+            "type": 12,
+            "items": [
+              { "media": { "url": "https://example.com/media/winter/level-1.webp" }, "description": "Ice cavern level" },
+              { "media": { "url": "https://example.com/media/winter/level-2.webp" }, "description": "Glacier bridge level" },
+              { "media": { "url": "https://example.com/media/winter/boss.webp" }, "description": "The co-op boss", "spoiler": true }
+            ]
+          },
+          { "type": 14, "divider": true, "spacing": 1 },
+          {
+            "type": 1,
+            "components": [
+              { "type": 2, "style": 5, "label": "Patch notes", "url": "https://example.com/patch-notes/winter" },
+              { "type": 2, "style": 5, "label": "Event shop", "url": "https://example.com/shop/winter" }
+            ]
+          }
+        ]
+      }
+    }
+    </script>
+  </head>
+  <body>
+    <h1>Winter event: Frozen Halls</h1>
+  </body>
+</html>

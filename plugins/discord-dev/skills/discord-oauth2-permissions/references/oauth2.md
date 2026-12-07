@@ -55,7 +55,7 @@ Client authentication on the token endpoint (`token_endpoint_auth_methods_suppor
 
 ### PKCE for public clients
 
-Native apps that cannot keep a secret enable **Public Client** in the portal's OAuth2 page, use PKCE, authenticate with only `client_id`, and may then also refresh with only `client_id`. The Discord Social SDK wraps this (`Client::CreateAuthorizationCodeVerifier`, `Client::GetToken`); see the `discord-social-sdk` skill (planned) when that applies.
+Native apps that cannot keep a secret enable **Public Client** in the portal's OAuth2 page, use PKCE, authenticate with only `client_id`, and may then also refresh with only `client_id`. The Discord Social SDK wraps this (`Client::CreateAuthorizationCodeVerifier`, `Client::GetToken`); see the `discord-social-sdk` skill when that applies.
 
 ## Refresh and revocation
 
@@ -122,7 +122,7 @@ A redirect-less flow: `https://discord.com/oauth2/authorize?client_id=...&scope=
 | `messages.read`, `rpc`, `rpc.activities.write`, `rpc.notifications.read`, `rpc.voice.read`, `rpc.voice.write` | Local RPC server access | Mostly approved partners only |
 | `activities.read`, `activities.write` | Activity data | Not currently available for apps |
 
-Social SDK scopes such as `openid`, `sdk.social_layer` and `sdk.social_layer_presence` are documented in the Social SDK pages (see the `discord-social-sdk` skill, planned). Requesting a partner-only scope without approval causes errors or undocumented behavior. Library constants: discord.js `OAuth2Scopes` (for example `OAuth2Scopes.RoleConnectionsWrite`, `OAuth2Scopes.ApplicationCommandsPermissionsUpdate`); discord.py has none, use strings.
+Social SDK scopes such as `openid`, `sdk.social_layer` and `sdk.social_layer_presence` are documented in the Social SDK pages (see the `discord-social-sdk` skill). Requesting a partner-only scope without approval causes errors or undocumented behavior. Library constants: discord.js `OAuth2Scopes` (for example `OAuth2Scopes.RoleConnectionsWrite`, `OAuth2Scopes.ApplicationCommandsPermissionsUpdate`); discord.py has none, use strings.
 
 ## Token handling
 

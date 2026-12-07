@@ -1,6 +1,6 @@
 # Deploy targets
 
-> Verified: 2026-12-04 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a (only the sources actually used).
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a, Cloudflare Workers secrets docs (only the sources actually used).
 
 Discord sources: https://docs.discord.com/developers/platform/bots, https://docs.discord.com/developers/platform/interactions, https://docs.discord.com/developers/interactions/overview, https://docs.discord.com/developers/events/gateway, https://docs.discord.com/developers/interactions/application-commands, https://docs.discord.com/developers/tutorials/hosting-on-cloudflare-workers. Library behavior: discord.js `Client#destroy()` (closes shards with code 1000), discord.py `Client.close()` / `Client.run()`. systemd, pm2, Docker and Cloudflare facts are not Discord's: each is marked "as of 2026-12" with its official page, and Claude should open that page when a flag or limit matters.
 
@@ -25,7 +25,7 @@ Discord apps connect in two ways: a persistent Gateway WebSocket for real-time e
 | VPS + systemd | yes (recommended on Linux) | yes, behind a reverse proxy with TLS | `Restart=on-failure` + `RestartPreventExitStatus=78` | `EnvironmentFile=` readable by root only |
 | VPS + pm2 | yes | yes | `stop_exit_codes: [78]` + `exp_backoff_restart_delay` | process environment or `--env-file`, never the ecosystem file |
 | Docker / Compose | yes | yes | no exit-code filter: cap retries with `on-failure:N` | `--env-file` / `env_file` at run time, or orchestrator secrets |
-| Cloudflare Workers | **no** | yes | n/a (per request) | `wrangler secret put` |
+| Cloudflare Workers | **no** | yes | n/a (per request) | public IDs in `vars`; bot token (if any) with `wrangler secret put` |
 | Other function serverless (Lambda-style) | **no** | yes, mind cold starts | n/a | platform secret store |
 | PaaS | yes, as an always-on worker | yes, as a web service | platform restarts; check whether it can cap restarts | dashboard or CLI env vars |
 
@@ -90,12 +90,12 @@ Examples: `examples/deploy/node.dockerfile`, `examples/deploy/python.dockerfile`
 Discord's tutorial (https://docs.discord.com/developers/tutorials/hosting-on-cloudflare-workers) hosts an HTTP interactions app on Workers. What it establishes:
 
 - The app receives interactions at the Interactions Endpoint URL and must verify the Ed25519 signature on each request and answer `PING` (R9). The `discord-interactions` skill has a Worker example (`examples/js/http-interactions-worker.ts`) and the verification details.
-- Secrets go in with `wrangler secret put DISCORD_TOKEN` (and `DISCORD_PUBLIC_KEY`, `DISCORD_APPLICATION_ID`). The tutorial names its guild variable `DISCORD_TEST_GUILD_ID`; this plugin uses `DISCORD_DEV_GUILD_ID`.
+- The tutorial stores every value with `wrangler secret put`. `DISCORD_PUBLIC_KEY` and `DISCORD_APPLICATION_ID` are public, so prefer plain `vars` in `wrangler.jsonc`; keep only `DISCORD_TOKEN` as a secret, and only when handlers call the REST API as the bot. `wrangler secret put` creates and deploys a new Worker version immediately (`wrangler versions secret put` for gradual deployments); declare the token under `secrets.required` so `wrangler deploy` fails without it, and run `wrangler types` to type `env` (as of 2026-12; https://developers.cloudflare.com/workers/configuration/secrets/). The tutorial names its guild variable `DISCORD_TEST_GUILD_ID`; this plugin uses `DISCORD_DEV_GUILD_ID`, which only the command deploy script needs.
 - Commands are registered by a separate script run from a terminal or CI, not inside the Worker (R6).
 - Workers **cannot fetch non-ephemeral Discord CDN media** (403); ephemeral CDN media works.
 - Local development uses the local dev server plus a tunnel, then the endpoint is switched to the Worker URL after publishing.
 
-The tutorial is dated: it names `wrangler publish`, a wrangler beta and Node 16. Current wrangler uses `wrangler deploy` and `wrangler dev`, with local-only secrets in a git-ignored `.dev.vars` file (as of 2026-12; confirm at https://developers.cloudflare.com/workers/wrangler/commands/). CPU time, request and `waitUntil` limits depend on the plan: read https://developers.cloudflare.com/workers/platform/limits/ before promising that a handler fits. Long work: respond with a deferred response, then finish via `ctx.waitUntil` or a Queue and edit `@original` within the 15-minute token window (R5; details in the `discord-interactions` skill).
+The tutorial is dated: it names `wrangler publish`, a wrangler beta and Node 16. Current wrangler uses `wrangler deploy` and `wrangler dev`, with local values in a git-ignored `.dev.vars` (or `.env`, not both) file (as of 2026-12; confirm at https://developers.cloudflare.com/workers/wrangler/commands/). CPU time, request and `waitUntil` limits depend on the plan: read https://developers.cloudflare.com/workers/platform/limits/ before promising that a handler fits. Long work: respond with a deferred response, then finish via `ctx.waitUntil` or a Queue and edit `@original` within the 15-minute token window (R5; details in the `discord-interactions` skill).
 
 Gateway libraries (a discord.js `Client`, discord.py) do not run on Workers. If the inferred target is `workers` but the project is a Gateway bot, say so and propose a long-lived target.
 

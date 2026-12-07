@@ -14,6 +14,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+from typing import Any
 
 import discord
 from discord import app_commands
@@ -78,7 +79,7 @@ class LikeButton(discord.ui.DynamicItem[discord.ui.Button], template=r"panel:v1:
 
     @classmethod
     async def from_custom_id(
-        cls, interaction: discord.Interaction, item: discord.ui.Button, match: re.Match[str], /
+        cls, interaction: discord.Interaction, item: discord.ui.Item[Any], match: re.Match[str], /
     ) -> LikeButton:
         return cls(int(match["count"]))
 

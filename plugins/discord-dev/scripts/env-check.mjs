@@ -186,8 +186,11 @@ function projectFacts(cwd) {
 }
 
 // discord.js and @discordjs/* declare engines.node; read the installed copies
-// when present. Fallbacks come from discord.js 14.28.1's package.json files.
-const NODE_ENGINE_FALLBACK = { 'discord.js': '>=18', '@discordjs/rest': '>=18', '@discordjs/voice': '>=18', '@discordjs/core': '>=20', '@discordjs/ws': '>=20' };
+// when present. Fallbacks come from discord.js 14.28.1's package.json files,
+// except @discordjs/voice: the v14 tree holds 0.17.0 (pre-DAVE, >=18), while
+// the npm release that can still join calls (0.19.1+) declares >=22.12.0.
+const NODE_ENGINE_FALLBACK = { 'discord.js': '>=18', '@discordjs/rest': '>=18', '@discordjs/voice': '>=22.12.0', '@discordjs/core': '>=20', '@discordjs/ws': '>=20' };
+const FALLBACK_SOURCE = { '@discordjs/voice': '@discordjs/voice 0.19.2 on npm' };
 
 function nodeRequirements(cwd) {
   const reqs = [];
@@ -196,7 +199,7 @@ function nodeRequirements(cwd) {
     const deps = { ...declared?.devDependencies, ...declared?.dependencies };
     if (!deps[name]) continue;
     const installed = readJson(join(cwd, 'node_modules', ...name.split('/'), 'package.json'));
-    reqs.push({ package: name, range: installed?.engines?.node ?? fallback, from: installed ? 'installed package.json' : 'discord.js 14.28.1 defaults' });
+    reqs.push({ package: name, range: installed?.engines?.node ?? fallback, from: installed ? 'installed package.json' : FALLBACK_SOURCE[name] ?? 'discord.js 14.28.1 defaults' });
   }
   return reqs;
 }

@@ -38,12 +38,12 @@ class SupportPanel(discord.ui.View):
     def __init__(self) -> None:
         super().__init__(timeout=None)
 
-    @discord.ui.button(label="Send feedback", style=discord.ButtonStyle.primary, custom_id="v1:support:feedback")
+    @discord.ui.button(label="Send feedback", style=discord.ButtonStyle.primary, custom_id="support:v1:feedback")
     async def feedback(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         # A modal must be the first response, so don't defer before this.
         await interaction.response.send_modal(FeedbackModal())
 
-    @discord.ui.button(label="Show rules", style=discord.ButtonStyle.secondary, custom_id="v1:support:rules")
+    @discord.ui.button(label="Show rules", style=discord.ButtonStyle.secondary, custom_id="support:v1:rules")
     async def rules(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await interaction.response.send_message("Be kind. No spam.", ephemeral=True)
 

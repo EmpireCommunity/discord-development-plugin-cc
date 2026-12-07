@@ -9,7 +9,7 @@
 # or the platform's secret store). Never add ENV/ARG lines for them.
 # Assumes npm with package-lock.json; adapt the install lines for pnpm, yarn or bun.
 
-# Pick a current LTS major (Node 22 or 24 as of 2026-12; see https://nodejs.org/en/about/previous-releases).
+# Pick a current LTS major (Node 24 or 26 as of 2026-12; see https://nodejs.org/en/about/previous-releases).
 ARG NODE_VERSION=24
 
 # ---- build stage: dev dependencies + TypeScript compile ----

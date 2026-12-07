@@ -1,4 +1,4 @@
-> Verified: 2026-12-06 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a.
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a.
 
 # Integration testing, test applications and CI
 
@@ -26,7 +26,8 @@ Configuration: `.env.example` lists `DISCORD_TOKEN=`, `DISCORD_APPLICATION_ID=`,
 - **Subscriptions:** create test entitlements with `POST /applications/{application.id}/entitlements` (`sku_id`, `owner_id`, `owner_type` `1` guild or `2` user) and remove them with `DELETE /applications/{application.id}/entitlements/{entitlement.id}`. They have no `starts_at`/`ends_at` and last until deleted; reload the Discord client to see the change. Test both states: entitled and not.
 - **One-time purchases:** do **not** use test entitlements. Use Application Test Mode in the client (Developer Mode + Application Test Mode with the app ID); purchases are not charged, and resulting entitlements have `type` `4` (`TEST_MODE_PURCHASE`).
 - **Full payment flow:** team members get a 100% discount on the app's own subscription SKUs (live entitlement, renews until cancelled).
-- Unit-test entitlement logic offline with fixture payloads, including test entitlements without dates. Details: the `discord-monetization` skill (planned); until then the pages above.
+- Unit-test entitlement logic offline with fixture payloads, including test entitlements without dates. Details: the `discord-monetization` skill.
+- discord.py pitfalls for these tests (2.7.1 and 2.8.0a): `discord.SubscriptionStatus` names 1 and 2 the other way round from the API (library `ending = 1`, `inactive = 2`; API `INACTIVE` 1, `ENDING` 2), so fixtures built from raw API payloads get the wrong enum name: assert on `status.value` or keep access logic on entitlements. `Client.create_entitlement` returns `None`, so a test that creates one must look it up with `client.entitlements(...)` before deleting it.
 
 ## 4. Activities
 

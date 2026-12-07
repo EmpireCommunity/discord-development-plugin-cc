@@ -43,7 +43,7 @@ The Policy is part of the Developer Terms. Using the APIs after an update means 
 - Notify Discord and affected users of potential unauthorized access to API data.
 
 ### Monetization and limits
-- Paid features (as of 2026-12, per the Policy; re-check) must follow Discord's monetization terms; in supported regions, sell them through Discord's Premium Apps offerings, at prices no higher than elsewhere (see planned `discord-monetization`).
+- Paid features (as of 2026-12, per the Policy; re-check) must follow Discord's monetization terms; in supported regions, sell them through Discord's Premium Apps offerings, at prices no higher than elsewhere (see the `discord-monetization` skill).
 - Discord can set usage limits (requests, users and so on); do not circumvent them; exceeding them needs written consent.
 
 ## Developer Terms of Service (developer obligations)

@@ -82,7 +82,7 @@ Rule IDs refer to the development rules in the `discord-app-architecture` skill 
 - R6: Never sync in `on_ready` or on every boot. Sync a dev guild from `sync_commands.py` (or an owner command) in development, and globally from a deploy step.
 - R5: Respond or defer every interaction within 3 s. Defer before any I/O that might be slow.
 - R10: Never block the loop. Use `asyncio.sleep`, aiohttp (bundled), async DB drivers, and `asyncio.to_thread(...)` for unavoidable sync or CPU work.
-- R12: Version persistent `custom_id`s (`"v1:roles:join"`) and register the views in `setup_hook` or `cog_load` so they keep working after a restart.
+- R12: Namespace and version persistent `custom_id`s (`"roles:v1:join"`, `<namespace>:<version>:<action>`) and register the views in `setup_hook` or `cog_load` so they keep working after a restart.
 - R8: Set restrictive `allowed_mentions` (for example `discord.AllowedMentions.none()` on the bot) when echoing user content.
 - R11: Catch `discord.Forbidden` (403, often code 50013 Missing Permissions) and tell the user what permission is missing, instead of failing silently.
 - R7: Let the library handle rate limits. Never loop API calls in tight retries. `HTTPException.status` and `.code` tell you what happened.
@@ -113,7 +113,7 @@ Rule IDs refer to the development rules in the `discord-app-architecture` skill 
 
 ## Voice (basics only)
 
-Install `discord.py[voice]` and put FFmpeg on PATH for audio playback. `await channel.connect()` returns a `VoiceClient`. Enable `Intents.voice_states` (it is in `default()`). DAVE end-to-end encryption support (the `davey` package) was added in 2.7, and since 2.7.1 discord.py raises an error when voice is used without `davey` installed. See https://github.com/Rapptz/discord.py/blob/master/examples/basic_voice.py and the voice connection docs (https://docs.discord.com/developers/topics/voice-connections).
+Install `discord.py[voice]` and put FFmpeg on PATH for audio playback. `await channel.connect()` returns a `VoiceClient`. Enable `Intents.voice_states` (it is in `default()`). DAVE end-to-end encryption support (the `davey` package) was added in 2.7, and since 2.7.1 discord.py raises an error when voice is used without `davey` installed. For anything beyond this (audio sources, reconnects, Stage channels, permissions, close codes), load the `discord-voice` skill.
 
 ## References
 

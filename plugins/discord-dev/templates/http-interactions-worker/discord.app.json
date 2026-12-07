@@ -1,0 +1,51 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Or4cu1o/discord-development-plugin-cc/main/plugins/discord-dev/mcp/discord/schema/discord.app.schema.json",
+  "profile": {
+    "description": "HTTP-only Discord app on Cloudflare Workers with /ping and /echo."
+  },
+  "install": {
+    "integration_types_config": {
+      "0": {
+        "oauth2_install_params": {
+          "scopes": ["applications.commands"]
+        }
+      },
+      "1": {
+        "oauth2_install_params": {
+          "scopes": ["applications.commands"]
+        }
+      }
+    }
+  },
+  "commands": {
+    "global": [
+      {
+        "type": 1,
+        "name": "ping",
+        "description": "Check that the app is alive",
+        "integration_types": [0, 1],
+        "contexts": [0, 1, 2]
+      },
+      {
+        "type": 1,
+        "name": "echo",
+        "description": "Repeat a message after some background work (deferred response)",
+        "integration_types": [0, 1],
+        "contexts": [0, 1, 2],
+        "options": [
+          {
+            "type": 3,
+            "name": "text",
+            "description": "What to repeat",
+            "required": true,
+            "max_length": 200
+          }
+        ]
+      }
+    ]
+  },
+  "portal": {
+    "installation_contexts": { "guild_install": true, "user_install": true },
+    "install_link": "discord_provided"
+  }
+}

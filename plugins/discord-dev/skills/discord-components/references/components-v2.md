@@ -44,7 +44,7 @@ Every block above can also sit at the top level. A Container cannot contain anot
 - **Paginated view:** on a "next" click, respond with `UPDATE_MESSAGE` and rebuild all components (encode the page in the `custom_id`, for example `shop:v1:page:3`).
 - **Disabled after use:** on click, `update` with the same layout and `disabled: true` on the buttons.
 - **Images from your bot:** upload as a multipart attachment and reference it as `attachment://<filename>`, or use a direct HTTPS URL.
-- **Website link previews** built from a Container ("Component Embeds", 2026-10-05) are a separate, display-only feature: see the `discord-link-previews` skill (planned) or https://docs.discord.com/developers/link-previews/overview.
+- **Website link previews** built from a Container ("Component Embeds", 2026-10-05) are a separate, display-only feature: see the `discord-link-previews` skill or https://docs.discord.com/developers/link-previews/overview.
 
 ## Library support (verified in `reference/`)
 

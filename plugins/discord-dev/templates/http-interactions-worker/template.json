@@ -1,0 +1,15 @@
+{
+  "name": "http-interactions-worker",
+  "description": "HTTP-only Discord interactions app on Cloudflare Workers (TypeScript): Ed25519 verification with Web Crypto, PING, an inline /ping and a deferred /echo finished with ctx.waitUntil, a Node command registration script, and signed contract tests.",
+  "stack": "node",
+  "requires": {
+    "node": ">=22.18.0",
+    "npm": ">=10"
+  },
+  "verify": [
+    { "name": "install", "cmd": ["npm", "install", "--no-audit", "--no-fund"] },
+    { "name": "typecheck", "cmd": ["npm", "run", "typecheck"] },
+    { "name": "test", "cmd": ["npm", "test"] },
+    { "name": "build", "cmd": ["npm", "run", "build"] }
+  ]
+}

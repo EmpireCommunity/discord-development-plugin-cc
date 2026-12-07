@@ -1,6 +1,6 @@
 # Development environment per stack and OS
 
-> Verified: 2026-12-04 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a (only the sources actually used).
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, discord.js@14.28.1, @discordjs/voice 0.19.2 (npm package.json), discord.py@2.8.0a, Node release schedule (github.com/nodejs/Release schedule.json), npm 11.17.0 docs (only the sources actually used).
 
 Library facts come from `reference/discord.js-v14/packages/*/package.json` and `packages/voice/README.md`, `reference/discord.js/packages/voice/` (main branch, for newer voice notes), and `reference/discord.py/{pyproject.toml,requirements.txt,README.rst,discord/opus.py,discord/voice_client.py,discord/player.py}`. Non-Discord facts (runtime release status, OS package managers) are marked "as of 2026-12" or deferred to the live docs.
 
@@ -24,12 +24,13 @@ Library facts come from `reference/discord.js-v14/packages/*/package.json` and `
 |---|---|---|
 | `discord.js` | 14.28.1 | `>=18` |
 | `@discordjs/rest` | 2.6.3 | `>=18` |
-| `@discordjs/voice` (v14 tree) | 0.17.0 | `>=18` |
+| `@discordjs/voice` (v14 tree, pre-DAVE: do not use) | 0.17.0 | `>=18` |
+| `@discordjs/voice` (npm release, the one to install) | 0.19.2 | `>=22.12.0` |
 | `@discordjs/core` | 2.7.0 | `>=20` |
 | `@discordjs/ws` | 2.0.4 | `>=20` |
 | `@discordjs/builders` | 1.15.0 | `>=16.11.0` |
 
-These are floors, not recommendations. **Recommend Node 22 or 24 LTS** (as of 2026-12; 18 and 20 are past end of life). Release lines move every few months: check https://nodejs.org/en/about/previous-releases before naming a version, and prefer whatever line is "Active LTS" or "Maintenance LTS" there. Newer `@discordjs/voice` releases may raise the floor (the copy on discord.js `main` declares a much higher minimum), so for voice bots check `npm view @discordjs/voice engines` or the installed `package.json`; env-check reads the installed one.
+These are floors, not recommendations. **Recommend Node 24 or 26 LTS** (as of 2026-12: 26 is Active LTS since 2026-10-28, 24 and 22 are Maintenance LTS, 22 reaches end of life on 2027-04-30, 18 and 20 are past end of life). Release lines move every few months: check https://nodejs.org/en/about/previous-releases before naming a version, and prefer whatever line is "Active LTS" or "Maintenance LTS" there. Voice bots need Node **22.12+** for `@discordjs/voice` 0.19.x (the only line that can still join calls; see the `discord-voice` skill), and the `packages/voice` source on discord.js `main` already declares `>=24.17.0`; check `npm view @discordjs/voice engines` or the installed `package.json` (env-check reads the installed one, and falls back to `>=22.12.0`).
 
 Pin the version for the project with `engines.node` in package.json and an `.nvmrc` or `.node-version` file (env-check reads both). TypeScript, `tsx` and `@types/node` belong in devDependencies, not in global installs.
 
@@ -51,6 +52,8 @@ Pin the version for the project with `engines.node` in package.json and an `.nvm
 | pnpm | `pnpm-lock.yaml` | `pnpm install --frozen-lockfile` | Install per https://pnpm.io/installation. |
 | yarn | `yarn.lock` | `yarn install --immutable` (Yarn 2+) or `--frozen-lockfile` (Yarn 1) | Check `yarn --version` before choosing the flag. |
 | bun | `bun.lock` / `bun.lockb` | `bun install --frozen-lockfile` | Install per https://bun.sh. discord.js targets Node; if the user runs the bot on Bun, test voice and native addons. |
+
+**npm install scripts (as of 2026-12, npm 11.17).** npm now tracks which dependencies may run install scripts in an `allowScripts` field of package.json. In this release the policy is advisory: scripts still run, and the install prints the packages whose scripts nobody has reviewed (for example `esbuild` and `workerd`, which wrangler pulls in). `npm approve-scripts <pkg>` records an approval, `npm approve-scripts --allow-scripts-pending` lists the pending ones without changing anything, and the `strict-allow-scripts` setting turns unreviewed scripts into an install error. npm's docs say a future release will block unreviewed scripts by default; then packages with a postinstall step (native addons, downloaded binaries) are left broken until approved. When an install prints that list, explain it and offer `approve-scripts` for the packages the project needs, after the user agrees. `--ignore-scripts` skips them all and breaks those packages.
 
 Use the manager the project already uses (lockfile or the `packageManager` field). Switching managers rewrites the lockfile; do it only when asked. For production, install without devDependencies after building (`npm ci --omit=dev`, `pnpm install --prod`).
 
@@ -80,7 +83,7 @@ The README in the v14 tree (`@discordjs/voice` 0.17.0) asks for one library from
 - **Opus:** `@discordjs/opus` (native, faster) or `opusscript` (pure JS). If the native one fails to build, install the other.
 - **FFmpeg:** a system `ffmpeg` on PATH, or the `ffmpeg-static` npm package.
 
-The newer `@discordjs/voice` on discord.js `main` (0.19.x) bundles `@snazzah/davey` for DAVE and needs an extra encryption library only when Node's crypto lacks `aes-256-gcm`. Because of the DAVE requirement above, use a current `@discordjs/voice` release and follow **its** README (`npm view @discordjs/voice version`). `generateDependencyReport()` from `@discordjs/voice` prints which opus, encryption and FFmpeg pieces it found: ask for its output when debugging.
+The current npm release (0.19.2 as of 2026-12) differs: it needs Node 22.12+, supports DAVE (0.19.0+), has `@snazzah/davey` as a regular dependency since 0.19.1 (nothing extra to install), and needs an extra encryption library only when Node's crypto lacks `aes-256-gcm`; `tweetnacl` is no longer supported since 0.18.0. Because of the DAVE requirement above, require 0.19.1+ and follow **its** README (`npm view @discordjs/voice version`); details in the `discord-voice` skill. `generateDependencyReport()` from `@discordjs/voice` prints which opus, encryption and FFmpeg pieces it found: ask for its output when debugging.
 
 ### discord.py
 

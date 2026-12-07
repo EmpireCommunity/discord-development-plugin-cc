@@ -38,7 +38,7 @@ Ask what the user wants to happen, then pick the smallest surface that does it. 
 | React to server events (joins, reactions, messages, voice) or keep presence | **Gateway bot** | Needs a long-running process, intents, reconnect/resume handling, sharding at scale | `discord-gateway` + `discord-js` or `discord-py` |
 | Tools that follow the user everywhere (DMs, any server) without a server admin installing them | **User-installable app** (`USER_INSTALL` context) | No bot member in the server; acts with the invoking user's permissions; non-ephemeral replies can fail where the user cannot post | `discord-interactions` |
 | A game or collaborative web UI inside Discord | **Activity** (Embedded App SDK, iframe) | Web stack, runs through Discord's proxy, needs OAuth2 code exchange on a backend; portal-only enablement and URL mappings | `discord-activities` |
-| Social features (friends, lobbies, voice, Rich Presence) inside your own game | **Discord Social SDK** (C++, Unity, Unreal) | Requires a developer team and enabling the SDK in the portal | planned `discord-social-sdk`, `discord-game-integration` |
+| Social features (friends, lobbies, voice, Rich Presence) inside your own game | **Discord Social SDK** (C++, Unity, Unreal) | Requires a developer team and enabling the SDK in the portal | `discord-social-sdk`, `discord-game-integration` |
 | Push one-way notifications into a channel (CI, monitoring) | **Incoming webhook** | No bot, no token handling beyond the webhook URL; cannot read events or answer users | `discord-webhooks-and-events` |
 | Know when users authorize/deauthorize the app or buy something, without a Gateway | **Webhook Events** endpoint | Signed HTTP POSTs; 204 within 3 s | `discord-webhooks-and-events` |
 | Sign in with Discord, read a user's guilds, Linked Roles | **OAuth2 web app** (authorization code grant, `role_connections.write` for Linked Roles) | Needs redirect URIs, client secret on a server, `state` + PKCE | `discord-oauth2-permissions` |
@@ -125,9 +125,11 @@ Cite rules by ID. Each full entry in `references/rules.md` adds the why, how to 
 | Incoming webhooks and Webhook Events | `discord-webhooks-and-events` |
 | Hosting, scaling, CI deploys | `discord-deploy-and-scale` |
 | Tests, test guilds, contract tests | `discord-testing` |
-| Voice, monetization, Social SDK, Rich Presence/game integrations, link previews (planned) | `discord-voice`, `discord-monetization`, `discord-social-sdk`, `discord-game-integration`, `discord-link-previews` |
-
-When a planned skill is not installed yet, work from the official page for that area and still apply the rules in section 5.
+| Voice and Stage (joining, playing, receiving audio, DAVE) | `discord-voice` |
+| SKUs, entitlements, premium features, Activity IAP | `discord-monetization` |
+| Social SDK inside your own game (C++, Unity, Unreal) | `discord-social-sdk` |
+| Rich Presence, game integrations | `discord-game-integration` |
+| How links to your own website preview in Discord | `discord-link-previews` |
 
 ## 7. Pitfalls
 

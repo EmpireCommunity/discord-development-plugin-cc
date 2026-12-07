@@ -1,0 +1,29 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Or4cu1o/discord-development-plugin-cc/main/plugins/discord-dev/mcp/discord/schema/discord.app.schema.json",
+  "profile": {
+    "description": "A Discord Activity built with React and Vite."
+  },
+  "install": {
+    "integration_types_config": {
+      "0": {
+        "oauth2_install_params": {
+          "scopes": ["applications.commands"]
+        }
+      },
+      "1": {
+        "oauth2_install_params": {
+          "scopes": ["applications.commands"]
+        }
+      }
+    }
+  },
+  "portal": {
+    "activities_enabled": true,
+    "redirect_uris": ["https://127.0.0.1"],
+    "activity_url_mappings": [
+      { "prefix": "/", "target": "replace-with-your-tunnel-or-host.trycloudflare.com" }
+    ],
+    "installation_contexts": { "guild_install": true, "user_install": true },
+    "install_link": "discord_provided"
+  }
+}

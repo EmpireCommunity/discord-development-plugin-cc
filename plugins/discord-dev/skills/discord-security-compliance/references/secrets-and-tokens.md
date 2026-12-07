@@ -1,6 +1,6 @@
 # Secrets and tokens
 
-> Verified: 2026-12-04 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a.
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a, Cloudflare Workers secrets docs.
 
 Docs URLs are relative to `https://docs.discord.com/developers/` (append `.md` for markdown).
 
@@ -23,7 +23,7 @@ Sources: `reference#authentication`, `platform/oauth2-and-permissions`, `topics/
 |---|---|
 | Local dev | `.env` loaded by `dotenv` or Node's built-in `--env-file` flag or `python-dotenv`; `.gitignore` covers `.env` and `.env.*` but not `.env.example` |
 | Docker / Compose | `env_file:` or orchestrator secrets mounted at runtime; never `ENV DISCORD_TOKEN=...` or `COPY .env` in a Dockerfile (baked into image layers) |
-| Cloudflare Workers | `wrangler secret put DISCORD_TOKEN` (also `DISCORD_PUBLIC_KEY`, `DISCORD_APPLICATION_ID`); read from the `env` binding (`tutorials/hosting-on-cloudflare-workers`) |
+| Cloudflare Workers | `wrangler secret put DISCORD_TOKEN` only if handlers call the API as the bot (declare it under `secrets.required`); the public key and application ID are not secrets and go in `vars`; local values in a git-ignored `.dev.vars`; read all from the `env` binding (https://developers.cloudflare.com/workers/configuration/secrets/) |
 | Other serverless / PaaS | The provider's secret manager or encrypted environment variables |
 | CI (command deploy) | Encrypted repository/environment secrets; mask in logs; restrict to protected branches |
 | Activities / game clients | Never hold the bot token or client secret. The client gets an OAuth2 `code`; your backend exchanges it |

@@ -1,4 +1,4 @@
-> Verified: 2026-12-06 against discord-api-docs@0a2391b, embedded-app-sdk@b5f4774 (main after the v2.5.0 tag; includes unreleased changes).
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, embedded-app-sdk@b5f4774 (main after the v2.5.0 tag; includes unreleased changes), vite 8.4.1 (installed, `server.allowedHosts` typings).
 
 # Discord proxy, URL Mappings, CSP and local development
 
@@ -70,12 +70,13 @@ Discord recommends testing **through the proxy** with a tunnel, one development 
    export default defineConfig({
      envDir: '../',
      server: {
+       allowedHosts: ['.trycloudflare.com'], // the tunnel's host; a leading dot allows all subdomains
        proxy: { '/api': { target: 'http://localhost:3001', changeOrigin: true, ws: true } },
        hmr: { clientPort: 443 }, // HMR over the HTTPS tunnel
      },
    });
    ```
-   Newer Vite versions reject unknown `Host` headers; if the tunnel URL shows a "host not allowed" page, add it to `server.allowedHosts` (check your Vite version's docs).
+   **`server.allowedHosts` is required.** Current Vite (8.x as of 2026-12) answers only `localhost`, `*.localhost` and IP addresses by default, so requests arriving through the tunnel get "Blocked request. This host (...) is not allowed". List the tunnel domain (`.trycloudflare.com` for quick tunnels, or your named tunnel's host). Avoid `allowedHosts: true`: Vite warns it opens the dev server to DNS rebinding.
 4. Run a tunnel to the **frontend** port: `cloudflared tunnel --url http://localhost:5173` (the tunnel provides HTTPS; the local server can stay HTTP).
 5. Portal → Activities → URL Mappings: set `/` to the tunnel host **without** `https://` (for example `funky-jogging-bunny.trycloudflare.com`). Quick-tunnel hosts change on every run; update the mapping each time.
 6. Enable Developer Mode in the Discord client (User Settings → App Settings → Advanced on desktop/web; Appearance on mobile), then launch the app from the App Launcher in a server channel (building-an-activity tutorial). The older local-development page describes the same thing as entering a voice channel and opening the Activity shelf with the rocket button. Activities only show on platforms checked under Activities → Settings → Supported Platforms (web/desktop by default).

@@ -1,0 +1,15 @@
+{
+  "name": "bot-discordpy",
+  "description": "Gateway bot in discord.py 2.x (Python 3.10+): Bot subclass with cogs loaded in setup_hook, /ping, /counter with a persistent DynamicItem button, a dev-guild/global sync helper, pytest tests and discord.app.json.",
+  "stack": "python",
+  "requires": {
+    "python": ">=3.10"
+  },
+  "venv": true,
+  "verify": [
+    { "name": "install", "cmd": ["python", "-m", "pip", "install", "--disable-pip-version-check", "-e", ".[dev]"] },
+    { "name": "compile", "cmd": ["python", "-m", "compileall", "-q", "bot", "tests"] },
+    { "name": "test", "cmd": ["python", "-m", "pytest", "-q"] },
+    { "name": "sync dump (offline)", "cmd": ["python", "-m", "bot.sync", "dump"] }
+  ]
+}

@@ -1,4 +1,4 @@
-> Verified: 2026-12-06 against discord-api-docs@0a2391b, embedded-app-sdk@b5f4774 (main after the v2.5.0 tag; includes unreleased changes), discord.js@14.28.1, discord.py@2.8.0a.
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, embedded-app-sdk@b5f4774 (main after the v2.5.0 tag; includes unreleased changes), npm @discord/embedded-app-sdk 2.5.0 (installed) and 2.3.1/2.4.0/2.4.1 (published `output/commands/index.mjs`), discord.js@14.28.1, discord.py@2.8.0a.
 
 # Launching, instances, multiplayer state and growth links
 
@@ -37,7 +37,7 @@ Like any interaction response, it must be sent within 3 seconds and only once (R
 
 ### Participants
 
-- `commands.getActivityInstanceConnectedParticipants()` (`getInstanceConnectedParticipants()` in released SDKs up to at least 2.5.0; see `sdk-commands-and-events.md`) returns current users; subscribe to `ACTIVITY_INSTANCE_PARTICIPANTS_UPDATE` for changes. No scopes needed.
+- `commands.getActivityInstanceConnectedParticipants()` (SDK 2.4.0+; older releases only have `getInstanceConnectedParticipants()`, see `sdk-commands-and-events.md`) returns current users; subscribe to `ACTIVITY_INSTANCE_PARTICIPANTS_UPDATE` for changes. No scopes needed.
 - Display names: prefer `nickname`, then `global_name`, then `username`. Guild-specific avatars and nicknames need `guilds.members.read` and only cover the current user, so share them through your server for others.
 - For real-time sync use your own WebSocket server behind a URL Mapping (`wss` works through the proxy; WebRTC does not).
 
@@ -50,7 +50,7 @@ The Activity site is publicly reachable at `<application_id>.discordsays.com`, a
 3. Allow the session only if the user ID is in `users`.
 4. Optionally validate proxy signature headers (see `proxy-and-networking.md`).
 
-`examples/js/server.ts` implements step 1 always and steps 2-3 whenever `DISCORD_BOT_TOKEN` is set (then `instance_id` is mandatory).
+`examples/js/server.ts` implements step 1 always and steps 2-3 whenever `DISCORD_TOKEN` (the bot token) is set (then `instance_id` is mandatory).
 
 ## Invites and sharing
 

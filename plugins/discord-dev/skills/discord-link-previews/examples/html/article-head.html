@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+  Link preview metadata for an article page, as read by Discord's crawler (verified 2026-12-07
+  against https://docs.discord.com/developers/link-previews/overview).
+  Every tag must be in the HTML the server sends: Discord does not run JavaScript.
+  Replace example.com and the text; keep URLs absolute (or starting with "/").
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Release 3.2: faster search | Example Docs</title>
+    <meta name="description" content="Search is now three times faster and supports filters." />
+
+    <!-- Provider line above the title. Over 256 characters means no preview at all. -->
+    <meta property="og:site_name" content="Example Docs" />
+    <!-- Title: trimmed past 70 bytes or 3 lines. -->
+    <meta property="og:title" content="Release 3.2: faster search" />
+    <!-- Description: plain text, trimmed past 350 bytes or 20 lines. HTML tags would show literally. -->
+    <meta property="og:description" content="Search is now three times faster and supports filters by tag, author and date." />
+    <meta property="og:url" content="https://example.com/blog/release-3-2" />
+    <meta property="og:type" content="article" />
+
+    <!-- One image only (two or more make a gallery of up to 4). Size tags right after og:image. -->
+    <meta property="og:image" content="https://example.com/static/og/release-3-2.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Chart comparing search times before and after release 3.2" />
+
+    <!-- Large image below the text instead of a small one beside it. -->
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Accent bar: #RRGGBB or #RRGGBBAA only. -->
+    <meta name="theme-color" content="#5865F2" />
+
+    <!-- Timestamp: full RFC 3339 with time and offset. -->
+    <meta property="og:pubdate" content="2026-12-01T09:30:00Z" />
+
+    <!-- oEmbed (JSON only): the only way to add an author line; fills gaps left by Open Graph. -->
+    <link
+      rel="alternate"
+      type="application/json+oembed"
+      href="https://example.com/oembed?url=https%3A%2F%2Fexample.com%2Fblog%2Frelease-3-2"
+      title="Release 3.2: faster search"
+    />
+  </head>
+  <body>
+    <h1>Release 3.2: faster search</h1>
+  </body>
+</html>

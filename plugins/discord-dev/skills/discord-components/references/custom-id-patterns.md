@@ -1,4 +1,4 @@
-> Verified: 2026-12-04 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a.
+> Verified: 2026-12-07 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a.
 
 # `custom_id` patterns, routing and persistence
 
@@ -55,7 +55,7 @@ class CloseTicket(discord.ui.DynamicItem[discord.ui.Button], template=r'ticket:v
         super().__init__(discord.ui.Button(label='Close', custom_id=f'ticket:v1:close:{ticket_id}'))
         self.ticket_id = ticket_id
     @classmethod
-    async def from_custom_id(cls, interaction, item, match, /):
+    async def from_custom_id(cls, interaction: discord.Interaction, item: discord.ui.Item[Any], match: re.Match[str], /):  # base signature; Any from typing
         return cls(int(match['id']))
     async def callback(self, interaction: discord.Interaction) -> None: ...
 # in setup_hook:

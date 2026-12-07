@@ -2,9 +2,11 @@
 // Verifies the Ed25519 signature with WebCrypto, answers PING, handles one slash command
 // inline and one deferred command finished in the background.
 //
-// Secrets (wrangler secret put ...):
+// Configuration: both values are public, so they go in `vars` in wrangler.jsonc (and in a
+// git-ignored .dev.vars for local development), not in `wrangler secret put`:
 //   DISCORD_PUBLIC_KEY=
 //   DISCORD_APPLICATION_ID=
+// In a wrangler project, `wrangler types` generates Env from the config; this inline type matches it.
 // Register commands with a separate Node script (see deploy-commands.ts), not from the Worker.
 
 interface Env {
@@ -33,19 +35,30 @@ function hexToBytes(hex: string) {
 	return out;
 }
 
-let cachedKey: CryptoKey | undefined;
+// Imported keys, cached per hex string so a changed DISCORD_PUBLIC_KEY (new version, other app) is honored.
+const keyCache = new Map<string, Promise<CryptoKey>>();
+
+function importPublicKey(publicKeyHex: string): Promise<CryptoKey> {
+	const hex = publicKeyHex.trim().toLowerCase();
+	let key = keyCache.get(hex);
+	if (!key) {
+		key = crypto.subtle.importKey('raw', hexToBytes(hex), { name: 'Ed25519' }, false, ['verify']);
+		// Do not keep a rejected import around: the next request retries.
+		key.catch(() => keyCache.delete(hex));
+		keyCache.set(hex, key);
+	}
+	return key;
+}
 
 async function verifyDiscordRequest(request: Request, rawBody: string, publicKeyHex: string): Promise<boolean> {
 	const signature = request.headers.get('X-Signature-Ed25519');
 	const timestamp = request.headers.get('X-Signature-Timestamp');
 	if (!signature || !timestamp) return false;
 	try {
-		cachedKey ??= await crypto.subtle.importKey('raw', hexToBytes(publicKeyHex.trim()), { name: 'Ed25519' }, false, [
-			'verify',
-		]);
+		const key = await importPublicKey(publicKeyHex);
 		// Signed message = timestamp + raw body, exactly as received.
 		const message = new TextEncoder().encode(timestamp + rawBody);
-		return await crypto.subtle.verify('Ed25519', cachedKey, hexToBytes(signature), message);
+		return await crypto.subtle.verify('Ed25519', key, hexToBytes(signature), message);
 	} catch (error) {
 		// Malformed hex from a probe lands here too; a bad public key would fail every request.
 		console.error('Signature verification error:', error);

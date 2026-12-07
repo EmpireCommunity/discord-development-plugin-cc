@@ -82,15 +82,11 @@ function renderParticipants(participants: Participants): void {
   );
 }
 
-// The change log (2026-10-06) renamed getInstanceConnectedParticipants to
-// getActivityInstanceConnectedParticipants, after the 2.5.0 release. Support whichever the installed SDK has.
-// Command functions are plain closures, so calling one detached from `commands` is safe.
+// getActivityInstanceConnectedParticipants exists since SDK 2.4.0 (older releases only have
+// getInstanceConnectedParticipants, which 2.4.0-2.5.0 keep as an alias and SDK main drops).
 async function fetchParticipants(): Promise<Participants> {
-  type Fn = () => Promise<{ participants: Participants }>;
-  const cmds = discordSdk.commands as unknown as Record<string, Fn | undefined>;
-  const fn = cmds.getActivityInstanceConnectedParticipants ?? cmds.getInstanceConnectedParticipants;
-  if (!fn) throw new Error('This SDK version has no participants command');
-  return (await fn()).participants;
+  const { participants } = await discordSdk.commands.getActivityInstanceConnectedParticipants();
+  return participants;
 }
 
 async function setPresence(playerCount: number): Promise<void> {

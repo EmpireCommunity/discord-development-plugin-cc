@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Or4cu1o/discord-development-plugin-cc/main/plugins/discord-dev/mcp/discord/schema/discord.app.schema.json",
+  "install": {
+    "integration_types_config": {
+      "0": {
+        "oauth2_install_params": {
+          "scopes": [
+            "applications.commands",
+            "bot"
+          ],
+          "permissions": "0"
+        }
+      }
+    }
+  },
+  "commands": {
+    "global": [
+      {
+        "name": "counter",
+        "description": "Post a counter button that only you can press.",
+        "type": 1,
+        "options": [],
+        "nsfw": false,
+        "dm_permission": true,
+        "default_member_permissions": null,
+        "contexts": [
+          0,
+          1
+        ],
+        "integration_types": [
+          0
+        ]
+      },
+      {
+        "name": "ping",
+        "description": "Check that the bot is online and show its gateway latency.",
+        "type": 1,
+        "options": [],
+        "nsfw": false,
+        "dm_permission": true,
+        "default_member_permissions": null,
+        "contexts": [
+          0,
+          1
+        ],
+        "integration_types": [
+          0
+        ]
+      }
+    ]
+  },
+  "portal": {
+    "privileged_intents": {
+      "presence": false,
+      "guild_members": false,
+      "message_content": false
+    },
+    "installation_contexts": {
+      "guild_install": true,
+      "user_install": false
+    },
+    "install_link": "discord_provided"
+  }
+}
