@@ -4,11 +4,11 @@
   "version": "0.3.0",
   "description": "Everything Claude needs to build on Discord: bots, HTTP interaction apps, Activities, Social SDK, OAuth2, webhooks and monetization — with development rules, official-docs lookup and app setup.",
   "author": {
-    "name": "Or4cu1o",
-    "url": "https://github.com/Or4cu1o"
+    "name": "EmpireCommunity",
+    "url": "https://github.com/EmpireCommunity"
   },
-  "homepage": "https://github.com/Or4cu1o/discord-development-plugin-cc",
-  "repository": "https://github.com/Or4cu1o/discord-development-plugin-cc",
+  "homepage": "https://github.com/EmpireCommunity/discord-development-plugin-cc",
+  "repository": "https://github.com/EmpireCommunity/discord-development-plugin-cc",
   "license": "Apache-2.0",
   "keywords": [
     "discord",

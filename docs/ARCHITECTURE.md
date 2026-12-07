@@ -276,7 +276,7 @@ The plugin is meant for Anthropic's plugin directory. Submissions go through cla
 | # | Decision | Outcome |
 |---|---|---|
 | D1 | Names | Repository `discord-development-plugin-cc`; plugin `discord-dev` (command namespace and install id) with display name `discord-development` (§2). |
-| D7 | License and hosting | Apache-2.0, the same as the official Claude Code plugins. Public repository at https://github.com/Or4cu1o/discord-development-plugin-cc. |
+| D7 | License and hosting | Apache-2.0, the same as the official Claude Code plugins. Public repository at https://github.com/EmpireCommunity/discord-development-plugin-cc. |
 | D2 | First-class libraries | discord.js (v14, with v15 notes) and discord.py 2.x. Other libraries get generic guidance. |
 | D3 | Token-based tooling | Folded into the application toolset (§5) in phase 3. The token comes from a sensitive `userConfig` option, and every write has a dry-run and requires confirmation. |
 | D8 | Distribution | Submit to Anthropic's plugin directory and follow its checklist (§10.1). |

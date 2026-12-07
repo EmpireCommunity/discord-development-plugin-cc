@@ -8,7 +8,7 @@
 [![discord.js v14](https://img.shields.io/badge/discord.js-v14-5865F2.svg)](https://discord.js.org)
 [![discord.py 2.x](https://img.shields.io/badge/discord.py-2.x-3776AB.svg?logo=python&logoColor=white)](https://discordpy.readthedocs.io)
 [![Node.js 18+](https://img.shields.io/badge/node-%3E%3D18-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org)
-[![Last commit](https://img.shields.io/github/last-commit/Or4cu1o/discord-development-plugin-cc.svg)](https://github.com/Or4cu1o/discord-development-plugin-cc/commits/main)
+[![Last commit](https://img.shields.io/github/last-commit/EmpireCommunity/discord-development-plugin-cc.svg)](https://github.com/EmpireCommunity/discord-development-plugin-cc/commits/main)
 
 [Português](README.pt-BR.md)
 
@@ -19,7 +19,7 @@
 ## Install
 
 ```
-claude plugin marketplace add Or4cu1o/discord-development-plugin-cc
+claude plugin marketplace add EmpireCommunity/discord-development-plugin-cc
 claude plugin install discord-dev@discord-development-plugin-cc
 ```
 

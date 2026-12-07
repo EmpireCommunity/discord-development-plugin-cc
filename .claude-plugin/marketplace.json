@@ -1,8 +1,8 @@
 {
   "name": "discord-development-plugin-cc",
   "owner": {
-    "name": "Or4cu1o",
-    "url": "https://github.com/Or4cu1o"
+    "name": "EmpireCommunity",
+    "url": "https://github.com/EmpireCommunity"
   },
   "description": "Claude Code plugin for building anything on the Discord platform.",
   "plugins": [

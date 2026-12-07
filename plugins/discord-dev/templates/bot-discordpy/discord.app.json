@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/Or4cu1o/discord-development-plugin-cc/main/plugins/discord-dev/mcp/discord/schema/discord.app.schema.json",
+  "$schema": "https://raw.githubusercontent.com/EmpireCommunity/discord-development-plugin-cc/main/plugins/discord-dev/mcp/discord/schema/discord.app.schema.json",
   "install": {
     "integration_types_config": {
       "0": {

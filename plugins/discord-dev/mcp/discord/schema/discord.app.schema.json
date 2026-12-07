@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/Or4cu1o/discord-development-plugin-cc/main/plugins/discord-dev/mcp/discord/schema/discord.app.schema.json",
+  "$id": "https://raw.githubusercontent.com/EmpireCommunity/discord-development-plugin-cc/main/plugins/discord-dev/mcp/discord/schema/discord.app.schema.json",
   "title": "discord.app.json",
   "description": "Declarative configuration of one Discord application for the discord-dev plugin. The plugin's MCP tools compare it with the live app (app_diff), apply what the official API can set (app_apply, bot_profile_update, commands_sync, emojis_sync, role_metadata_sync) and turn the rest into manual Developer Portal steps (portal_checklist). Every section is optional: a missing field means 'leave as is'. Relative file paths are resolved from the folder of this file. Never put the bot token or other secrets here.",
   "type": "object",

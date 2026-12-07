@@ -10,7 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-export const USER_AGENT = 'DiscordBot (https://github.com/Or4cu1o/discord-development-plugin-cc, 0.3.0)';
+export const USER_AGENT = 'DiscordBot (https://github.com/EmpireCommunity/discord-development-plugin-cc, 0.3.0)';
 export const API_BASE = 'https://discord.com/api/v10';
 
 /** An expected failure whose message is safe to show to the model and the user. */

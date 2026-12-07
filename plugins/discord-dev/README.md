@@ -2,7 +2,7 @@
 
 An **unofficial** Claude Code plugin for building on the Discord platform. It gives Claude verified knowledge, development rules and workflows for Discord bots, HTTP interaction apps, user-installable apps, commands, components, messages, voice, permissions and OAuth2, webhooks, Activities, monetization, the Social SDK, game integrations and link previews. It adds tested project templates and an MCP server that reads the official docs and configures your Discord application through Discord's API. It is not affiliated with or endorsed by Discord.
 
-> **Status: early development (v0.3).** All planned skills, commands, agents, hooks, templates and the `discord` MCP server are in place. The setup and test-server tools were tested against a real application. Next: broader evals and a docs freshness checker. See the [roadmap](https://github.com/Or4cu1o/discord-development-plugin-cc/blob/main/docs/ARCHITECTURE.md#11-roadmap).
+> **Status: early development (v0.3).** All planned skills, commands, agents, hooks, templates and the `discord` MCP server are in place. The setup and test-server tools were tested against a real application. Next: broader evals and a docs freshness checker. See the [roadmap](https://github.com/EmpireCommunity/discord-development-plugin-cc/blob/main/docs/ARCHITECTURE.md#11-roadmap).
 
 ## What's included
 
@@ -101,7 +101,7 @@ The test tools refuse any channel outside that server and need no `confirm`, bec
 Install from the marketplace:
 
 ```
-claude plugin marketplace add Or4cu1o/discord-development-plugin-cc
+claude plugin marketplace add EmpireCommunity/discord-development-plugin-cc
 claude plugin install discord-dev@discord-development-plugin-cc
 ```
 
