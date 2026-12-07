@@ -1,7 +1,7 @@
 // Application toolset ("Developer Portal" through the official API), docs/ARCHITECTURE.md §5.
 //
 // Every tool acts only on the application whose bot token the user configured in the plugin
-// (userConfig "bot_token" → env DISCORD_DEV_BOT_TOKEN), through https://discord.com/api/v10 with
+// (userConfig "bot_token" → env CLAUDE_PLUGIN_OPTION_BOT_TOKEN), through https://discord.com/api/v10 with
 // "Authorization: Bot <token>". No user accounts, no portal UI, no Bearer tokens.
 //
 // Write tools are dry runs by default: they return the exact plan (method, path, body, field diff)

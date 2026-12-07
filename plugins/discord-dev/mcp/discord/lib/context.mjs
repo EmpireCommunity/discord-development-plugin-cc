@@ -1,9 +1,9 @@
 // Shared context for the toolsets: configuration, logging, redaction and HTTP.
 //
 // Configuration comes only from the environment that .mcp.json sets for this process:
-//   DISCORD_DEV_BOT_TOKEN  the plugin's sensitive userConfig option `bot_token` (may be unset)
-//   DISCORD_DEV_DATA_DIR   ${CLAUDE_PLUGIN_DATA}, the plugin's persistent data folder
-//   DISCORD_DEV_TEST_GUILD_ID  the plugin option `test_guild_id`: the private test server (may be unset)
+//   CLAUDE_PLUGIN_OPTION_BOT_TOKEN      the plugin's sensitive userConfig option `bot_token` (may be unset)
+//   DISCORD_DEV_DATA_DIR                ${CLAUDE_PLUGIN_DATA}, the plugin's persistent data folder
+//   CLAUDE_PLUGIN_OPTION_TEST_GUILD_ID  the plugin option `test_guild_id`: the private test server (may be unset)
 // The server never reads .env files or other ambient credentials.
 
 import { mkdirSync } from 'node:fs';
@@ -32,9 +32,9 @@ function resolveDataDir() {
 }
 
 export function createContext() {
-	const token = configured(process.env.DISCORD_DEV_BOT_TOKEN);
+	const token = configured(process.env.CLAUDE_PLUGIN_OPTION_BOT_TOKEN);
 	const dataDir = resolveDataDir();
-	const rawTestGuild = configured(process.env.DISCORD_DEV_TEST_GUILD_ID);
+	const rawTestGuild = configured(process.env.CLAUDE_PLUGIN_OPTION_TEST_GUILD_ID);
 	const testGuildId = rawTestGuild && /^[0-9]{17,20}$/.test(rawTestGuild) ? rawTestGuild : undefined;
 
 	const redact = (text) => {

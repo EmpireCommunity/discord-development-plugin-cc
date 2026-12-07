@@ -6,9 +6,9 @@
         "${CLAUDE_PLUGIN_ROOT}/mcp/discord/server.mjs"
       ],
       "env": {
-        "DISCORD_DEV_BOT_TOKEN": "${user_config.bot_token}",
+        "CLAUDE_PLUGIN_OPTION_BOT_TOKEN": "${user_config.bot_token}",
         "DISCORD_DEV_DATA_DIR": "${CLAUDE_PLUGIN_DATA}",
-        "DISCORD_DEV_TEST_GUILD_ID": "${user_config.test_guild_id}"
+        "CLAUDE_PLUGIN_OPTION_TEST_GUILD_ID": "${user_config.test_guild_id}"
       }
     }
   }

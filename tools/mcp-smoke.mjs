@@ -31,7 +31,7 @@ const DOCS_TOOLS = ['search_docs', 'read_doc', 'get_object', 'changelog', 'permi
 
 if (network) rmSync(dataDir, { recursive: true, force: true });
 
-const env = { ...process.env, DISCORD_DEV_DATA_DIR: dataDir, DISCORD_DEV_BOT_TOKEN: '' };
+const env = { ...process.env, DISCORD_DEV_DATA_DIR: dataDir, CLAUDE_PLUGIN_OPTION_BOT_TOKEN: '' };
 if (network) delete env.DISCORD_DEV_DOCS_DIR;
 else env.DISCORD_DEV_DOCS_DIR = docsDir;
 
