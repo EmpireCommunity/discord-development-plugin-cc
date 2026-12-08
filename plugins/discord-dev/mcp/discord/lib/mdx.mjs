@@ -373,7 +373,8 @@ function renderLines(input, path) {
 
 /**
  * Parse one docs page.
- * @returns {{ path, title, description, lines: string[], sections: Section[] }}
+ * @returns {{ path, title, description, externalUrl, lines: string[], sections: Section[] }}
+ * externalUrl is the frontmatter `url` of stub pages whose text lives on another site (policies).
  * Section: { level, heading, anchor, anchors, start, end } where start/end are line indexes
  * of the section's own content (heading line included, next heading excluded).
  */
@@ -431,7 +432,7 @@ export function parsePage(raw, path) {
 	sections.at(-1).end = lines.length;
 	if (pending.length) sections.at(-1).anchors.push(...pending);
 	if (sections[0].end === 0 && sections.length > 1) sections.shift();
-	return { path, title, description: meta.description ?? '', lines, sections };
+	return { path, title, description: meta.description ?? '', externalUrl: String(meta.url ?? '').startsWith('https://') ? meta.url : null, lines, sections };
 }
 
 /** Lines of a section, optionally including its subsections (until a heading of the same or higher level). */

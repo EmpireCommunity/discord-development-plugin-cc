@@ -9,7 +9,7 @@ Based on Discord's [getting-started-activity](https://github.com/discord/getting
 
 ## Requirements
 
-- Node.js 22.18 or newer (the server and tests run `.ts` files with built-in type stripping).
+- Node.js 24 or 26 LTS (24.11+; the server and tests run `.ts` files with built-in type stripping).
 - `cloudflared` (or another HTTPS tunnel) to test inside Discord, as in Discord's [local development guide](https://docs.discord.com/developers/activities/development-guides/local-development).
 - A Discord application for development, separate from production.
 

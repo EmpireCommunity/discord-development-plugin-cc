@@ -1,6 +1,6 @@
 ---
 name: discord-app-blueprints
-description: Use to plan or organize a whole Discord app once its type is known, such as "how should I structure my bot project", "where do business logic and background jobs go", "design a ticket / moderation / leveling / music bot", "reaction roles", "web dashboard", "scale past one process", "multiplayer game Activity", "where do I keep game state". Gives organization rules O1-O12 and scenario blueprints for bots, HTTP apps and Activities.
+description: Use to plan or organize a whole Discord app once its type is known, such as "how should I structure my bot project", "where do business logic and background jobs go", "design a ticket / moderation / leveling / music bot", "reaction roles", "web dashboard", "scale past one process", "multiplayer game Activity", "where do I keep game state", "economy with coins and bets", "casino or gambling game", "bot and dashboard share one token". Gives organization rules O1-O12 and scenario blueprints for bots, HTTP apps and Activities.
 ---
 
 # Discord app blueprints
@@ -24,7 +24,8 @@ Every blueprint and rule here is checked against the official docs, the library 
 | Moderation, AutoMod rules, mod logs, appeals | Gateway bot | `references/bots-community.md` (Moderation and AutoMod) | `bot-discordjs-ts` / `bot-discordpy` |
 | Support tickets, intake forms, transcripts | HTTP-only app; Gateway bot for thread events or auto-close | `references/bots-community.md` (Tickets and support) | `http-interactions-worker` or bot templates |
 | Self-assign or reaction roles, onboarding, Linked Roles | HTTP app; Gateway bot for events or reactions | `references/bots-community.md` (Roles and onboarding) | `http-interactions-worker` or bot templates; Linked Roles: none (`discord-oauth2-permissions`) |
-| Leveling, XP, economy, leaderboards | Gateway bot | `references/bots-community.md` (Leveling and economy) | `bot-discordjs-ts` / `bot-discordpy` |
+| Leveling, XP, leaderboards | Gateway bot | `references/bots-community.md` (Leveling and economy) | `bot-discordjs-ts` / `bot-discordpy` |
+| Virtual currency, shop, bets, casino-style or chance games | Gateway bot or HTTP-only app | `references/virtual-economy.md` (policy table first) | bot templates or `http-interactions-worker` |
 | Music, soundboard, audio playback | Gateway bot with voice | `references/bots-media-and-web.md` (Music and audio) | bot templates + `discord-voice` |
 | Web dashboard, "Sign in with Discord" | Bot + OAuth2 web app | `references/bots-media-and-web.md` (Web dashboard with "Sign in with Discord") | bot template + your web stack |
 | Commands and components only, serverless | HTTP-only interactions app | `references/bots-media-and-web.md` (HTTP-only serverless app) | `http-interactions-worker` |
@@ -33,6 +34,8 @@ Every blueprint and rule here is checked against the official docs, the library 
 | Turn-based or party game, resumable | Activity + DB (+ bot or HTTP app for launch) | `references/activities.md` (B) | `activity-react-vite` |
 | Watch or listen together, whiteboard | Activity + sync server | `references/activities.md` (C) | `activity-react-vite` |
 | Paid items or subscriptions in an Activity | Layer on A, B or C | `references/activities.md` (D) + `discord-monetization` | `activity-react-vite` |
+| Bot + dashboard + workers or a game bridge sharing one bot token | Any | `references/one-token-many-processes.md` | bot template + REST-only processes |
+| Game server talking to the bot (linking, events, commands into the game) | Gateway bot + REST-only bridge | `discord-game-integration` (`references/game-server-bridge.md`) + `references/one-token-many-processes.md` | bot template |
 | Bot outgrowing one process (thousands of servers) | Any Gateway bot | `references/scale-architecture.md` (stage guide, not a blueprint) | existing project |
 
 When nothing fits, compose: pick the app type with `discord-app-architecture`, apply O1-O12, and borrow the closest blueprint's data model and pitfalls.
@@ -77,6 +80,8 @@ Full entries (why, discord.js, discord.py, sources) and the reference project la
 ## 6. References
 
 - `references/organization.md` — O1-O12 in full, a feature-module layout for discord.js and discord.py, error classes, and how the templates and Discord's example apps are laid out; read when structuring or reviewing a project.
+- `references/virtual-economy.md` — currency, shops and bets: what Discord's Developer and Monetization Policies allow (no monetizing simulated casinos), a ledger data model, idempotent settlement and fair randomness; read before any economy or chance-based feature.
+- `references/one-token-many-processes.md` — roles when a bot, a dashboard, workers or a game bridge share one token: one Gateway session per shard, REST-only processes, an outbox, shared rate limits and token rotation.
 - `references/scale-architecture.md` — stages from one process to sharding, clusters and a split Gateway/broker/REST-proxy deployment, cache strategy, observability and a symptom → next-step table; read when a bot grows or before promising scale.
 - `references/bots-community.md` — blueprints for moderation and AutoMod, tickets, roles and onboarding, leveling and economy.
 - `references/bots-media-and-web.md` — blueprints for music and audio, web dashboards with OAuth2, HTTP-only serverless apps and user-installable apps.

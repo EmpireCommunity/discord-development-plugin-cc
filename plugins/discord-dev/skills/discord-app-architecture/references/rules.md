@@ -99,7 +99,7 @@ Each rule has: **Rule**, **Why**, **Comply** (discord.js v14 / discord.py 2.x), 
 - discord.js: a `deploy-commands` script using `REST` + `Routes.applicationGuildCommands(appId, guildId)` or `Routes.applicationCommands(appId)` with a bulk `put`.
 - discord.py: call `await bot.tree.sync(guild=...)` from an owner-only command or a one-off script, not unconditionally in `setup_hook`; `tree.copy_global_to(guild=...)` helps for dev.
 
-**Source.** `interactions/application-commands#registering-a-command`, `interactions/application-commands#making-a-guild-command`, Bulk Overwrite endpoints on the same page.
+**Source.** `interactions/application-commands#registering-a-command` (the 200-creates-per-day limit is the Danger callout at the end of that section, before "Making a Global Command"), `interactions/application-commands#making-a-guild-command`, Bulk Overwrite endpoints on the same page.
 
 ## R7. Respect rate limits and avoid invalid-request bans
 

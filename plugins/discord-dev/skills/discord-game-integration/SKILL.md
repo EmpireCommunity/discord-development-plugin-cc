@@ -1,6 +1,6 @@
 ---
 name: discord-game-integration
-description: Use to show a game or app on Discord profiles, such as Rich Presence ("show what I am playing", RPC, Social SDK or setActivity), activity art and buttons, Game Stats Widgets and the Application Identity Profile API (rank, wins, playtime on profiles), claiming a game, Game Profiles, Social Commerce, App Directory and Community Invites. Social SDK code belongs to discord-social-sdk, Activities to discord-activities.
+description: Use to show a game or app on Discord profiles, such as Rich Presence ("show what I am playing", RPC, Social SDK or setActivity), activity art and buttons, Game Stats Widgets and the Application Identity Profile API (rank, wins, playtime on profiles), claiming a game, Game Profiles, Social Commerce, App Directory and Community Invites; and bridging a game server with a bot ("relay Minecraft chat to Discord", "link game accounts", "run game commands from Discord", server status panels, bridge versioning across game updates). Social SDK code belongs to discord-social-sdk, Activities to discord-activities.
 ---
 
 # Discord game integration
@@ -18,6 +18,7 @@ A game reaches Discord through several independent surfaces. Each has its own AP
 | **Game Shop / Social Commerce** | Store inside the server, gifts, wishlists | Discord entitlements + fulfillment webhooks | Early access (interest form) |
 | **App Directory / App Launcher** | Listing for bots and Activities | Portal Discovery settings | App Verification by the team owner |
 | **Community Invites** | Invites that give roles or only work for listed users | `POST /channels/{id}/invites` with `role_ids`, `target_user_ids` or `target_users_file` | `CREATE_INSTANT_INVITE`; plus `MANAGE_ROLES` for roles |
+| **Game server bridge** | Chat relay, join and achievement notices, status panels, linked accounts, admin commands into the game | Channel webhooks and your own bridge API between the game server and the bot | Your bot; `MESSAGE_CONTENT` (privileged) only to relay Discord chat into the game |
 
 The **activity object** is shared: the gateway `PRESENCE_UPDATE` reports it, the SDK builds it with setters, RPC and `setActivity()` take it as JSON. Bots can set only `name`, `state`, `type` and `url` on their own presence, so a bot cannot impersonate a game's Rich Presence.
 
@@ -34,6 +35,8 @@ The **activity object** is shared: the gateway `PRESENCE_UPDATE` reports it, the
 | A bot's "Playing ..." line | `discord-gateway` (bot presence; limited fields) |
 
 **Player stats on profiles?** Only after the game is claimed: Game Stats Widgets, written server-side. Otherwise put the stat in Rich Presence `details`/`state`.
+
+**Connect a running game server to the Discord server?** Webhooks for events out, a bridge API that the game server dials for anything else, and account linking by one-time code or OAuth2; the bot token never goes to the game host (`references/game-server-bridge.md`).
 
 **Reward or gate community access?** Community Invites with `role_ids` (roles granted on join, kept after the invite expires) and target users (only listed users can accept).
 
@@ -65,7 +68,7 @@ Walk the user through `references/claiming-discovery-community.md`: the Steam in
 3. **Use the right time unit**: the docs' sending examples use Unix **seconds** for every path (Social SDK `ActivityTimestamps` says seconds explicitly; the RPC and `setActivity()` examples pass seconds), while the gateway activity object that bots **receive** documents milliseconds. Confirm on the live page and check the timer in the client.
 4. **Stop advertising joins you cannot honor**: remove the join secret when the party is full or the player cannot invite.
 5. **Game Stats Widget writes replace `data` completely**: always send the full object, keep it under 10 KB, and key it on a stable account ID.
-6. **Call identity and profile endpoints only from the backend** with the bot token from env (`DISCORD_TOKEN`), never from the game client.
+6. **Call identity and profile endpoints only from the backend** with the bot token from env (`DISCORD_TOKEN`), never from the game client or the game server host: give game servers a webhook URL or a bridge credential of their own (`references/game-server-bridge.md`).
 7. **Treat partner and early-access features as gated**: Social Commerce (interest form), publisher-level linking, console access. Say so and link the page instead of promising availability.
 8. **Community invite roles need `MANAGE_ROLES`** and cannot exceed the inviter's own permissions; `target_user_ids` (max 1,000) and `target_users_file` are mutually exclusive.
 9. **Confirm volatile facts** (claim eligibility, widget limits, RPC status) with `mcp__plugin_discord-dev_discord__search_docs` / `read_doc` or the live page, per R17 (see the `discord-app-architecture` skill).
@@ -94,6 +97,7 @@ Walk the user through `references/claiming-discovery-community.md`: the Steam in
 
 - `references/rich-presence.md`: the four presence paths, RPC over IPC framing, the activity object, assets, buttons, best practices and launch checklist. Read before writing presence code.
 - `references/game-stats-widgets.md`: widget configuration, Application Identity Profile endpoints, fields, limits, errors, sync strategy, ID conflicts. Read before sending stats.
+- `references/game-server-bridge.md`: game server ↔ bot bridges: webhooks vs a bridge API, outbound connections and per-server credentials, chat relay without pings, account linking, commands into the game, protocol versioning and the game's auto-update. Read before connecting a game server.
 - `references/claiming-discovery-community.md`: claiming, Game Profiles, Social Commerce, App Directory discovery, Community Invites, the game-development guides, recent changes. Read for growth and community work.
 
 ## Official docs

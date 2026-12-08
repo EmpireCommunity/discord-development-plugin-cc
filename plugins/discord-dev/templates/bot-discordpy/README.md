@@ -10,7 +10,7 @@ A Gateway bot with slash commands and a button that keeps working after restarts
 ## Setup
 
 1. Create an application in the [Developer Portal](https://discord.com/developers/applications) (or run `/discord-dev:setup` with the discord-dev plugin, which also applies `discord.app.json`).
-2. Copy `.env.example` to `.env` and fill in `DISCORD_TOKEN` and `DISCORD_DEV_GUILD_ID` (a private test server). Never commit `.env`.
+2. Copy `.env.example` to `.env` and fill in `DISCORD_TOKEN` and `DISCORD_DEV_GUILD_ID` (a private test server). Never commit `.env`. To keep the token out of the environment, set `DISCORD_TOKEN_FILE` to a file that holds only the token instead (a Docker or Compose secret, a Kubernetes secret volume, or a systemd credential with `%d/<name>`); setting both is an error.
 3. Invite the bot to the test server with the `bot` and `applications.commands` scopes (`/discord-dev:invite` builds the link).
 4. Create a virtual environment, install, register the commands in the test server, and run:
 

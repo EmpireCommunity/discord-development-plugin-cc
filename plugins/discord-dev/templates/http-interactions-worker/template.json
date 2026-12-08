@@ -3,7 +3,7 @@
   "description": "HTTP-only Discord interactions app on Cloudflare Workers (TypeScript): Ed25519 verification with Web Crypto, PING, an inline /ping and a deferred /echo finished with ctx.waitUntil, a Node command registration script, and signed contract tests.",
   "stack": "node",
   "requires": {
-    "node": ">=22.18.0",
+    "node": ">=24.11.0",
     "npm": ">=10"
   },
   "verify": [

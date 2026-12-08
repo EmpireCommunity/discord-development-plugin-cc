@@ -226,7 +226,7 @@ Guild install, **Gateway bot** (message XP needs `MESSAGE_CREATE`). Declare ever
 
 ```
 MESSAGE_CREATE ─▶ skip bots/webhooks/DMs ─▶ atomic "award if cooldown passed" ─▶ level up? ─▶ role + notice
-/leaderboard ─▶ read top N (SQL index or Redis sorted set) ─▶ render mentions with allowed_mentions parse: [] (R8)
+/leaderboard ─▶ read top N from the SQL index ─▶ render mentions with allowed_mentions parse: [] (R8)
 ```
 Atomic award in one statement, for example `INSERT … ON CONFLICT (guild_id,user_id) DO UPDATE SET xp = xp + :n, last_award = now() WHERE levels.last_award < now() - interval '60 seconds'`. airhornbot does the same kind of counter with upsert-increment, serialized through a single-concurrency in-process queue (`bot/src/utils/QueueHandler.ts`).
 
@@ -245,7 +245,13 @@ ledger(id, guild_id, user_id, delta, reason, created_at)    -- economy: append-o
 
 ### Scaling path
 
-SQLite → Postgres; at high message rates keep cooldown and XP in Redis (`ZINCRBY` adds to a member's score in a sorted set; Redis Open Source 8+ is licensed RSALv2, SSPLv1 or AGPLv3, per redis.io/legal/licenses) and flush to SQL periodically. Shard events and keep one writer per key (`discord-deploy-and-scale`, scaling reference).
+The database is enough at every stage; no cache server is required.
+1. SQLite (one process) → Postgres when you add processes or need concurrent writers.
+2. High message rates: a guild's events always reach one shard, so the process that owns the guild is the only writer for its members. Buffer awards in memory per `(guild_id, user_id)` (the cooldown check stays in memory too) and flush them every few seconds in one batched upsert (`INSERT … VALUES (…), (…) ON CONFLICT … DO UPDATE SET xp = levels.xp + EXCLUDED.xp`). A crash loses at most one flush window of XP, which is acceptable for XP but not for currency.
+3. Leaderboards: the `(guild_id, xp DESC)` index answers top N directly; cache each page for a minute instead of recomputing it per click.
+4. Only if a profiler shows the database is the bottleneck after batching, add an in-memory store shared by the processes (for example a sorted set with `ZINCRBY` in Redis or a compatible server; check its license, Redis Open Source 8+ is RSALv2, SSPLv1 or AGPLv3 per redis.io/legal/licenses) and keep SQL as the source of truth.
+
+Economy balances never go through a buffer or a cache: every change is one SQL transaction (debit, credit, ledger row). Shard events and keep one writer per key (`discord-deploy-and-scale`, scaling reference).
 
 ### Pitfalls
 
@@ -253,7 +259,7 @@ Read-modify-write races lose XP; use atomic updates. Leaderboards with display n
 
 ### Policy and safety risks
 
-Selling currency, boosts or perks: use Premium Apps (consumable or subscription SKUs) per the Developer Policy's monetization terms (`discord-monetization`). The docs' `policies/*` pages only redirect to the Help Center: read the live Developer Policy (it forbids illegal gambling) and the Monetization Terms (https://support.discord.com/hc/articles/5330075836311) before any real-money value, cash-out, or chance-based paid items; recommend legal review. No fake engagement: XP must not reward spam bots.
+Selling currency, boosts or perks: use Premium Apps (consumable or subscription SKUs) per the Developer Policy's monetization terms (`discord-monetization`). The docs' `policies/*` pages only redirect to the Help Center: read the live Developer Policy (it forbids illegal gambling) and the Monetization Terms (https://support.discord.com/hc/articles/5330075836311) before any real-money value, cash-out, or chance-based paid items; recommend legal review. Betting, casino-style games and loot boxes with virtual currency: see `virtual-economy.md`. No fake engagement: XP must not reward spam bots.
 
 ### Start from
 

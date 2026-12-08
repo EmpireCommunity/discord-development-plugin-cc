@@ -21,7 +21,7 @@ import sys
 import discord
 
 from bot.client import TemplateBot
-from bot.config import load_env, optional_int_env, require_env
+from bot.config import load_env, optional_int_env, require_secret
 
 ACTIONS = ("guild", "global", "clear-guild", "list", "dump")
 
@@ -39,7 +39,7 @@ async def run(action: str, guild_id: int | None) -> None:
             print(json.dumps(await command_payloads(bot), indent=2, sort_keys=True))
             return
 
-        await bot.login(require_env("DISCORD_TOKEN"))
+        await bot.login(require_secret("DISCORD_TOKEN"))
         guild = discord.Object(id=guild_id) if guild_id else None
         if action in ("guild", "clear-guild") and guild is None:
             raise SystemExit("Pass a guild ID or set DISCORD_DEV_GUILD_ID.")

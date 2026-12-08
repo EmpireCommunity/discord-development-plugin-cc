@@ -2,7 +2,7 @@
 
 # Scale architecture: from one process to a split deployment
 
-Grow in stages and move to the next one only when a symptom from the decision table appears. Most bots never leave stage 1. The shard math, `ShardingManager` options and discord.py sharding API are in the `discord-gateway` skill (`references/sharding.md`); process supervision, caches and health checks in `discord-deploy-and-scale` (`references/scaling.md`); caches in `discord-js` (`references/caching-and-partials.md`) and `discord-py`. This file is about **architecture**: which pieces exist at each stage and how data flows between them. Rules cited: R5, R7, R9, R11 (`discord-app-architecture`), O2, O7, O8 (`organization.md`).
+Grow in stages and move to the next one only when a symptom from the decision table appears. Most bots never leave stage 1. Several **different** programs sharing one token (bot + dashboard + workers) is a separate question, answered in `one-token-many-processes.md`. The shard math, `ShardingManager` options and discord.py sharding API are in the `discord-gateway` skill (`references/sharding.md`); process supervision, caches and health checks in `discord-deploy-and-scale` (`references/scaling.md`); caches in `discord-js` (`references/caching-and-partials.md`) and `discord-py`. This file is about **architecture**: which pieces exist at each stage and how data flows between them. Rules cited: R5, R7, R9, R11 (`discord-app-architecture`), O2, O7, O8 (`organization.md`).
 
 ## Limits that shape the design
 
@@ -51,15 +51,15 @@ Gateway ──> │ shard 1 │──> one client, one cache, one event loop ─
 ```
 host A: [proc shards 0-7 ] ─┐                       ┌─> Postgres (settings, jobs)
 host B: [proc shards 8-15] ─┼─ shared identify lock ┤
-host C: [proc shards 16-23]─┘   (Redis)             └─> Redis (counters, cooldowns, sessions)
+host C: [proc shards 16-23]─┘  (DB or Redis)        └─> shared store (counters, cooldowns, sessions)
 ```
 
 - **One host:** discord.js `ShardingManager` (one child per shard or per `shardList` slice, `mode: 'process'` or `'worker'`); discord.py processes started with `shard_ids=[...]` **and** `shard_count=N`. Prefer `respawn: false` plus your own backoff (pitfall in `discord-gateway`'s sharding reference).
 - **Several hosts:** every host gets a fixed shard range and the same total count from config: discord.js `Client` options `shards: [ids]` + `shardCount`; `@discordjs/ws` `shardIds: { start, end }` + `shardCount`; discord.py `shard_ids` + `shard_count`. A cluster count plus a cluster index from the orchestrator is enough to compute the range.
-- **Identify coordination:** `max_concurrency` is per bot, not per host. The libraries throttle only within one process. With discord.js/`@discordjs/ws`, supply `buildIdentifyThrottler` returning an object with `waitForIdentify(shardId, signal)` backed by a Redis lock per bucket key (`shard_id % max_concurrency`) held for 5 s. discord.py: override `Client.before_identify_hook(shard_id, *, initial=False)` (called before every Identify; the default sleeps 5 s except on the initial one) to wait on the same Redis lock.
+- **Identify coordination:** `max_concurrency` is per bot, not per host. The libraries throttle only within one process. With discord.js/`@discordjs/ws`, supply `buildIdentifyThrottler` returning an object with `waitForIdentify(shardId, signal)` backed by a lock per bucket key (`shard_id % max_concurrency`) held for 5 s: a Redis key set with `NX` and a 5 s expiry, or a Postgres advisory lock (`pg_advisory_lock(bucket)`, sleep 5 s, `pg_advisory_unlock`) when you have no Redis. discord.py: override `Client.before_identify_hook(shard_id, *, initial=False)` (called before every Identify; the default sleeps 5 s except on the initial one) to wait on the same lock.
 - **Resume across restarts:** only when you drive `@discordjs/ws` `WebSocketManager` yourself (the stage 3 gateway service): it accepts `retrieveSessionInfo(shardId)` / `updateSessionInfo(shardId, info)` (`sessionId`, `sequence`, `resumeURL`, `shardId`, `shardCount`), and storing them in Redis lets a restarted process resume instead of identifying. The discord.js `Client` keeps session info in memory and does not forward these options, and discord.py has no public hook for it, so library bots rely on staggered rollouts and on exiting (code 78) for fatal close codes instead of restarting in a loop.
-- **Cross-process state:** everything that must be global (guild count, cooldowns, rate counters, locks, job ownership) goes to Redis or the DB (O7, O8). Per-process caches are local by definition.
-- **Cross-shard queries without storms:** `client.shard.fetchClientValues()` / `broadcastEval()` ask every process and wait for all of them; fine for an owner command, wrong for a hot path or a public `/stats`. Have each process write its own numbers (guild count, latency per shard) to Redis on change or every minute and read the aggregate. airhornbot does the equivalent at small scale: its web process computes public stats from Postgres and pushes them over server-sent events, never asking the Gateway process.
+- **Cross-process state:** everything that must be global (guild count, cooldowns, rate counters, locks, job ownership) goes to the DB (O7, O8), or to Redis or a compatible store when the DB cannot keep up. Per-process caches are local by definition. Guild-scoped state needs neither: a guild's events always reach the one process that holds its shard.
+- **Cross-shard queries without storms:** `client.shard.fetchClientValues()` / `broadcastEval()` ask every process and wait for all of them; fine for an owner command, wrong for a hot path or a public `/stats`. Have each process write its own numbers (guild count, latency per shard) to a shared table (or Redis) on change or every minute and read the aggregate. airhornbot does the equivalent at small scale: its web process computes public stats from Postgres and pushes them over server-sent events, never asking the Gateway process.
 - **REST budget:** all processes share the 50/s global limit of the token but each process's limiter only sees its own traffic. This is acceptable while 429s stay rare; when they do not, go to the shared proxy of stage 3.
 - **Jobs:** run each scheduled job in one place (the process holding shard 0, which also receives DMs and entitlement events, or behind a lock), never in every process (O8).
 
@@ -134,7 +134,7 @@ Discord's airhornbot (`reference/discord-examples/airhornbot`) runs two processe
 
 - Scaling a Gateway bot by adding identical replicas: every replica gets every event.
 - Running jobs or `/stats` aggregation in every shard process.
-- Per-process cooldowns or rate limits that users bypass by hitting another shard: keep them in Redis.
+- Per-process cooldowns or rate limits that are global per user (not per guild), which users bypass by acting in a guild on another shard: keep them in the DB or a shared store.
 - Assuming the broker delivers exactly once.
 - Forgetting that DMs and entitlement events reach shard 0 only.
 - Hard-coding a shard count: Get Gateway Bot changes as the bot grows.

@@ -1,6 +1,6 @@
 ---
 name: discord-security-compliance
-description: Use for Discord secrets, security and policy, such as "bot token leaked" or pushed to GitHub, a leaked webhook URL, 401 or close code 4004, "where do I store my token", "audit my bot", privileged intent review ("Message Content intent denied"), and whether something is allowed under the Developer Policy or Terms (privacy, data deletion, AI training on messages, age assurance, self-bots, mass DMs, scraping).
+description: Use for Discord secrets, security and policy, such as "bot token leaked" or pushed to GitHub, a leaked webhook URL, 401 or close code 4004, "where do I store my token", "audit my bot", privileged intent review ("Message Content intent denied"), and whether something is allowed under the Developer Policy or Terms (privacy, data deletion, AI training on messages, age assurance, self-bots, mass DMs, scraping), plus dependency supply chain ("is this npm/PyPI package safe", lockfiles, install scripts) and MCP servers or LLM features that touch Discord ("Discord MCP server", "AI chatbot reading messages", prompt injection).
 ---
 
 # Discord security and compliance
@@ -26,11 +26,12 @@ Present policy material as a paraphrased summary with links, never as legal advi
 ## 2. Secrets lifecycle
 
 1. **Obtain**: the bot token appears once after "Reset Token" on the Bot page; the client secret is on the OAuth2 page. Paste straight into `.env` or a secret manager.
-2. **Store**: `.env` (git-ignored) locally; the platform's secret store in production (Cloudflare `wrangler secret put`, cloud secret managers, CI encrypted secrets). Commit only `.env.example` with empty values (`DISCORD_TOKEN=`).
+2. **Store**: `.env` (git-ignored) locally; the platform's secret store in production (Cloudflare `wrangler secret put`, cloud secret managers, CI encrypted secrets). Commit only `.env.example` with empty values (`DISCORD_TOKEN=`). Stores that mount files (Docker/Kubernetes secrets, systemd credentials) work through `DISCORD_TOKEN_FILE`, which the plugin's Node and Python bot templates read.
 3. **Use**: read from the environment at startup (`process.env.DISCORD_TOKEN` in discord.js, `os.environ["DISCORD_TOKEN"]` in discord.py); fail fast if missing; never log request headers, client options or env dumps; never ship a bot token or client secret to browsers, Activities or game clients (exchange OAuth2 codes on a backend).
 4. **Scope**: use separate dev and prod applications so a leaked dev token cannot touch production guilds. Limit who can read secrets or reset tokens with Team roles ([teams](https://docs.discord.com/developers/topics/teams)).
 5. **Rotate**: reset in the portal on any suspicion of exposure, when someone with access leaves, and after incidents. Treat the old token as revoked from that moment and deploy the new one right away.
-6. **On leak**: follow the playbook in `references/secrets-and-tokens.md` (reset first, then clean history, audit damage, notify if user data was exposed). For a leaked incoming-webhook URL, delete the webhook and create a new one.
+6. **Dependencies and agents**: every package and MCP server in the process can read the token: exact package names, frozen lockfile installs, no secrets during install (`references/supply-chain.md`); no user-token MCP servers, dev tokens for agent sessions (`references/mcp-and-ai-agents.md`).
+7. **On leak**: follow the playbook in `references/secrets-and-tokens.md` (reset first, then clean history, audit damage, notify if user data was exposed). For a leaked incoming-webhook URL, delete the webhook and create a new one.
 
 GitHub secret scanning lists Discord bot tokens (`discord_bot_token`) as a partner pattern with push protection (GitHub's supported-patterns page, as of 2026-12). Do not rely on it: assume any committed token is compromised and reset it.
 
@@ -117,6 +118,8 @@ When asked to review or audit a Discord app, run `references/security-review-che
 - `references/privileged-intents.md` — alternatives to each privileged intent, review thresholds and how to apply.
 - `references/moderation.md` — AutoMod API types and limits pointers, content scanning flags.
 - `references/security-review-checklist.md` — the checklist for a security review of a Discord app.
+- `references/supply-chain.md` — choosing npm/PyPI packages (typosquats that steal tokens), lockfiles and frozen installs, install scripts, update delays, containing a malicious dependency.
+- `references/mcp-and-ai-agents.md` — MCP servers while developing (no user tokens, dev app only), bots that call an LLM (prompt injection, no training on message content, no pings), and exposing a bot as an MCP server.
 
 ## 13. Official docs
 

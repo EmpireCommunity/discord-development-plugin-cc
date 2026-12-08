@@ -2,7 +2,7 @@
 
 An **unofficial** Claude Code plugin for building on the Discord platform. It gives Claude verified knowledge, development rules and workflows for Discord bots, HTTP interaction apps, user-installable apps, commands, components, messages, voice, permissions and OAuth2, webhooks, Activities, monetization, the Social SDK, game integrations and link previews. It adds tested project templates and an MCP server that reads the official docs and configures your Discord application through Discord's API. It is not affiliated with or endorsed by Discord.
 
-> **Status: early development (v0.3).** All planned skills, commands, agents, hooks, templates and the `discord` MCP server are in place. The setup and test-server tools were tested against a real application. Next: broader evals and a docs freshness checker. See the [roadmap](https://github.com/EmpireCommunity/discord-development-plugin-cc/blob/main/docs/ARCHITECTURE.md#11-roadmap).
+> **Status: early development (v0.4).** All planned skills, commands, agents, hooks, templates and the `discord` MCP server are in place. The setup and test-server tools were tested against a real application. Next: broader evals and a docs freshness checker. See the [roadmap](https://github.com/EmpireCommunity/discord-development-plugin-cc/blob/main/docs/ARCHITECTURE.md#11-roadmap).
 
 ## What's included
 
@@ -24,14 +24,14 @@ Claude loads these automatically when your task matches:
 | `discord-activities` | Activities with the Embedded App SDK: authorize and authenticate, the backend token exchange, the Discord proxy and URL mappings, local development with a tunnel, multiplayer instances, layout and mobile |
 | `discord-webhooks-and-events` | Incoming webhooks (execute, threads and forums, rotation) and Webhook Events, the signed HTTP events Discord sends to your app |
 | `discord-testing` | Testing bots and apps: pure logic, handlers with fake interactions, command payload snapshots, signed HTTP contract tests, test applications and guilds |
-| `discord-security-compliance` | Token handling and leaks, request verification, least privilege, privileged-intent review, Developer Policy and Terms |
+| `discord-security-compliance` | Token handling and leaks, request verification, least privilege, privileged-intent review, Developer Policy and Terms, package supply chain, MCP servers and LLM features |
 | `discord-stack-migration` | Porting a bot between discord.js and discord.py: equivalence tables, command and `custom_id` parity, data, cutover |
 | `discord-deploy-and-scale` | Setting up the development environment per stack and OS, deploy targets (VPS, Docker, Cloudflare Workers, PaaS), process management, scaling basics |
 | `discord-voice` | Voice and Stage channels with `@discordjs/voice` or discord.py: joining, playing and receiving audio, FFmpeg and Opus, DAVE end-to-end encryption (required since March 2026), voice close codes, the soundboard and voice channel status |
 | `discord-monetization` | Premium apps: SKUs, entitlements, subscriptions, consumables, premium buttons, entitlement events, test entitlements, in-app purchases in Activities |
 | `discord-social-sdk` | The Discord Social SDK for games (C++, Unity, Unreal): account linking, provisional accounts, friends, presence, lobbies, chat, voice, linked channels and the backend token flows |
-| `discord-game-integration` | Showing a game on Discord: Rich Presence (Social SDK, RPC, `setActivity`), Game Stats Widgets and the Application Identity Profile API, claiming a game, Game Profiles, Social Commerce, Discovery, Community Invites |
-| `discord-app-blueprints` | Designing and organizing a whole app: organization rules O1-O12 (feature modules, services, config, logs, errors, data, jobs) and blueprints for moderation, tickets, roles, leveling, music, dashboards, serverless and user-installable apps, Activity games and shared experiences, and scaling a bot past one process |
+| `discord-game-integration` | Showing a game on Discord: Rich Presence (Social SDK, RPC, `setActivity`), Game Stats Widgets and the Application Identity Profile API, claiming a game, Game Profiles, Social Commerce, Discovery, Community Invites, and bridging a game server with a bot (chat relay, account linking, commands, versioning) |
+| `discord-app-blueprints` | Designing and organizing a whole app: organization rules O1-O12 (feature modules, services, config, logs, errors, data, jobs) and blueprints for moderation, tickets, roles, leveling, music, dashboards, serverless and user-installable apps, Activity games and shared experiences, virtual economies with bets (policy first), several processes on one bot token, and scaling a bot past one process |
 | `discord-link-previews` | How your website looks when its links are posted in Discord: Open Graph and oEmbed, video and audio previews, caching, and Component Embeds |
 
 ### Commands
@@ -63,7 +63,7 @@ Minimal working projects that `/discord-dev:new` copies. Each ships with tests, 
 
 | Template | What it is |
 |---|---|
-| `bot-discordjs-ts` | Gateway bot in discord.js v14 and TypeScript: command and event loaders, a persistent button, a deploy script, `node:test` tests |
+| `bot-discordjs-ts` | Gateway bot in discord.js v14 and TypeScript: loaders and routing for slash commands, context menu commands, buttons and modals, a persistent button, a modal form, secrets from env or `DISCORD_TOKEN_FILE`, a deploy script, `node:test` tests |
 | `bot-discordpy` | Gateway bot in discord.py 2.x: cogs, a persistent `DynamicItem` button, a sync helper, pytest tests |
 | `http-interactions-worker` | HTTP-only interactions app on Cloudflare Workers (TypeScript): Ed25519 verification with Web Crypto, deferred replies, a registration script |
 | `activity-react-vite` | Activity with the Embedded App SDK: React and Vite client, a Node server for the OAuth2 token exchange |
@@ -107,7 +107,7 @@ claude plugin install discord-dev@discord-development-plugin-cc
 
 Then just ask, for example: "Create a discord.py bot with a /poll command and vote buttons" or "Why doesn't my discord.js bot receive message content?". The skills load on their own.
 
-Requirements: Node.js 18 or newer on `PATH` (used by the hooks, the MCP server, `/discord-dev:new` and `/discord-dev:doctor`); Node 24 or 26 LTS is recommended, since 18 and 20 are past end of life. The templates themselves need Node.js 22.18 or newer, or Python 3.10 or newer for `bot-discordpy`; `/discord-dev:doctor` checks this.
+Requirements: Node.js 18 or newer on `PATH` (used by the hooks, the MCP server, `/discord-dev:new` and `/discord-dev:doctor`); Node 24 or 26 LTS is recommended, since 18 and 20 are past end of life. The Node templates need Node.js 24.11 or newer (24 or 26 LTS), or Python 3.10 or newer for `bot-discordpy`; `/discord-dev:doctor` checks this.
 
 ## Data and network
 

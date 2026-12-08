@@ -1,7 +1,7 @@
 # discord-development-plugin-cc
 
 [![Licença: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Versão](https://img.shields.io/badge/version-0.3.1-informational.svg)](plugins/discord-dev/.claude-plugin/plugin.json)
+[![Versão](https://img.shields.io/badge/version-0.4.0-informational.svg)](plugins/discord-dev/.claude-plugin/plugin.json)
 [![Status](https://img.shields.io/badge/status-in%20development-orange.svg)](docs/ARCHITECTURE.md#11-roadmap)
 [![Plugin do Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757.svg)](https://code.claude.com/docs/en/plugins/overview)
 [![Discord API v10](https://img.shields.io/badge/Discord%20API-v10-5865F2.svg?logo=discord&logoColor=white)](https://docs.discord.com/developers/reference)
@@ -14,7 +14,7 @@
 
 **discord-development** (`discord-dev`) é um plugin para Claude Code para construir qualquer coisa no Discord e para configurar o próprio aplicativo no Discord.
 
-> **Status: em desenvolvimento (v0.3).** As fases 0 a 5 estão concluídas: 21 skills, quatro agentes, hooks, o servidor MCP `discord`, quatro templates testados e todos os comandos listados abaixo. Os próximos passos são mais evals e um verificador de atualização da documentação. Veja o [roteiro](docs/ARCHITECTURE.md#11-roadmap).
+> **Status: em desenvolvimento (v0.4).** As fases 0 a 5 estão concluídas: 21 skills, quatro agentes, hooks, o servidor MCP `discord`, quatro templates testados e todos os comandos listados abaixo. Os próximos passos são mais evals e um verificador de atualização da documentação. Veja o [roteiro](docs/ARCHITECTURE.md#11-roadmap).
 
 ## Instalação
 
@@ -25,7 +25,7 @@ claude plugin install discord-dev@discord-development-plugin-cc
 
 Depois abra uma nova sessão do Claude Code. Os comandos ficam no namespace `/discord-dev:<comando>`; as skills carregam sozinhas quando o pedido é sobre Discord.
 
-Requisitos: Node.js 18 ou mais recente no `PATH` (para os hooks, o servidor MCP e os scripts); recomenda-se o Node 24 ou 26 LTS, já que o 18 e o 20 não têm mais suporte. Os templates precisam de Node.js 22.18 ou mais recente, ou de Python 3.10 ou mais recente para o template de discord.py. O `/discord-dev:doctor` verifica a sua máquina.
+Requisitos: Node.js 18 ou mais recente no `PATH` (para os hooks, o servidor MCP e os scripts); recomenda-se o Node 24 ou 26 LTS, já que o 18 e o 20 não têm mais suporte. Os templates de Node precisam de Node.js 24.11 ou mais recente (24 ou 26 LTS), ou de Python 3.10 ou mais recente para o template de discord.py. O `/discord-dev:doctor` verifica a sua máquina.
 
 Para testar uma cópia local sem instalar:
 
@@ -84,13 +84,13 @@ As 21 skills estão listadas no [README do plugin](plugins/discord-dev/README.md
 | Skill | Carrega quando você… |
 |---|---|
 | `discord-app-architecture` | começa um projeto ou pergunta "bot, app HTTP ou Activity?"; guarda as regras de desenvolvimento R1–R19 |
-| `discord-app-blueprints` | desenha ou organiza um app inteiro: moderação, tickets, cargos, níveis, música, painéis, jogos em Activities, escala |
+| `discord-app-blueprints` | desenha ou organiza um app inteiro: moderação, tickets, cargos, níveis, economias e apostas, música, painéis, jogos em Activities, vários processos com um só token, escala |
 | `discord-interactions` | trabalha com comandos de barra, de usuário e de mensagem, autocomplete, defer, endpoints HTTP |
 | `discord-components` | cria botões, menus de seleção, modals e layouts de Components V2 |
 | `discord-gateway` | lida com intents, eventos, close codes e sharding |
 | `discord-js` / `discord-py` | escreve código específico da biblioteca ou migra de versão |
 | `discord-activities` | cria uma Activity com o Embedded App SDK |
-| `discord-security-compliance` | cuida de tokens, de um vazamento, de intents privilegiadas ou das políticas do Discord |
+| `discord-security-compliance` | cuida de tokens, de um vazamento, de intents privilegiadas, das políticas do Discord, da cadeia de suprimentos de pacotes, ou de servidores MCP e recursos de IA |
 
 ## Funcionalidades
 
@@ -114,7 +114,7 @@ As 21 skills estão listadas no [README do plugin](plugins/discord-dev/README.md
 - **Agentes:** arquiteto, revisor de código, pesquisador de docs, migrador.
 - **Comandos:** `/discord-dev:new`, `setup`, `sync`, `review`, `docs`, `changelog`, `invite`, `doctor` (verifica se esta máquina tem as ferramentas de desenvolvimento e deploy que a sua stack precisa), `migrate` (migra um bot entre discord.js e discord.py, ou atualiza a versão da biblioteca, com um plano que você aprova e uma checagem de paridade dos comandos).
 - **Templates:**
-  - bot em discord.js (TypeScript)
+  - bot em discord.js (TypeScript): comandos de barra e de menu de contexto, modais, botões
   - bot em discord.py
   - interações HTTP no Cloudflare Workers
   - Activity com React e Vite

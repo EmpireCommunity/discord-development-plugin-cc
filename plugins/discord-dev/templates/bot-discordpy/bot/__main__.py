@@ -8,7 +8,7 @@ import sys
 import discord
 
 from bot.client import TemplateBot
-from bot.config import load_env, require_env
+from bot.config import load_env, require_secret
 
 EX_CONFIG = 78  # exit code the process manager must not restart on
 
@@ -20,7 +20,7 @@ async def run(token: str) -> None:
 
 def main() -> None:
     load_env()
-    token = require_env("DISCORD_TOKEN")
+    token = require_secret("DISCORD_TOKEN")  # DISCORD_TOKEN or DISCORD_TOKEN_FILE
     discord.utils.setup_logging()  # bot.start() does not configure logging by itself
     try:
         asyncio.run(run(token))

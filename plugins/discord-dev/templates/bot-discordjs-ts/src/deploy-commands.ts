@@ -1,4 +1,4 @@
-// Registers the slash commands (rule R6): run it when command definitions change, never on boot.
+// Registers the slash and context menu commands (rule R6): run it when command definitions change, never on boot.
 //
 //   npm run deploy                 guild commands in DISCORD_DEV_GUILD_ID (instant; for development)
 //   npm run deploy -- --global     global commands (production)
@@ -7,20 +7,19 @@
 // PUT is a bulk overwrite: commands missing from the list are deleted from that scope.
 import { parseArgs } from 'node:util';
 import { REST, Routes, type RESTPutAPIApplicationCommandsResult } from 'discord.js';
-import { loadEnv, requireEnv } from './config.ts';
-import { loadCommands } from './structures.ts';
+import { loadEnv, requireEnv, requireSecret } from './config.ts';
+import { loadCommandPayloads } from './structures.ts';
 
 const { values } = parseArgs({
 	options: { global: { type: 'boolean', default: false }, 'dry-run': { type: 'boolean', default: false } },
 });
 
 // The same modules the bot loads, so what is registered always matches the running code.
-const commands = await loadCommands(new URL('./commands/', import.meta.url));
-const body = [...commands.values()].map((command) => command.data);
+const body = await loadCommandPayloads(new URL('./', import.meta.url));
 
 async function register(): Promise<void> {
 	loadEnv();
-	const token = requireEnv('DISCORD_TOKEN');
+	const token = requireSecret('DISCORD_TOKEN');
 	const applicationId = requireEnv('DISCORD_APPLICATION_ID');
 	const guildId = values.global ? undefined : requireEnv('DISCORD_DEV_GUILD_ID');
 

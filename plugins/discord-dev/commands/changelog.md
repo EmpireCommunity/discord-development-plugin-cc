@@ -19,7 +19,7 @@ Report the Discord API changes that matter for the project in the current workin
 
 ## 2. Get the change log
 
-- Use the `changelog` tool of this plugin's `discord` MCP server (`mcp__plugin_discord-dev_discord__changelog`) with the date and the breaking filter. Use `read_doc` from the same server to open the pages an entry links to when the summary is not enough.
+- Use the `changelog` tool of this plugin's `discord` MCP server (`mcp__plugin_discord-dev_discord__changelog`) with the date and the breaking filter. When the result says **[Incomplete: …]**, call it again with the `offset` it gives until it no longer does: never report a partial list as the whole period. Use `read_doc` from the same server to open the pages an entry links to when the summary is not enough.
 - If the MCP tools are not available, fetch https://docs.discord.com/developers/change-log.md instead and filter it yourself.
 
 ## 3. Profile the project

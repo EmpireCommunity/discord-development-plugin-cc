@@ -1,7 +1,7 @@
 # discord-development-plugin-cc
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.3.1-informational.svg)](plugins/discord-dev/.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.4.0-informational.svg)](plugins/discord-dev/.claude-plugin/plugin.json)
 [![Status](https://img.shields.io/badge/status-in%20development-orange.svg)](docs/ARCHITECTURE.md#11-roadmap)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757.svg)](https://code.claude.com/docs/en/plugins/overview)
 [![Discord API v10](https://img.shields.io/badge/Discord%20API-v10-5865F2.svg?logo=discord&logoColor=white)](https://docs.discord.com/developers/reference)
@@ -14,7 +14,7 @@
 
 **discord-development** (`discord-dev`) is a Claude Code plugin for building anything on Discord and for setting up the Discord application itself.
 
-> **Status: in development (v0.3).** Phases 0 to 5 are done: 21 skills, four agents, hooks, the `discord` MCP server, four tested templates and every command listed below. Next come broader evals and a docs freshness checker. See the [roadmap](docs/ARCHITECTURE.md#11-roadmap).
+> **Status: in development (v0.4).** Phases 0 to 5 are done: 21 skills, four agents, hooks, the `discord` MCP server, four tested templates and every command listed below. Next come broader evals and a docs freshness checker. See the [roadmap](docs/ARCHITECTURE.md#11-roadmap).
 
 ## Install
 
@@ -25,7 +25,7 @@ claude plugin install discord-dev@discord-development-plugin-cc
 
 Then start a new Claude Code session. Commands are namespaced `/discord-dev:<command>`; skills load on their own when your request is about Discord.
 
-Requirements: Node.js 18 or newer on `PATH` (for the hooks, the MCP server and the scripts); Node 24 or 26 LTS is recommended, since 18 and 20 are past end of life. The templates need Node.js 22.18 or newer, or Python 3.10 or newer for the discord.py template. `/discord-dev:doctor` checks your machine.
+Requirements: Node.js 18 or newer on `PATH` (for the hooks, the MCP server and the scripts); Node 24 or 26 LTS is recommended, since 18 and 20 are past end of life. The Node templates need Node.js 24.11 or newer (24 or 26 LTS), or Python 3.10 or newer for the discord.py template. `/discord-dev:doctor` checks your machine.
 
 To try a local checkout without installing:
 
@@ -84,13 +84,13 @@ All 21 skills are listed in the [plugin README](plugins/discord-dev/README.md#sk
 | Skill | Loads when you… |
 |---|---|
 | `discord-app-architecture` | start a project or ask "bot, HTTP app or Activity?"; it holds the development rules R1–R19 |
-| `discord-app-blueprints` | design or organize a whole app: moderation, tickets, roles, leveling, music, dashboards, Activity games, scaling |
+| `discord-app-blueprints` | design or organize a whole app: moderation, tickets, roles, leveling, economies and bets, music, dashboards, Activity games, several processes on one token, scaling |
 | `discord-interactions` | work on slash, user and message commands, autocomplete, deferral, HTTP endpoints |
 | `discord-components` | build buttons, selects, modals and Components V2 layouts |
 | `discord-gateway` | deal with intents, events, close codes and sharding |
 | `discord-js` / `discord-py` | write library-specific code or migrate versions |
 | `discord-activities` | build an Activity with the Embedded App SDK |
-| `discord-security-compliance` | handle tokens, a leak, privileged intents or Discord's policies |
+| `discord-security-compliance` | handle tokens, a leak, privileged intents, Discord's policies, package supply chain, or MCP servers and AI features |
 
 ## Features
 
@@ -114,7 +114,7 @@ All 21 skills are listed in the [plugin README](plugins/discord-dev/README.md#sk
 - **Agents:** architect, code reviewer, docs researcher, migrator.
 - **Commands:** `/discord-dev:new`, `setup`, `sync`, `review`, `docs`, `changelog`, `invite`, `doctor` (checks this machine for the dev and deploy tools your stack needs), `migrate` (ports a bot between discord.js and discord.py, or upgrades its library version, with a plan you approve and a command parity check).
 - **Templates:**
-  - discord.js bot (TypeScript)
+  - discord.js bot (TypeScript): slash and context menu commands, modals, buttons
   - discord.py bot
   - HTTP interactions on Cloudflare Workers
   - Activity with React and Vite

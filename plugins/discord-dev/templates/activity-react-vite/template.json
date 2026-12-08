@@ -3,7 +3,7 @@
   "description": "Discord Activity with the Embedded App SDK 2.x: React + Vite + TypeScript client (ready, authorize with identify, authenticate, user and instance participants, mock SDK outside Discord) and a dependency-free Node server for the OAuth2 code exchange, with tests for the exchange.",
   "stack": "node",
   "requires": {
-    "node": ">=22.18.0",
+    "node": ">=24.11.0",
     "npm": ">=10"
   },
   "verify": [

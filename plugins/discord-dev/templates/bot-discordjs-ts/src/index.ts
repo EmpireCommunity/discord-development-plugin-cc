@@ -2,14 +2,25 @@
 // Commands are registered by deploy-commands.ts, never here (rule R6).
 import process from 'node:process';
 import { Client, DiscordjsError, DiscordjsErrorCodes, Events, GatewayIntentBits, RESTEvents } from 'discord.js';
-import { loadEnv, requireEnv } from './config.ts';
-import { commands, components, loadCommands, loadComponents, loadEvents, registerEvent } from './structures.ts';
+import { loadEnv, requireSecret } from './config.ts';
+import {
+	commands,
+	components,
+	contextMenus,
+	loadCommands,
+	loadComponents,
+	loadContextMenus,
+	loadEvents,
+	loadModals,
+	modals,
+	registerEvent,
+} from './structures.ts';
 
 loadEnv();
-const token = requireEnv('DISCORD_TOKEN');
+const token = requireSecret('DISCORD_TOKEN'); // DISCORD_TOKEN or DISCORD_TOKEN_FILE
 
 const client = new Client({
-	// Least privilege (rule R2): slash commands and buttons only need Guilds. Add intents only for
+	// Least privilege (rule R2): commands, buttons and modals only need Guilds. Add intents only for
 	// events you handle, and enable privileged ones in the Developer Portal first.
 	intents: [GatewayIntentBits.Guilds],
 	// Never ping anyone unless a message opts in explicitly (rule R8).
@@ -18,7 +29,9 @@ const client = new Client({
 
 // Modules load from the sibling folders: src/*.ts under npm run dev, dist/*.js after the build.
 for (const [name, command] of await loadCommands(new URL('./commands/', import.meta.url))) commands.set(name, command);
+for (const [key, menu] of await loadContextMenus(new URL('./context-menus/', import.meta.url))) contextMenus.set(key, menu);
 for (const [prefix, component] of await loadComponents(new URL('./components/', import.meta.url))) components.set(prefix, component);
+for (const [prefix, modal] of await loadModals(new URL('./modals/', import.meta.url))) modals.set(prefix, modal);
 for (const event of await loadEvents(new URL('./events/', import.meta.url))) registerEvent(client, event);
 
 // Fatal configuration errors (bad token, invalid shard, disallowed intents): restarting cannot fix

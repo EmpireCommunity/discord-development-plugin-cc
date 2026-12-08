@@ -30,6 +30,19 @@
       },
       {
         "options": [],
+        "name": "feedback",
+        "description": "Send feedback about this bot.",
+        "contexts": [
+          0,
+          1
+        ],
+        "integration_types": [
+          0
+        ],
+        "type": 1
+      },
+      {
+        "options": [],
         "name": "ping",
         "description": "Check that the bot is online and show its gateway latency.",
         "contexts": [
@@ -40,6 +53,17 @@
           0
         ],
         "type": 1
+      },
+      {
+        "name": "Account age",
+        "type": 2,
+        "contexts": [
+          0,
+          1
+        ],
+        "integration_types": [
+          0
+        ]
       }
     ]
   },

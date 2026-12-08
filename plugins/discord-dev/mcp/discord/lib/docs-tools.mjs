@@ -131,14 +131,31 @@ function snippet(lines, query) {
 	const text = plainText(lines);
 	if (text.length <= SNIPPET_CHARS) return text;
 	const lower = text.toLowerCase();
-	const words = String(query).toLowerCase().match(/[\p{L}\p{N}_]+/gu) ?? [];
+	const words = [...new Set(String(query).toLowerCase().match(/[\p{L}\p{N}_]+/gu) ?? [])];
+	const stems = words.map((word) => (word.length > 4 ? word.replace(/s$/, '') : word));
+	// Every place a query word occurs, then the window holding the most distinct words
+	// (ties: more total characters matched, then the earliest), so a hit deep in a section
+	// (a callout, a limit) shows up in the snippet instead of the section's first lines.
+	const hits = [];
+	stems.forEach((stem, w) => {
+		for (let i = lower.indexOf(stem); i !== -1 && hits.length < 2000; i = lower.indexOf(stem, i + 1)) hits.push({ at: i, w, len: stem.length });
+	});
+	hits.sort((a, b) => a.at - b.at);
 	let at = -1;
-	for (const word of words.sort((a, b) => b.length - a.length)) {
-		const stem = word.length > 4 ? word.replace(/s$/, '') : word;
-		at = lower.indexOf(stem);
-		if (at !== -1) break;
+	let best = [0, 0];
+	for (let i = 0; i < hits.length; i++) {
+		const seen = new Set();
+		let chars = 0;
+		for (let j = i; j < hits.length && hits[j].at < hits[i].at + SNIPPET_CHARS - 60; j++) {
+			if (!seen.has(hits[j].w)) chars += hits[j].len;
+			seen.add(hits[j].w);
+		}
+		if (seen.size > best[0] || (seen.size === best[0] && chars > best[1])) {
+			best = [seen.size, chars];
+			at = hits[i].at;
+		}
 	}
-	const start = at > 80 ? text.lastIndexOf(' ', at - 60) + 1 : 0;
+	const start = at > 80 ? text.lastIndexOf(' ', at - 40) + 1 : 0;
 	const cut = text.slice(start, start + SNIPPET_CHARS);
 	return `${start > 0 ? '…' : ''}${cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : cut.length)}…`;
 }
@@ -223,6 +240,18 @@ const readDoc = {
 		const docs = await getDocs(ctx);
 		const { path, hash, note } = resolvePath(docs, input);
 		const page = loadPage(docs, path);
+		// Stub pages (the policies) only point at another site: say so instead of returning nothing.
+		if (page.externalUrl && !plainText(page.lines).replace(page.title, '').trim()) {
+			return {
+				text:
+					`# ${page.title}\n${pageUrl(path)}\n\nThe docs repository has no text for this page: it redirects to ${page.externalUrl}, ` +
+					'which is not part of the docs this server downloads. Read that URL with a web fetch tool, and cite it, ' +
+					'instead of treating this page as empty. Paraphrased summaries of the developer policies are in the ' +
+					'discord-security-compliance skill (references/policy-summary.md); check their "as of" dates.' +
+					footer(docs),
+				data: { path, external: true, url: page.externalUrl },
+			};
+		}
 		const wanted = section ?? (hash || null);
 		let lines = page.lines;
 		let heading = null;
@@ -393,13 +422,20 @@ const changelog = {
 			since: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'Only entries on or after this date (YYYY-MM-DD).' },
 			tags: { type: 'array', items: { type: 'string' }, maxItems: 10, description: 'Only entries with any of these tags, e.g. "Breaking Change", "Interactions", "HTTP API", "Gateway".' },
 			breaking_only: { type: 'boolean', default: false, description: 'Only entries tagged "Breaking Change".' },
-			limit: { type: 'integer', minimum: 1, maximum: 100, default: 15, description: 'Maximum entries (default 15).' },
+			limit: {
+				type: 'integer',
+				minimum: 1,
+				maximum: 100,
+				default: 15,
+				description: 'Maximum entries (default 15). Output is also capped by size; an incomplete result says how to continue.',
+			},
+			offset: { type: 'integer', minimum: 0, default: 0, description: 'Matching entries to skip, to continue an incomplete list.' },
 		},
 		additionalProperties: false,
 	},
 	annotations: { readOnlyHint: true, openWorldHint: true },
 	async handler(args, ctx) {
-		const { since, tags, breaking_only: breakingOnly, limit } = validate(args, changelog.inputSchema);
+		const { since, tags, breaking_only: breakingOnly, limit, offset } = validate(args, changelog.inputSchema);
 		const docs = await getDocs(ctx);
 		const all = changelogEntries(docs);
 		const wantTags = (tags ?? []).map((t) => t.toLowerCase());
@@ -420,11 +456,15 @@ const changelog = {
 				data: { entries: [], total: 0, knownTags },
 			};
 		}
-		// Keep the output under MAX_CHARS by showing fewer entries if needed.
+		if (offset >= matching.length) {
+			throw new ToolError(`offset ${offset} is past the end: ${matching.length} entries match.`);
+		}
+		// Keep the output under MAX_CHARS by showing fewer entries if needed, and say so.
 		const shown = [];
 		const lines = [];
 		let used = 0;
-		for (const entry of matching.slice(0, limit)) {
+		const requested = matching.slice(offset, offset + limit);
+		for (const entry of requested) {
 			const e = { ...entry, breaking: isBreaking(entry), url: pageUrl('change-log', entry.anchor) };
 			const line = `- ${e.breaking ? '**[Breaking]** ' : ''}**${e.date ?? e.label} · ${e.title}**${e.tags.length ? ` · ${e.tags.join(', ')}` : ''}\n  ${e.summary}\n  ${e.url}`;
 			if (used + line.length > MAX_CHARS && shown.length) break;
@@ -432,12 +472,32 @@ const changelog = {
 			shown.push(e);
 			lines.push(line);
 		}
+		const first = offset + 1;
+		const last = offset + shown.length;
+		const next = last < matching.length ? last : null;
+		let more = '';
+		if (next !== null) {
+			const filters = [since && `since: "${since}"`, tags && `tags: ${JSON.stringify(tags)}`, breakingOnly && 'breaking_only: true'].filter(Boolean);
+			const why =
+				shown.length < requested.length
+					? `the output size cap stopped at ${shown.length} of the ${requested.length} requested`
+					: `limit is ${limit}`;
+			more =
+				`\n\n**[Incomplete: entries ${first}–${last} of ${matching.length} shown (${why}); ${matching.length - last} more match.** ` +
+				`Continue with changelog { ${[...filters, `offset: ${next}`].join(', ')} }.]`;
+		}
 		const text =
-			`Discord changelog: ${shown.length} of ${matching.length} matching entries, newest first.\n\n${lines.join('\n')}\n\n` +
-			`Full entry: read_doc { path: "change-log", section: "<anchor>" }.${matching.length > shown.length ? ' Raise limit or add since/tags for more.' : ''}${footer(docs)}`;
+			`Discord changelog: entries ${first}–${last} of ${matching.length} matching, newest first.\n\n${lines.join('\n')}${more}\n\n` +
+			`Full entry: read_doc { path: "change-log", section: "<anchor>" }.${footer(docs)}`;
 		return {
 			text,
-			data: { total: matching.length, entries: shown.map(({ order, label, ...e }) => e) },
+			data: {
+				total: matching.length,
+				offset,
+				next_offset: next,
+				complete: next === null,
+				entries: shown.map(({ order, label, ...e }) => e),
+			},
 		};
 	},
 };

@@ -173,6 +173,8 @@ async function main() {
 	await errCall('read_doc suggests close page', 'read_doc', { path: 'resources/mesage' }, (r) => r.text.includes('resources/message'));
 	await errCall('read_doc unknown section lists sections', 'read_doc', { path: 'resources/message', section: 'Nonexistent Heading Zzz' }, (r) => r.text.includes('Sections:'));
 	await errCall('read_doc rejects negative offset', 'read_doc', { path: 'resources/message', offset: -1 });
+	await okCall('read_doc external stub page points at its URL', 'read_doc', { path: 'policies/developer-policy' }, (r) => r.data?.external === true && r.text.includes('https://support-dev.discord.com/'));
+	await okCall('search_docs snippet shows the matching callout', 'search_docs', { query: '200 application command creates per day', limit: 1 }, (r) => r.text.includes('200 application command creates per day'));
 
 	// get_object
 	await okCall('get_object Message Object', 'get_object', { name: 'Message Object' }, (r) => r.text.includes('resources/message#message-object-message-structure') && /\| content [^|]*\| string \|/.test(r.text));
@@ -190,6 +192,10 @@ async function main() {
 	await okCall('changelog breaking_only', 'changelog', { breaking_only: true, limit: 5 }, (r) => r.data.entries.length === 5 && r.data.entries.every((e) => e.breaking) && r.text.includes('[Breaking]'));
 	await okCall('changelog since', 'changelog', { since: '2026-06-01', limit: 100 }, (r) => r.data.entries.length > 0 && r.data.entries.every((e) => e.date >= '2026-06-01'));
 	await okCall('changelog tags', 'changelog', { tags: ['interactions'], limit: 4 }, (r) => r.data.entries.every((e) => e.tags.includes('Interactions')));
+	const big = await okCall('changelog size cap says it is incomplete', 'changelog', { limit: 100 }, (r) => r.data.complete === false && r.text.includes('[Incomplete:') && r.text.includes(`offset: ${r.data.next_offset}`));
+	await okCall('changelog continues at next_offset', 'changelog', { limit: 1, offset: big.data.next_offset }, (r) => r.data.entries.length === 1 && r.data.offset === big.data.next_offset && r.data.entries[0].anchor !== big.data.entries.at(-1).anchor);
+	await okCall('changelog cut by limit says so', 'changelog', { limit: 3 }, (r) => r.data.complete === false && r.text.includes('limit is 3'));
+	await errCall('changelog offset past the end', 'changelog', { offset: 100000 });
 	await okCall('changelog unknown tag explains', 'changelog', { tags: ['Nope Tag'] }, (r) => r.text.includes('Known tags'));
 	await errCall('changelog rejects bad date', 'changelog', { since: '2026/11/01' });
 

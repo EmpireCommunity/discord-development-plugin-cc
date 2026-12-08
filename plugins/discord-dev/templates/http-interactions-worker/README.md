@@ -13,7 +13,7 @@ Based on Discord's tutorial [Hosting on Cloudflare Workers](https://docs.discord
 
 ## Requirements
 
-- Node.js 22.18 or newer (runs the `.ts` scripts and tests with built-in type stripping).
+- Node.js 24 or 26 LTS (24.11+; runs the `.ts` scripts and tests with built-in type stripping).
 - A Cloudflare account for deploying (`npx wrangler login`). Local development and tests need none.
 - A Discord application. Use a separate **development** application for local work.
 

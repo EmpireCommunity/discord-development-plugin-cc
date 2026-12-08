@@ -26,6 +26,7 @@ The Policy is part of the Developer Terms. Using the APIs after an update means 
 
 ### Platform rules
 - No dangerous or illegal uses (physical harm, scams, illegal gambling and similar).
+- Monetized apps may not include content associated with gambling or gambling-adjacent activities, simulated casinos and their games included (Monetization Policy, https://support.discord.com/hc/en-us/articles/10575066024983, item 11, read 2026-12-07). Economies and bets: `discord-app-blueprints` (`references/virtual-economy.md`).
 - Do not target users under 13 (or the local minimum age); show accurate content ratings before use.
 - Do not violate or help others violate the Community Guidelines (illegal media, unlabeled adult content or adult content for minors, harassment). Violent or extremist content is banned, including in portal settings fields.
 - No impersonation of apps, Discord staff, partners or services (clearly labeled parody and fan content excepted).

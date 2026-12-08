@@ -1,9 +1,9 @@
 {
   "name": "bot-discordjs-ts",
-  "description": "Gateway bot in discord.js v14 (TypeScript, ESM): command, component and event loaders, /ping, /counter with a restart-safe button, a guild/global deploy script, node:test tests and discord.app.json.",
+  "description": "Gateway bot in discord.js v14 (TypeScript, ESM): slash command, context menu, component, modal and event loaders; /ping, /counter with a restart-safe button, /feedback with a modal, an Account age user command; secrets from env or <NAME>_FILE; a guild/global deploy script, node:test tests and discord.app.json.",
   "stack": "node",
   "requires": {
-    "node": ">=22.18.0",
+    "node": ">=24.11.0",
     "npm": ">=10"
   },
   "verify": [
