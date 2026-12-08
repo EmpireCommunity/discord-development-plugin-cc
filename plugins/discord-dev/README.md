@@ -17,7 +17,7 @@ Claude loads these automatically when your task matches:
 | `discord-components` | Buttons, select menus, modals, Components V2 layouts, `custom_id` design, persistent components |
 | `discord-gateway` | Intents (including privileged intents), Gateway events, close codes, caching, sharding, presence |
 | `discord-js` | discord.js v14 idioms, project structure, errors, caching, sharding, and migration to v14 and v15 |
-| `discord-py` | discord.py 2.x idioms, cogs, `app_commands`, views, tasks, errors, and migration from 1.x and from forks |
+| `discord-py` | discord.py 2.x idioms, cogs, `app_commands`, views, tasks, errors, migration from 1.x and from forks, and how to build and review bots that stay on the disnake fork |
 | `discord-messages` | Sending and editing messages, embeds, attachments and upload limits, `allowed_mentions`, replies and forwards, polls, threads and forum posts, markdown and timestamps, emojis, reactions, stickers |
 | `discord-rest-api` | Calling the HTTP API directly or through `@discordjs/rest` / discord.py: headers, rate limits and 429s, error codes, pagination, snowflakes, CDN, audit-log reasons |
 | `discord-oauth2-permissions` | Permission bitfields, overwrites and effective permissions, role hierarchy, command permissions, install links, "Sign in with Discord" (OAuth2 with `state` and PKCE), scopes, Linked Roles, Teams |
@@ -27,7 +27,7 @@ Claude loads these automatically when your task matches:
 | `discord-security-compliance` | Token handling and leaks, request verification, least privilege, privileged-intent review, Developer Policy and Terms, package supply chain, MCP servers and LLM features |
 | `discord-stack-migration` | Porting a bot between discord.js and discord.py: equivalence tables, command and `custom_id` parity, data, cutover |
 | `discord-deploy-and-scale` | Setting up the development environment per stack and OS, deploy targets (VPS, Docker, Cloudflare Workers, PaaS), process management, scaling basics |
-| `discord-voice` | Voice and Stage channels with `@discordjs/voice` or discord.py: joining, playing and receiving audio, FFmpeg and Opus, DAVE end-to-end encryption (required since March 2026), voice close codes, the soundboard and voice channel status |
+| `discord-voice` | Voice and Stage channels with `@discordjs/voice` or discord.py: joining, playing and receiving audio, FFmpeg and Opus, DAVE end-to-end encryption (required since March 2026), voice close codes, Lavalink-based bots (DAVE on the node, voice-state forwarding, serving local audio to the node), the soundboard and voice channel status |
 | `discord-monetization` | Premium apps: SKUs, entitlements, subscriptions, consumables, premium buttons, entitlement events, test entitlements, in-app purchases in Activities |
 | `discord-social-sdk` | The Discord Social SDK for games (C++, Unity, Unreal): account linking, provisional accounts, friends, presence, lobbies, chat, voice, linked channels and the backend token flows |
 | `discord-game-integration` | Showing a game on Discord: Rich Presence (Social SDK, RPC, `setActivity`), Game Stats Widgets and the Application Identity Profile API, claiming a game, Game Profiles, Social Commerce, Discovery, Community Invites, and bridging a game server with a bot (chat relay, account linking, commands, versioning) |

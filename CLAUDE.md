@@ -58,6 +58,7 @@ SOURCES.md                        origin, commit and license of example/ and ref
 | Policies | `.../developers/policies` |
 | discord.js | `reference/discord.js-v14/packages/*` (stable), `reference/discord.js/packages/*` (v15 dev), generated docs in `reference/discordjs-docs/` |
 | discord.py | `reference/discord.py/discord/`, `reference/discord.py/examples/`, `reference/discord.py/docs/` |
+| disnake (fork, review guidance only) | `reference/disnake/disnake/`, `reference/disnake/docs/` |
 | Discord's own example bots and apps | `reference/discord-examples/*` (discord-example-app, cloudflare-sample-app, linked-roles-sample, airhornbot, pronoun-bot, avatar-remix-bot, discord-interactions-js); check each license in SOURCES.md |
 | Full bot framework (TS/Bun, plugins, tests) | `example/cc-discord-framework` |
 | Discord skill format examples | `example/discord-py`, `example/discord-bot-architect` |

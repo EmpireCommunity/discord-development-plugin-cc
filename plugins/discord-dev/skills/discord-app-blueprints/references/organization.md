@@ -1,4 +1,4 @@
-> Verified: 2026-12-07 against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a (65232c3), the plugin templates, example/cc-discord-framework@62fb29f (MIT), discord-example-app@0cb592a (MIT), pronoun-bot@37cfe95 (MIT), airhornbot@2424119 (no license file: described only, nothing copied).
+> Verified: 2026-12-07 (O9 plural forms: 2026-12-08, CLDR rules via Node 24 Intl.PluralRules) against discord-api-docs@0a2391b, discord.js@14.28.1, discord.py@2.8.0a (65232c3), the plugin templates, example/cc-discord-framework@62fb29f (MIT), discord-example-app@0cb592a (MIT), pronoun-bot@37cfe95 (MIT), airhornbot@2424119 (no license file: described only, nothing copied).
 
 # Organization rules O1–O12
 
@@ -14,7 +14,7 @@ These rules decide **where code goes** in a Discord app. They sit on top of the 
 | O6 | Classify errors: user errors, expected Discord errors, bugs, fatal configuration |
 | O7 | Persist with migrations; IDs as strings or BIGINT; per-guild settings with defaults |
 | O8 | Background jobs are stored in the DB, idempotent, non-overlapping, and run in exactly one place |
-| O9 | Localize with command localizations and the interaction's `locale` |
+| O9 | Localize with command localizations and the interaction's `locale`; choose plural forms with CLDR rules and never show a raw key |
 | O10 | Gate features per guild in data (a `guild_features` table), not with per-guild command sets or code branches |
 | O11 | Tests mirror features and follow the `discord-testing` layers |
 | O12 | Version releases; deploy commands from CI only when their payload changes |
@@ -155,7 +155,15 @@ export const config = Object.freeze({
 
 **discord.py.** `app_commands.locale_str` plus a `Translator` installed with `await tree.set_translator(...)` before syncing; `interaction.locale`, `interaction.guild_locale`.
 
-**Source.** https://docs.discord.com/developers/interactions/application-commands#localization, https://docs.discord.com/developers/interactions/receiving-and-responding#interaction-object, https://docs.discord.com/developers/reference#locales.
+**Plural forms.** Discord localizes only command metadata; plurals in your replies are your catalog's job. Pick the form with the locale's CLDR plural rules, not with `n === 1`. Each language uses its own set of categories (`zero`, `one`, `two`, `few`, `many`, `other`): in Node 24, `new Intl.PluralRules(locale).resolvedOptions().pluralCategories` gives `one, other` for `en-US`, `one, many, other` for `pt-BR`, `es-ES` and `fr`, `one, few, many, other` for `ru` and `pl`, all six for `ar`, and only `other` for `ja`. Edge cases bite: in `pt-BR`, 0 selects `one` and exact multiples of one million (1,000,000, 2,000,000, …) select `many` ("1 milhão de moedas"), so a catalog without a `many` form falls back to the `other` text there, which is grammatically wrong; without the fallback below it shows the raw key. Discord's locale codes (`pt-BR`, `es-419`, `zh-CN`, …) are valid BCP 47 tags, so pass `interaction.locale` to the plural rules as is.
+
+- **Lookup with fallback.** Resolve `key.<category>` → `key.other` → the unsuffixed `key` → the same chain in your default locale. Never show the raw key or an empty string to the user; log the miss once per key and locale (O5), not on every interaction.
+- **Interpolate after choosing the form.** Format the number itself with the same locale (`Intl.NumberFormat`), and keep the count inside the translated string, not concatenated around it, because word order differs between languages.
+- **Test it.** For every shipped locale and every count string, assert that each category of `pluralCategories` resolves to text without falling back to the raw key, and run sample counts (0, 1, 2, 5, 21, 1000000) through the selector. Run this as a unit test (O11) so a missing key fails CI instead of showing up as a boot warning in production.
+
+In discord.js, `Intl.PluralRules` is built into Node; i18n libraries such as i18next select plural keys with it (check that your catalog uses the suffixes your library version expects). In discord.py, use an i18n library that reads CLDR data (for example Babel's plural forms or gettext `ngettext` with the locale's `Plural-Forms` header); `app_commands.Translator` translates command metadata only, not reply text.
+
+**Source.** https://docs.discord.com/developers/interactions/application-commands#localization, https://docs.discord.com/developers/interactions/receiving-and-responding#interaction-object, https://docs.discord.com/developers/reference#locales; CLDR plural rules: https://cldr.unicode.org/index/cldr-spec/plural-rules and https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html; `Intl.PluralRules`: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules.
 
 ## O10. Gate features per guild in data
 

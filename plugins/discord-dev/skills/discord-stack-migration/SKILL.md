@@ -37,7 +37,7 @@ inventory ──▶ MIGRATION_PLAN.md ──(user approves)──▶ build in si
 | discord.js v14 (TS/JS) → discord.py 2.x, or the reverse | Full flow below |
 | A single snippet to translate, or "what is the X equivalent of Y" | Answer from the equivalence references; no inventory, no plan |
 | Old bot on discord.js v13 or discord.py 1.x | Upgrade it in place first (`discord-js` / `discord-py` skills), cut over, then migrate stacks. Never combine both changes |
-| Old bot on py-cord, nextcord or disnake → discord.py | Library port, not a stack change: see `discord-py` `references/migration.md`; apply the rules in §5 and `references/parity-and-cutover.md` |
+| Old bot on py-cord, nextcord or disnake → discord.py | Library port, not a stack change: see `discord-py` `references/migration.md`; apply the rules in §5 and `references/parity-and-cutover.md`. A disnake bot that only needs fixes or new features does not have to migrate: `discord-py` `references/disnake.md` |
 | Gateway bot → HTTP-only interactions app | Architecture change, not a translation: pointers in §8 |
 | User wants new features or a new schema "while we're at it" | Record them as out of scope in the plan; do them after cutover |
 | Target folder already exists or is not a sibling | Ask the user; never build inside the old project |

@@ -32,6 +32,7 @@ const sources = [
   { dest: 'example/discord-py', repo: 'frizzle-chan/mudd', subdir: '.claude/skills/discord-py' },
   // reference/
   { dest: 'reference/discord.py', repo: 'Rapptz/discord.py' },
+  { dest: 'reference/disnake', repo: 'DisnakeDev/disnake' },
   { dest: 'reference/discord.js', repo: 'discordjs/discord.js' },
   { dest: 'reference/discord.js-v14', repo: 'discordjs/discord.js', branch: 'v14' },
   { dest: 'reference/discordjs-docs', repo: 'discordjs/docs' },

@@ -14,7 +14,7 @@ import { tools as docsTools } from './lib/docs-tools.mjs';
 import { tools as appTools } from './lib/app-tools.mjs';
 import { ToolError, createContext } from './lib/context.mjs';
 
-const SERVER_INFO = { name: 'discord', title: 'Discord (discord-dev plugin)', version: '0.4.0' };
+const SERVER_INFO = { name: 'discord', title: 'Discord (discord-dev plugin)', version: '0.4.1' };
 const SUPPORTED_PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
 const registry = new Map();

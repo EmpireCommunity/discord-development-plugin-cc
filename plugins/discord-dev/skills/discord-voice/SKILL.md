@@ -1,6 +1,6 @@
 ---
 name: discord-voice
-description: Use for Discord voice and Stage channels with @discordjs/voice or discord.py, such as "make my bot join voice", music bots, playing files, recording audio, AudioPlayer, VoiceClient, FFmpeg and Opus, DAVE end-to-end encryption (required since March 2026, davey), close codes 4014, 4017, 4021, 4022, "joins but no sound", stuck connecting, the soundboard and voice channel status. Not for FFmpeg installs or hosting (discord-deploy-and-scale).
+description: Use for Discord voice and Stage channels with @discordjs/voice or discord.py, such as "make my bot join voice", music bots, playing files, recording audio, AudioPlayer, VoiceClient, FFmpeg and Opus, DAVE end-to-end encryption (required since March 2026, davey), close codes 4014, 4017, 4021, 4022, "joins but no sound", stuck connecting, Lavalink nodes (DAVE on the node, forwarding voice state, serving local audio to the node), the soundboard and voice channel status. Not for FFmpeg installs or hosting (discord-deploy-and-scale).
 ---
 
 # Discord voice
@@ -26,6 +26,7 @@ The libraries hide all of this. The developer's job is the audio pipeline (sourc
 | Hear users (transcription, talk-time stats, recording) | `@discordjs/voice` `VoiceReceiver`. discord.py 2.x has no receive API. Read the policy section first |
 | Live event with speakers and audience | Stage channel + Stage instance |
 | Show "what's happening" on a voice channel | Voice channel status (`PUT /channels/{id}/voice-status`) |
+| Many concurrent streams, audio on separate hosts | A Lavalink node plays the audio; the bot only forwards voice state: `references/lavalink.md` |
 | Voice inside a game | Social SDK (`discord-social-sdk` skill), not a bot |
 | Only an HTTP interactions endpoint, no Gateway | No audio. Add a Gateway process; REST still covers Stage instances and voice channel status (with `MANAGE_CHANNELS` when not connected) |
 
@@ -52,6 +53,7 @@ Examples:
 
 R-numbers refer to the development rules in the `discord-app-architecture` skill.
 
+- **Lavalink bots** do not use the voice libraries; DAVE is the node's job (Lavalink 4.2.0+ and a DAVE-capable client). Follow `references/lavalink.md` instead of the workflow above.
 - **Never disable DAVE.** Do not set `daveEncryption: false`; do not pin `@discordjs/voice` below 0.19.1 or discord.py below 2.7. When reviewing a voice bot, check these versions first (R17).
 - **`GUILD_VOICE_STATES` is required** for any bot that joins voice (R2 still applies: it is not privileged, but only add it when voice or voice-state tracking is used).
 - **Check permissions at runtime** before joining or speaking, and on Stages unsuppress the bot (`MUTE_MEMBERS`) or request to speak (R11).
@@ -96,6 +98,7 @@ Hosting notes: voice needs a long-running Gateway process with **outbound UDP** 
 - `references/voice-protocol.md`: the Gateway → WebSocket → UDP flow, voice gateway versions, encryption modes and their discontinuation, DAVE opcodes and status, speaking, receiving, resume, and the full voice close-code table. Read when debugging a connection or a close code.
 - `references/discordjs-voice.md`: `@discordjs/voice` versions and optional dependencies, connection states and reconnects, players, resources and `StreamType`, receiving, DAVE options, `generateDependencyReport`, and coming changes on `main`. Read for any discord.js voice code.
 - `references/discordpy-voice.md`: discord.py voice extras, `connect`, audio sources, the `after` callback, reconnect behavior per close code, missing receive support, and error messages. Read for any discord.py voice code.
+- `references/lavalink.md`: bots whose audio runs on a Lavalink node: who owns what, node and client versions for DAVE (4.2.0+, `channelId`), forwarding `VOICE_STATE_UPDATE`/`VOICE_SERVER_UPDATE` (discord.js raw events, discord.py `VoiceProtocol`), session resuming and node failure, close codes via `WebSocketClosedEvent`, serving local audio to the node safely, and what a review should and should not flag. Read for any Lavalink bot.
 - `references/stage-soundboard-status.md`: voice permissions and intents, numeric limits, Stage instances and suppression, the soundboard API, voice channel status and start time, voice state endpoints and regions. Read for anything voice-adjacent.
 
 Related skills: `discord-gateway` (intents, main connection), `discord-deploy-and-scale` (FFmpeg, libopus, hosting), `discord-js` and `discord-py` (client setup), `discord-interactions` (deferring slash commands), `discord-oauth2-permissions` (install permissions), `discord-security-compliance` (policy, privacy), `discord-stack-migration` (porting voice between stacks), `discord-social-sdk` (in-game voice).

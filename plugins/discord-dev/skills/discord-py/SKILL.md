@@ -1,6 +1,6 @@
 ---
 name: discord-py
-description: Use when writing or debugging a Python bot with discord.py 2.x, such as commands.Bot and setup_hook, cogs, app_commands and tree.sync ("slash commands not showing up" or twice), views, modals, persistent views, LayoutView, tasks.loop, AutoShardedBot, PrivilegedIntentsRequired, InteractionResponded, "coroutine was never awaited", "heartbeat blocked", or porting from 1.x, py-cord, nextcord or disnake.
+description: Use when writing or debugging a Python bot with discord.py 2.x, such as commands.Bot and setup_hook, cogs, app_commands and tree.sync ("slash commands not showing up" or twice), views, modals, persistent views, LayoutView, tasks.loop, AutoShardedBot, PrivilegedIntentsRequired, InteractionResponded, "coroutine was never awaited", "heartbeat blocked", or porting from 1.x, py-cord, nextcord or disnake, and for building or reviewing a bot that stays on disnake (`import disnake`, `InteractionBot`, `ApplicationCommandInteraction`, `CommandSyncFlags`, `on_button_click`).
 ---
 
 # discord.py 2.x
@@ -22,6 +22,7 @@ py-cord, nextcord and disnake are forks of discord.py. **py-cord installs the sa
 - Check with `python -m pip list` (look for `py-cord`, `nextcord`, `disnake`, `discord`, `discord.py`) and `python -m pip show discord.py`.
 - Fix: uninstall **all** of them, then reinstall only `discord.py` in a fresh virtual environment.
 - Code that uses `discord.Bot`, `@bot.slash_command`, `ApplicationContext` or `ctx.respond` is py-cord style, not discord.py. See `references/migration.md`.
+- **Staying on disnake** is a valid choice (it is maintained, with DAVE voice since 2.12). Do not apply discord.py APIs to it: read `references/disnake.md` first. It lists the names that differ (no `app_commands` decorators, no `tree.sync`, no `setup_hook`, synchronous extensions, automatic command sync on startup) and a review checklist mapped to R1–R19.
 
 ## Mental model
 
@@ -124,6 +125,7 @@ Install `discord.py[voice]` and put FFmpeg on PATH for audio playback. `await ch
 - `references/tasks-and-background-work.md`: `tasks.loop` options and lifecycle, `asyncio` tasks, blocking work, sharding with `AutoShardedBot`.
 - `references/errors-and-logging.md`: exception hierarchy, global and local handlers, `setup_logging`, rate limits.
 - `references/migration.md`: 1.x to 2.x changes and moving from py-cord, nextcord or disnake.
+- `references/disnake.md`: building and reviewing bots that stay on disnake 2.x: API differences from discord.py, turning off automatic command sync and deploying from a script (R6), persistent components via listeners, Components V2 without `LayoutView`, modals, localization with `bot.i18n`, voice versions for DAVE, and a review checklist.
 - `examples/py/`: `bot.py`, `cogs/general.py`, `cogs/views.py`, `cogs/tasks.py` and `sync_commands.py` (run from `examples/py/`).
 
 ## Official docs

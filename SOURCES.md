@@ -20,6 +20,7 @@ node tools/fetch-sources.mjs --force  # refetch everything at the latest commit
 | Folder | Origin | Commit | License |
 |---|---|---|---|
 | `reference/discord.py` | https://github.com/Rapptz/discord.py | `65232c3` (2026-09-01) | MIT |
+| `reference/disnake` | https://github.com/DisnakeDev/disnake (discord.py fork, used only for the fork guidance in `discord-py`) | `9b14d20` (fetched 2026-12-08) | MIT |
 | `reference/discord.js` | https://github.com/discordjs/discord.js, `main` (unreleased v15 work) | `1b0ed99` (2026-12-03) | Apache 2.0 |
 | `reference/discord.js-v14` | https://github.com/discordjs/discord.js, branch `v14` (stable, 14.28.1) | `6c70403` (2026-12-03) | Apache 2.0 |
 | `reference/discordjs-docs` | https://github.com/discordjs/docs (generated docs JSON per package and version, ~400 MB) | `df85201` (2026-04-14) | — |

@@ -37,7 +37,7 @@ bot ─op 4 join─▶ Discord ─VOICE_STATE_UPDATE + VOICE_SERVER_UPDATE─▶
 bot ─PATCH /v4/sessions/{sid}/players/{guild} {voice:{token,endpoint,sessionId,channelId}}─▶ Lavalink
 Lavalink ═ voice UDP ═▶ Discord        Lavalink ─WebSocket events (ready, player/track events)─▶ bot
 ```
-The bot forwards the voice token, endpoint and session to the node and must **not** open the voice connection with its own library. Lavalink session resuming keeps players alive across a bot restart, but if the shard's Gateway connection dies, its audio dies too; if a node dies, leave voice by sending op 4 with `channel_id: null`. Lavalink 4.2.0 was its first release with DAVE support (per its GitHub releases): require 4.2.0+. Use a maintained client from lavalink.dev's Clients page.
+The bot forwards the voice token, endpoint and session to the node and must **not** open the voice connection with its own library. Lavalink session resuming keeps players alive across a bot restart, but if the shard's Gateway connection dies, its audio dies too; if a node dies, leave voice by sending op 4 with `channel_id: null`. Lavalink 4.2.0 was its first release with DAVE support (per its GitHub releases): require 4.2.0+. Use a maintained client from lavalink.dev's Clients page. Bot-side details (voice-state forwarding, DAVE versions, node failure, serving local audio to the node, review checklist): `discord-voice` skill, `references/lavalink.md`.
 
 ### Data model
 

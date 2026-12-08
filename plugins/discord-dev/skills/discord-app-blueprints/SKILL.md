@@ -54,7 +54,7 @@ Full entries (why, discord.js, discord.py, sources) and the reference project la
 | O6 | Classify errors: user errors → ephemeral reply; expected API errors (50013, 50001, 10062) → warn; bugs → generic reply and error log; bad config → exit at boot |
 | O7 | A database with migrations run as a deploy step; IDs stored as text or 64-bit integers (R16); per-guild settings created lazily with defaults |
 | O8 | Background jobs are stored in the DB, idempotent (claimed atomically), non-overlapping, and run in exactly one place |
-| O9 | Localize with command localizations and the interaction's `locale` / `guild_locale` |
+| O9 | Localize with command localizations and the interaction's `locale` / `guild_locale`; plural forms by CLDR category with a fallback, never a raw key |
 | O10 | Gate features per guild in data (a `guild_features` table), not with per-guild command sets or code branches |
 | O11 | Tests mirror features; services are tested without Discord (`discord-testing`) |
 | O12 | Version releases and deploy commands from CI only when their payload changes (R6) |
